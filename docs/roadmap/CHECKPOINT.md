@@ -6,7 +6,10 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
-## 0000-ZD. 30 Nov 2026: Progress reports + completed-with-overdue in daily report (NOT committed, NOT deployed)
+## 0000-ZE. 30 Nov 2026: Menu click loader (LIVE, commit 2956ba1f)
+- `frontend/src/app/(dashboard)/loading.tsx` shows a spinner as soon as a menu link is clicked (owner: menu clicks sometimes looked dead, no loader). Data-loading page loaders stay removed (commit 6ae902ad); pages are still blank while their own data loads.
+
+## 0000-ZD. 30 Nov 2026: Progress reports + completed-with-overdue in daily report (LIVE, commit a2859f3f)
 - Daily report (`ProjectTaskController::dailyReport`): a Completed task finished after its due date (actual_completion_date, else updated_at, in IST) now returns `is_completed_overdue` + `delay_days`; `DailyReportModal` shows "Completed with overdue (+Nd)" on screen, in the copied text and in the image export. The `overdue` summary count still means open tasks only.
 - New `/progress-report` page (all platforms) and `ProgressReportController` (`GET /progress-report/people`, `GET /progress-report?user_id&start_date&end_date`, `GET|POST /progress-report/hubstaff-thresholds`). Access: Super Admin and anyone granted the new `progress_report_any` permission (Add-ons > Team & Role Permissions, per team or per person) see every active employee; a Team Lead sees members of teams they lead (team_lead_id), not themselves.
 - Owner decisions: overall = plain average of the scores that apply (N/A scores left out). Task completion = completed / due tasks (open not-yet-due excluded); Overdue = due tasks neither completed late nor open past due; Attendance = unexplained absence only (approved leave excluded), late count shown; Floor time = full office days (P, not WFH/half day) with 8h+; Hubstaff = present days (office or WFH) at or above the team minimum, an untracked present day is a miss; no Hubstaff account (link, email or name match) = N/A. Only days before today are judged.
