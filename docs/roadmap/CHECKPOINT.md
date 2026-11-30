@@ -6,6 +6,14 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
+## 0000-ZH. 1 Dec 2026: Automatic badges + dashboard card header alignment (LIVE, commits dba07dee, 5ec593e0)
+- Badges: Time Star and Activity Star (weekly, Mon-Sun), Productivity Star and Performance Star (monthly). Rules in `backend/app/Services/BadgeService.php` (`figures()`/`earned()`), catalogue in `EmployeeBadge::BADGES`. Hours pro-rated at 8 per working day (half day 4, WFH asks Hubstaff only, leave/holiday nothing, absent still 8). Every badge needs Hubstaff. Owner decisions: pro-rate, Performance Star = average 8h in both ESSL and Hubstaff + 65%, separate badge score in progress report, all platforms.
+- Award = `recognitions` row (ticker for 5 working days, Hall of Fame leaderboard, RecognitionMail email, in-app notification) + praise `community_posts` row by the first active Super Admin + `employee_badges` row (unique per user/badge/period). Profile page shows `components/badges/BadgesSection.tsx` (`GET /api/badges?user_id=`). Progress report has `badges` score (earned / 2 per full week + 2 per full month).
+- Schedule: `badges:award week` Mondays and `badges:award month` on the 1st, 10:00 and 15:00 IST (retry). Manual: `php artisan badges:award week --date=2026-11-25`. ESSL/Hubstaff per-day helpers moved to `app/Services/WorkTimeStats.php` (shared with the progress report).
+- Open: Productivity Star has no minimum tracked hours (literal rule; owner told). Week of 23-29 Nov not judged unless the owner asks for a manual run.
+- Dashboard: card header links stay on one line (`globals.css`, `:has(.box-title)` rule); Birthdays and Hall of Fame cards padding p-6.
+- Vercel fails some builds on its side (local build passes); an empty commit redeploys.
+
 ## 0000-ZG. 1 Dec 2026: Knowledge Hub look for the Recent theme (LIVE, commit 9d46c046)
 - Owner asked for the typography, font sizes, table alignment, side menu style and beige background of the Knowledge Hub (PVKH, `D:\abhiram\Personal Vibecoding Knowledge Hub\frontend\style.css`). Owner chose: all platforms, replace the Recent theme (not a new theme).
 - All in `frontend/src/app/themes.css` (Recent block, `#recent-sidebar`, tables in `@layer base`, `#mobile-nav-drawer` overrides). Page #FAFAF9, menu #F3F3F1, text #1C1C1A/#62625D, Segoe UI stack 14px/1.5, h1 21px/650, h2 15px, th 12px grey on #ECECEA, cells 10px 12px left-aligned (`.text-right` kept).
