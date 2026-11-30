@@ -210,55 +210,62 @@ html[data-ui-theme="minimal"] {
 }
 
 /*
- * "Recent" theme (default): modelled on recent.design. White surfaces, near-black #0B0B0B text,
- * grey secondary text, Inter 13px, black active dot in the sidebar, pill-shaped tabs.
- * The wide text sidebar itself is rendered in (dashboard)/layout.tsx when this theme is active.
+ * "Recent" theme (default), styled after the Knowledge Hub (PVKH): warm off-white page #FAFAF9,
+ * light grey side menu #F3F3F1, Segoe UI 14px/1.5 text, 21px page titles, hairline tables
+ * with 12px grey headers. The wide text sidebar is rendered in (dashboard)/layout.tsx.
  * Customization colours are set inline on <html>, so the overrides need !important.
  */
 html[data-ui-theme="recent"] {
-  --r-ink: #0B0B0B;
-  /* Text roles come from the Customization add-on (Secondary / Muted Text); 4.5:1 or better on white */
-  --r-muted: var(--portal-muted-text, #71717A);
-  --r-secondary: var(--portal-secondary-text, #52525B);
-  --r-faint: #A1A1AA; /* decorative only (chevrons), never body text */
-  --r-chip: rgba(0, 0, 0, 0.063);
-  --r-chip-hover: rgba(0, 0, 0, 0.09);
-  --r-line: #ECECEC;
+  --r-ink: #1C1C1A;
+  --r-muted: #62625D;
+  --r-secondary: #62625D;
+  --r-faint: #8F8F89; /* decorative and meta text only */
+  --r-chip: #ECECEA;        /* hover */
+  --r-chip-hover: #E4E4E1;  /* active */
+  --r-line: #E5E5E2;
+  --r-line-strong: #D4D4D0;
   /* One accent: selection, counts, the figure that matters. Customization: Primary colour */
   --r-accent: var(--portal-primary-color, #00806E);
-  --r-raised: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --r-raised: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .06);
 
-  --portal-header-bg: #FFFFFF !important;
-  --portal-header-text: #0B0B0B !important;
-  --portal-sidebar-bg: #FFFFFF !important;
-  --portal-sub-header-bg: #FFFFFF !important;
-  --foreground: #0B0B0B !important;
-  --background: #FFFFFF !important;
-  --border: #ECECEC !important;
+  --portal-font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif !important;
+  --portal-body-size: 14px !important;
+  --portal-desc-size: 13.5px !important;
+  --portal-header-bg: #FAFAF9 !important;
+  --portal-header-text: #1C1C1A !important;
+  --portal-sidebar-bg: #F3F3F1 !important;
+  --portal-sub-header-bg: #FAFAF9 !important;
+  --portal-light-bg: #FAFAF9 !important;
+  --portal-dark-text: #1C1C1A !important;
+  --portal-secondary-text: #62625D !important;
+  --portal-muted-text: #62625D !important;
+  --foreground: #1C1C1A !important;
+  --background: #FAFAF9 !important;
+  --border: #E5E5E2 !important;
 
-  --t-page-color: #FFFFFF;
+  --t-page-color: #FAFAF9;
   --t-page-image: none;
   --t-card-bg: #FFFFFF;
-  --t-card-border: 1px solid #ECECEC;
+  --t-card-border: 1px solid #E5E5E2;
   --t-card-radius: 8px;
   --t-card-shadow: none;
   --t-card-blur: none;
-  --t-tile-bg: #F7F7F7;
-  --t-tile-border: 1px solid #F0F0F0;
-  --t-tile-radius: 8px;
+  --t-tile-bg: #F5F5F3;
+  --t-tile-border: 1px solid #E7E7E3;
+  --t-tile-radius: 7px;
   --t-tile-shadow: none;
   --t-input-bg: #FFFFFF;
-  --t-input-border: 1px solid rgba(0, 0, 0, 0.1);
-  --t-input-radius: 8px;
+  --t-input-border: 1px solid #D4D4D0;
+  --t-input-radius: 6px;
   --t-input-shadow: none;
   --t-popup-bg: #FFFFFF;
-  --t-popup-border: 1px solid #ECECEC;
-  --t-popup-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+  --t-popup-border: 1px solid #E5E5E2;
+  --t-popup-shadow: 0 8px 40px rgb(0 0 0 / .16);
   --t-popup-blur: none;
-  --t-thead-bg: #F7F7F7;
-  --t-row-hover: #F7F7F7;
-  --t-row-line: #F0F0F0;
-  --t-sidebar: #FFFFFF;
+  --t-thead-bg: #ECECEA;
+  --t-row-hover: #F4F4F2;
+  --t-row-line: #E5E5E2;
+  --t-sidebar: #F3F3F1;
   --t-btn-image: none;
   --t-btn-shadow: none;
 
@@ -268,29 +275,66 @@ html[data-ui-theme="recent"] {
 html[data-ui-theme="recent"] body {
   font-family: var(--portal-font-family) !important;
   color: var(--r-ink);
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.5;
 }
-html[data-ui-theme="recent"] main :is(h1, h2, h3, .box-title) { color: var(--r-ink); font-weight: 500 !important; letter-spacing: 0; }
+html[data-ui-theme="recent"] main :is(h1, h2, h3, .box-title) { color: var(--r-ink); font-weight: 600 !important; letter-spacing: -.01em; }
+/* Page titles 21px, section and card titles 15px (the welcome banner keeps its own sizes) */
+html[data-ui-theme="recent"] main h1:not(#welcome-hero-banner *) { font-size: 21px !important; line-height: 1.3 !important; font-weight: 650 !important; letter-spacing: -.015em; }
+html[data-ui-theme="recent"] main :is(h2, .box-title):not(#welcome-hero-banner *) { font-size: 15px !important; line-height: 1.4 !important; }
+html[data-ui-theme="recent"] main h3:not(#welcome-hero-banner *) { font-size: 14px !important; line-height: 1.4 !important; }
+
+/* Tables: left-aligned text, right-aligned figures, hairline rows, 12px grey header on a grey band.
+   In @layer base so the !important rules beat globals.css's layered table rules by specificity. */
+@layer base {
+  html[data-ui-theme="recent"] main table { font-family: var(--portal-font-family) !important; font-size: 13.5px; }
+  html[data-ui-theme="recent"] main table :is(th, td) {
+    font-family: var(--portal-font-family) !important;
+    padding: 10px 12px !important;
+    vertical-align: middle !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--r-line) !important;
+  }
+  html[data-ui-theme="recent"] main table :is(th, td):not(.text-right, .text-end) { text-align: left !important; }
+  html[data-ui-theme="recent"] main table td { font-size: 13.5px !important; line-height: 1.5 !important; }
+  html[data-ui-theme="recent"] main table th {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    font-weight: 600 !important;
+    color: var(--r-muted) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+  html[data-ui-theme="recent"] main table tbody tr:last-child td { border-bottom: 0 !important; }
+}
 
 /* Sidebar (markup in layout.tsx, #recent-sidebar) */
-#recent-sidebar { font-family: var(--portal-font-family); font-size: 13px; line-height: 1.4; color: var(--r-ink); }
+#recent-sidebar { font-family: var(--portal-font-family); font-size: 13.5px; line-height: 1.5; color: var(--r-ink); background: #F3F3F1; border-right: 1px solid var(--r-line); }
+/* Knowledge Hub menu: full-width rows, grey hover, darker grey + accent bar for the current page */
+#recent-sidebar nav:not([class*="items-center"]) { padding: 8px 10px 16px; }
+#recent-sidebar nav section,
+#recent-sidebar nav [id^="recent-nav-"] { align-items: stretch !important; gap: 2px !important; }
+#recent-sidebar nav [id^="recent-nav-"] { padding: 2px 0 6px !important; }
 #recent-sidebar .recent-nav-link {
   position: relative;
   display: flex;
   align-items: center;
-  max-width: 100%;
-  min-height: 28px;
-  padding: 4px 14px 4px 0;
-  font-size: 13px;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 13.5px;
   line-height: 1.4;
-  color: var(--r-muted);
+  color: var(--r-ink);
   text-decoration: none;
-  transition: color .12s cubic-bezier(.2, 0, 0, 1);
+  transition: background-color .12s cubic-bezier(.2, 0, 0, 1);
 }
-#recent-sidebar .recent-nav-link:hover,
-#recent-sidebar .recent-nav-link[data-active="true"] { color: var(--r-ink); }
-#recent-sidebar .recent-nav-link:focus-visible { outline: 2px solid var(--r-ink); outline-offset: 2px; border-radius: 4px; }
-#recent-sidebar .recent-nav-dot { position: absolute; top: 0; bottom: 0; right: 0; width: 6px; height: 6px; margin-block: auto; border-radius: 9999px; background: var(--r-accent); }
+#recent-sidebar .recent-nav-link:hover { background: var(--r-chip); }
+#recent-sidebar .recent-nav-link[data-active="true"] { background: var(--r-chip-hover); font-weight: 550; box-shadow: inset 3px 0 0 var(--r-accent); }
+#recent-sidebar .recent-nav-link:focus-visible { outline: 2px solid var(--r-ink); outline-offset: 2px; border-radius: 5px; }
+#recent-sidebar .recent-nav-link .recent-nav-count { margin-left: auto; }
+#recent-sidebar .recent-nav-dot { display: none; }
 /* Hide the menu scrollbar: globals.css sets `* { scrollbar-width: thin }` unlayered, which beats Tailwind's layered class */
 #recent-sidebar nav { scrollbar-width: none; }
 #recent-sidebar nav::-webkit-scrollbar { display: none; }
@@ -345,28 +389,36 @@ html[data-ui-theme="recent"] main :is(.scrollbar-none, .no-scrollbar, [role="tab
 #recent-sidebar .recent-switch[data-on="true"] { background: var(--r-ink); }
 #recent-sidebar .recent-switch[data-on="true"]::after { transform: translateX(12px); }
 
-/* Dropdown group header: grey label + chevron, black when it holds the current page */
+/* Dropdown group header: Knowledge Hub section label (small caps-style grey label + chevron) */
 #recent-sidebar .recent-nav-group {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
   min-height: 28px;
-  padding: 4px 0;
+  margin-top: 10px;
+  padding: 4px 8px;
   border: 0;
+  border-radius: 5px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
   line-height: 1.4;
   text-align: left;
+  /* Hub uses #8F8F89 here; #62625D keeps 4.5:1 contrast on the grey menu */
   color: var(--r-muted);
   cursor: pointer;
-  transition: color .12s cubic-bezier(.2, 0, 0, 1);
+  transition: color .12s cubic-bezier(.2, 0, 0, 1), background-color .12s cubic-bezier(.2, 0, 0, 1);
 }
+#recent-sidebar .recent-nav-group:hover { background: var(--r-chip); }
 #recent-sidebar .recent-nav-group:hover,
 #recent-sidebar .recent-nav-group[data-active="true"],
 #recent-sidebar .recent-nav-group[aria-expanded="true"] { color: var(--r-ink); }
-#recent-sidebar .recent-nav-group:focus-visible { outline: 2px solid var(--r-ink); outline-offset: 2px; border-radius: 4px; }
+#recent-sidebar .recent-nav-group .recent-nav-count { text-transform: none; letter-spacing: 0; font-weight: 500; }
+#recent-sidebar .recent-nav-group:focus-visible { outline: 2px solid var(--r-ink); outline-offset: 2px; border-radius: 5px; }
 #recent-sidebar .recent-nav-chevron { margin-left: auto; color: var(--r-faint); }
 /* Collapse toggle and collapsed-rail icons */
 #recent-sidebar .recent-icon-btn {
@@ -377,26 +429,28 @@ html[data-ui-theme="recent"] main :is(.scrollbar-none, .no-scrollbar, [role="tab
   height: 36px;
   flex-shrink: 0;
   border: 0;
-  border-radius: 9999px;
+  border-radius: 5px;
   background: transparent;
   color: var(--r-muted);
   cursor: pointer;
   transition: background-color .12s cubic-bezier(.2, 0, 0, 1), color .12s cubic-bezier(.2, 0, 0, 1);
 }
 #recent-sidebar .recent-icon-btn:hover { background: var(--r-chip); color: var(--r-ink); }
-#recent-sidebar .recent-icon-btn[data-active="true"] { background: var(--r-accent); color: #FFFFFF; }
+#recent-sidebar .recent-icon-btn[data-active="true"] { background: var(--r-chip-hover); color: var(--r-ink); box-shadow: inset 3px 0 0 var(--r-accent); }
 #recent-sidebar .recent-icon-btn:focus-visible { outline: 2px solid var(--r-ink); outline-offset: 2px; }
 #recent-sidebar .recent-nav-count { margin-inline-start: 8px; font-size: 12px; line-height: 1.4; color: var(--r-accent); font-variant-numeric: tabular-nums; }
 
-/* Top header: white, black text and icons */
+/* Top header: page colour with a hairline under it, dark text and icons */
 html[data-ui-theme="recent"] #global-fixed-header-container { box-shadow: none !important; }
-html[data-ui-theme="recent"] #portal-top-header { border-bottom: 0 !important; box-shadow: none !important; }
+html[data-ui-theme="recent"] #portal-top-header { border-bottom: 1px solid var(--r-line) !important; box-shadow: none !important; }
 html[data-ui-theme="recent"] #portal-top-header img.invert { filter: brightness(0) !important; }
 html[data-ui-theme="recent"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover { background-color: var(--r-chip-hover) !important; }
 html[data-ui-theme="recent"] #portal-top-header .portal-search-input-btn {
-  border: 0 !important;
-  box-shadow: var(--r-raised) !important;
-  font-size: 13px;
+  border: 1px solid var(--r-line-strong) !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  font-size: 13.5px;
 }
 html[data-ui-theme="recent"] #portal-top-header .portal-search-input-btn svg { color: var(--r-muted) !important; }
 html[data-ui-theme="recent"] #portal-top-header .header-action-btn[aria-expanded="true"] { background-color: var(--r-chip-hover) !important; }
@@ -607,3 +661,32 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) :is(.bg-primary, button[class
 .holiday-card[data-img="0"] .hc-other { color: #334155 !important; }
 .holiday-card[data-img="0"] .hc-arrow { color: #006b5c !important; }
 .holiday-card[data-img="0"] .hc-arrow svg { stroke: #006b5c !important; }
+
+/* Phone menu drawer (layout.tsx #mobile-nav-drawer) in the Knowledge Hub style. Its colours are inline, so !important. */
+html[data-ui-theme="recent"] #mobile-nav-drawer { background-color: #F3F3F1 !important; border-right: 1px solid var(--r-line) !important; color: var(--r-ink) !important; font-family: var(--portal-font-family) !important; box-shadow: var(--t-popup-shadow) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:first-child,
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:last-child { background-color: #F3F3F1 !important; border-color: var(--r-line) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:first-child img { filter: brightness(0) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:first-child button { color: var(--r-muted) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer :is(a, a span, button:not([class*="bg-red"]), button:not([class*="bg-red"]) span, div[style]) { color: var(--r-ink) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:nth-child(2) > :is(a, button) {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 5px !important;
+  min-height: 40px;
+  padding: 8px !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+}
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:nth-child(2) > :is(a, button) :is(span, .font-semibold) { font-weight: 400 !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer > div:nth-child(2) > :is(a, button):hover { background-color: var(--r-chip) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer svg:is(.text-amber-400, .text-purple-400) { color: var(--r-muted) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-category-title { color: var(--r-muted) !important; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; }
+html[data-ui-theme="recent"] #mobile-nav-drawer .border-l { border-color: transparent !important; margin-left: 0; padding-left: 0; }
+html[data-ui-theme="recent"] #mobile-nav-drawer :is(.drawer-subitem, .drawer-subitem-active) { min-height: 40px; padding: 8px !important; border-radius: 5px !important; font-size: 13.5px !important; border-left: 0 !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer :is(.drawer-subitem, .drawer-subitem-active) span { color: var(--r-ink) !important; font-size: 13.5px; }
+html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem:hover { background-color: var(--r-chip) !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem-active { background-color: var(--r-chip-hover) !important; box-shadow: inset 3px 0 0 var(--r-accent); }
+html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem-active span { font-weight: 550 !important; }
+html[data-ui-theme="recent"] #mobile-nav-drawer :is(.drawer-subitem, .drawer-subitem-active) svg { color: var(--r-faint) !important; }

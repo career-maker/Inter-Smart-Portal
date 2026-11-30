@@ -702,7 +702,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </nav>
           )}
 
-          <div className={`py-4 shrink-0 border-t border-[#ECECEC] flex flex-col gap-3 ${recentCollapsed ? "items-center px-0" : "px-5"}`}>
+          <div className={`py-4 shrink-0 border-t border-[#E5E5E2] flex flex-col gap-3 ${recentCollapsed ? "items-center px-0" : "px-5"}`}>
             <button
               type="button"
               role="switch"
