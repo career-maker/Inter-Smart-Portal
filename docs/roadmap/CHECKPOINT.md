@@ -7,7 +7,7 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
 ## 0000-ZG. 1 Dec 2026: Knowledge Hub look for the Recent theme (LIVE, commit 9d46c046)
-- Owner asked for the typography, font sizes, table alignment, side menu style and beige background of the Knowledge Hub (PVKH, `D:bhiram\Personal Vibecoding Knowledge Hubrontend\style.css`). Owner chose: all platforms, replace the Recent theme (not a new theme).
+- Owner asked for the typography, font sizes, table alignment, side menu style and beige background of the Knowledge Hub (PVKH, D:\abhiram\Personal Vibecoding Knowledge Hub\frontend\style.css`). Owner chose: all platforms, replace the Recent theme (not a new theme).
 - All in `frontend/src/app/themes.css` (Recent block, `#recent-sidebar`, tables in `@layer base`, `#mobile-nav-drawer` overrides). Page #FAFAF9, menu #F3F3F1, text #1C1C1A/#62625D, Segoe UI stack 14px/1.5, h1 21px/650, h2 15px, th 12px grey on #ECECEA, cells 10px 12px left-aligned (`.text-right` kept).
 - While Recent is active it fixes font, body/description sizes and text colours, so those Customization fields have no effect; other themes are unchanged. Vercel build for bdd993e8 had failed on Vercel's side; redeployed with an empty commit c2159010.
 - Not yet seen rendered by the assistant (Chrome extension was not connected); owner to check pages and tables.
