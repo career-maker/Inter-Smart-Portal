@@ -166,7 +166,6 @@ function OfferForm({ c, act }: { c: Candidate; act: (fn: () => Promise<any>) => 
       <input type={type} className={field} value={(o[k] as any) ?? ""} onChange={set(k)} required={required} aria-label={label} />
     </div>
   );
-  const dirty = JSON.stringify(o) !== JSON.stringify(c.offer);
 
   return (
     <Panel className="space-y-4">
@@ -196,9 +195,15 @@ function OfferForm({ c, act }: { c: Candidate; act: (fn: () => Promise<any>) => 
         <Primary onClick={() => act(() => api.post(`/candidates/${c.id}/offer`, o))}>Save offer letter</Primary>
         <button
           type="button"
-          disabled={!c.offer || dirty}
-          title={!c.offer || dirty ? "Save the offer letter first" : undefined}
-          onClick={() => (window.confirm(`Send the offer letter to ${c.name}?`) ? act(() => api.post(`/candidates/${c.id}/send-offer`)) : undefined)}
+          // Saves what is on screen, then sends it, so the candidate always gets the latest version.
+          onClick={() =>
+            window.confirm(`Send the offer letter to ${c.name}?`)
+              ? act(async () => {
+                  await api.post(`/candidates/${c.id}/offer`, o);
+                  return api.post(`/candidates/${c.id}/send-offer`);
+                })
+              : undefined
+          }
           className="h-11 rounded-xl border border-[var(--portal-primary-color)] px-4 text-sm font-medium text-[var(--portal-primary-color)] disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {c.stage === "Offer Sent" ? "Send offer letter again" : "Send offer letter"}

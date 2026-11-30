@@ -1,6 +1,7 @@
 "use client";
 
 import { format, parseISO } from "date-fns";
+import { useCustomization } from "@/context/CustomizationContext";
 
 export type Offer = {
   position: string;
@@ -24,6 +25,7 @@ const inr = (v: number | string | null | undefined) =>
 
 /** The offer letter as the candidate reads it. Plain document styling, no colour accents. */
 export default function OfferLetter({ name, offer, sentAt }: { name: string; offer: Offer; sentAt?: string | null }) {
+  const { settings } = useCustomization();
   const terms: [string, string][] = [
     ["Position", offer.position],
     ["Department", offer.department || ""],
@@ -39,10 +41,8 @@ export default function OfferLetter({ name, offer, sentAt }: { name: string; off
   return (
     <article className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6 sm:p-10 text-slate-800 leading-relaxed">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
-        <div>
-          <p className="text-xl font-semibold text-slate-900">Intersmart</p>
-          <p className="text-xs text-slate-500">Perfection at its finest</p>
-        </div>
+        {/* Same logo as the portal header and login page (Customization add-on). */}
+        <img src={settings?.logo_url || "/logo.png"} alt="Intersmart" className="h-10 w-auto max-w-[220px] object-contain" draggable={false} />
         {sentAt && <p className="text-sm text-slate-600">Date: {day(sentAt.slice(0, 10))}</p>}
       </header>
 

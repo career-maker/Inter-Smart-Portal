@@ -22,7 +22,9 @@ class CheckEmployeeStatus
 
         // A candidate token may only reach the candidate portal and sign out.
         if ($user instanceof \App\Models\Candidate) {
-            if ($request->is('*candidate-portal*') || $request->is('*logout')) {
+            // Public read-only branding (logo, colours) is allowed too.
+            $branding = $request->isMethod('GET') && ($request->is('*customization/settings') || $request->is('*uploads/customization/*'));
+            if ($branding || $request->is('*candidate-portal*') || $request->is('*logout')) {
                 return $next($request);
             }
 
