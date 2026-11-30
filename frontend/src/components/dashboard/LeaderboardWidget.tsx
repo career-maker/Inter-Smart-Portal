@@ -59,7 +59,7 @@ export function LeaderboardWidget() {
         style={{
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
         }}
-        className="bg-white dark:bg-slate-800 rounded-md p-5 border border-slate-200/90 dark:border-slate-700/60 shadow-sm min-h-[220px] flex flex-col justify-between"
+        className="bg-white dark:bg-slate-800 rounded-md p-6 border border-slate-200/90 dark:border-slate-700/60 shadow-sm min-h-[220px] flex flex-col justify-between"
       >
         <div>
           <div className="flex items-center justify-between mb-4">

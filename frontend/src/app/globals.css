@@ -5421,3 +5421,9 @@ main :is(.grid, .flex) > * { min-width: 0; }
   table.m-cards > tbody > tr > td button, table.m-cards > tbody > tr > td a { max-width: 100%; }
   div:has(> table.m-cards) { overflow-x: visible !important; }
 }
+
+/* Card headers (title block + "View All" / "Manage" link): the link stays on one line at the top right and the
+   title takes the remaining width, so headers line up across cards when the side menu is expanded. */
+main .flex.justify-between:has(> div > .box-title, > .box-title) { align-items: flex-start; gap: 12px; }
+main .flex.justify-between:has(> div > .box-title, > .box-title) > div:has(> .box-title) { min-width: 0; }
+main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, button):last-child { flex-shrink: 0; white-space: nowrap; line-height: 20px; }
