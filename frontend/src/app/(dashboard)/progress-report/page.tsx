@@ -160,6 +160,7 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
 
 function ReportCard({ r }: { r: any }) {
   const { employee: e, scores: s, tasks: t, attendance: a, floor_time: f, hubstaff: h } = r;
+  const b = r.badges || { earned: [], count: 0, possible: 0, note: null };
   const overall = r.overall.score;
   return (
     <div id="progress-report-card" className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/40 text-slate-900 dark:text-white">
@@ -188,6 +189,7 @@ function ReportCard({ r }: { r: any }) {
         <ScoreRow label="Attendance" value={s.attendance} detail={`${a.absent} absent of ${a.present + a.wfh + a.half_day + a.absent} working days (approved leave not counted)`} />
         <ScoreRow label="Floor time, 8 hours a day" value={s.floor_time} detail={`${f.days_short} of ${f.days_judged} full office days under 8 hours`} />
         <ScoreRow label={`Hubstaff activity, min ${h.min_activity}%`} value={s.hubstaff} detail={h.has_hubstaff && !h.note ? `${h.days_met} of ${h.days_judged} present days at or above ${h.min_activity}%` : h.note || "No days to judge"} />
+        <ScoreRow label="Badges earned" value={s.badges ?? null} detail={b.note || `${b.count} of ${b.possible} possible badges (2 per full week, 2 per full month)`} />
         <p className="mt-3 text-xs text-slate-500">Overall performance is the average of the scores shown; a score marked N/A is left out and does not lower it.</p>
       </section>
 
@@ -232,6 +234,21 @@ function ReportCard({ r }: { r: any }) {
           )}
         </section>
       </div>
+
+      {b.earned.length > 0 && (
+        <section className="px-6 pb-6">
+          <h3 className="text-sm font-semibold mb-2">Badges in this period</h3>
+          <ul className="flex flex-wrap gap-2">
+            {b.earned.map((x: any) => (
+              <li key={`${x.badge}-${x.period_start}`} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/10 px-3 py-1 text-xs">
+                <span aria-hidden="true">{x.icon}</span>
+                <span className="font-medium">{x.name}</span>
+                <span className="text-slate-500">{x.period_start === x.period_end ? nice(x.period_start) : `${nice(x.period_start)} to ${nice(x.period_end)}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {(a.late_dates.length > 0 || f.short_days.length > 0 || h.below_days.length > 0) && (
         <section className="px-6 pb-6 grid gap-6 md:grid-cols-3 text-xs text-slate-600 dark:text-slate-300">

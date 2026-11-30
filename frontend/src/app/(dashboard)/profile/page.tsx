@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
+import BadgesSection from "@/components/badges/BadgesSection";
 
 export default function MyProfilePage() {
   const { user } = useAuthStore();
@@ -295,6 +296,9 @@ export default function MyProfilePage() {
               )}
             </Card>
           )}
+
+          {/* Automatic badges */}
+          <BadgesSection userId={employeeId || profileUser.id} />
 
           {/* Achievements & Recognition Section */}
           <AchievementsSection

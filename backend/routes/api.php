@@ -525,6 +525,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Recognitions
     Route::get('active-recognitions', [\App\Http\Controllers\Api\RecognitionController::class, 'activeRecognitions']);
+    Route::get('badges', [\App\Http\Controllers\Api\BadgeController::class, 'index']);
     // Leaderboard & Top Awardee — accessible by all authenticated users
     Route::get('recognitions/leaderboard', [\App\Http\Controllers\Api\RecognitionController::class, 'leaderboard']);
     Route::get('recognitions/top-awardee', [\App\Http\Controllers\Api\RecognitionController::class, 'topAwardee']);

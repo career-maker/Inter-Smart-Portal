@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\Api\ProgressReportController;
+use App\Services\WorkTimeStats;
 use PHPUnit\Framework\TestCase;
 
 /** Scoring rules of the progress report that need no database. */
@@ -63,8 +64,8 @@ class ProgressReportScoresTest extends TestCase
 
     public function test_hubstaff_activity_normalisation(): void
     {
-        $this->assertEquals([3600, 72.0], $this->call('activityOf', ['tracked' => 3600, 'activity' => 0.72]));
-        $this->assertEquals([3600, 72.0], $this->call('activityOf', ['tracked' => 3600, 'activity' => 72]));
-        $this->assertEquals([3600, 50.0], $this->call('activityOf', ['tracked' => 3600, 'overall' => 1800]));
+        $this->assertEquals([3600, 72.0], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 0.72]));
+        $this->assertEquals([3600, 72.0], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 72]));
+        $this->assertEquals([3600, 50.0], WorkTimeStats::activityOf(['tracked' => 3600, 'overall' => 1800]));
     }
 }

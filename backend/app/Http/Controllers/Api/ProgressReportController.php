@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CustomTeamPermission;
 use App\Models\ProjectTask;
-use App\Models\ProjectUserHubstaffLink;
 use App\Models\SystemSetting;
 use App\Models\Team;
 use App\Models\User;
-use App\Services\ProjectManagement\HubstaffService;
+use App\Services\WorkTimeStats;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -29,7 +28,7 @@ class ProgressReportController extends Controller
     private const DEFAULT_MIN_ACTIVITY = 65;
     private const FLOOR_MINUTES = 480;
 
-    public function __construct(private HubstaffService $hubstaff)
+    public function __construct(private WorkTimeStats $stats)
     {
     }
 
@@ -84,6 +83,7 @@ class ProgressReportController extends Controller
         $floor = $this->floorFigures($days, $lastFullDay);
         $threshold = $this->thresholdFor($target->team_id);
         $hubstaff = $this->hubstaffFigures($target, $days, $start, $lastFullDay, $threshold);
+        $badges = $this->badgeFigures($target, $start, $end, $today, $hubstaff['has_hubstaff']);
 
         $scores = [
             'task_completion' => $tasks['completion_score'],
@@ -91,6 +91,7 @@ class ProgressReportController extends Controller
             'attendance' => $attendance['score'],
             'floor_time' => $floor['score'],
             'hubstaff' => $hubstaff['score'],
+            'badges' => $badges['score'],
         ];
         $applied = array_filter($scores, fn ($v) => $v !== null);
         $overall = $applied ? round(array_sum($applied) / count($applied), 1) : null;
@@ -113,6 +114,7 @@ class ProgressReportController extends Controller
             'attendance' => $attendance,
             'floor_time' => $floor,
             'hubstaff' => $hubstaff,
+            'badges' => $badges,
         ]);
     }
 
@@ -229,14 +231,7 @@ class ProgressReportController extends Controller
 
     private function attendanceDays(User $target, string $start, string $end): array
     {
-        $sub = Request::create('/reports/attendance-summary', 'GET', [
-            'start_date' => $start, 'end_date' => $end, 'user_id' => $target->id,
-        ]);
-        // As the employee themself: the summary then returns exactly their row.
-        $sub->setUserResolver(fn () => $target);
-        $res = app(ReportController::class)->attendanceSummary($sub)->getData(true);
-
-        return $res['data'][0]['daily_status'] ?? [];
+        return $this->stats->attendanceDays($target, $start, $end);
     }
 
     private function attendanceFigures(array $days, string $lastFullDay): array
@@ -317,32 +312,11 @@ class ProgressReportController extends Controller
         return (int) ($saved['teams'][(string) $teamId] ?? $saved['default']);
     }
 
-    /** The person's Hubstaff user id: explicit link first, then the same email or full name in Hubstaff. */
-    private function hubstaffIdFor(User $target): ?string
-    {
-        $linked = ProjectUserHubstaffLink::where('user_id', $target->id)->value('hubstaff_user_id');
-        if ($linked) {
-            return (string) $linked;
-        }
-        $email = strtolower(trim((string) $target->email));
-        $name = strtolower(trim("{$target->first_name} {$target->last_name}"));
-        foreach ($this->hubstaff->getMembersWithUsers()['users'] ?? [] as $m) {
-            if (empty($m['hubstaff_user_id'])) {
-                continue;
-            }
-            if (($email && strtolower(trim($m['email'] ?? '')) === $email) || ($name && strtolower(trim($m['name'] ?? '')) === $name)) {
-                return (string) $m['hubstaff_user_id'];
-            }
-        }
-
-        return null;
-    }
-
     /** Present days (office or WFH) judged against the team's minimum activity; a present day with no tracking is a miss. */
     private function hubstaffFigures(User $target, array $days, string $start, string $lastFullDay, int $threshold): array
     {
         $base = ['has_hubstaff' => false, 'min_activity' => $threshold, 'days_judged' => 0, 'days_met' => 0, 'days_below' => 0, 'days_untracked' => 0, 'below_days' => [], 'average_activity' => null, 'score' => null, 'note' => null];
-        $hsId = $this->hubstaffIdFor($target);
+        $hsId = $this->stats->hubstaffIdFor($target);
         if (!$hsId) {
             $base['note'] = 'No Hubstaff account: not counted in the overall score.';
 
@@ -353,36 +327,13 @@ class ProgressReportController extends Controller
             return $base;
         }
 
-        // Fetched month by month so each call stays small and is cached on its own.
-        // ponytail: the Hubstaff API returns every user's rows; a user filter would cut this if annual reports get slow.
-        $perDay = [];
-        $cursor = Carbon::parse($start)->startOfDay();
-        $stop = Carbon::parse($lastFullDay);
-        while ($cursor->lte($stop)) {
-            $chunkEnd = $cursor->copy()->endOfMonth()->min($stop);
-            $res = $this->hubstaff->getDailyActivities($cursor->toDateString(), $chunkEnd->toDateString());
-            if (($res['configured'] ?? true) === false) {
-                $base['note'] = 'Hubstaff is not reachable right now: not counted in the overall score.';
+        $all = $this->stats->hubstaffPerDay($start, $lastFullDay);
+        if ($all === null) {
+            $base['note'] = 'Hubstaff is not reachable right now: not counted in the overall score.';
 
-                return $base;
-            }
-            foreach ($res['activities'] ?? [] as $act) {
-                if ((string) ($act['user_id'] ?? '') !== $hsId) {
-                    continue;
-                }
-                // Same date fallbacks as the Hubstaff analytics: daily rows carry `date`, raw slots only a start time.
-                $stamp = $act['starts_at'] ?? $act['time_slot'] ?? null;
-                $date = !empty($act['date']) ? substr((string) $act['date'], 0, 10)
-                    : ($stamp ? Carbon::parse($stamp)->setTimezone('Asia/Kolkata')->toDateString() : null);
-                if (!$date) {
-                    continue;
-                }
-                [$sec, $pct] = $this->activityOf($act);
-                $perDay[$date]['sec'] = ($perDay[$date]['sec'] ?? 0) + $sec;
-                $perDay[$date]['weighted'] = ($perDay[$date]['weighted'] ?? 0) + $pct * $sec;
-            }
-            $cursor = $chunkEnd->copy()->addDay()->startOfDay();
+            return $base;
         }
+        $perDay = $all[$hsId] ?? [];
 
         $totalSec = 0;
         $totalWeighted = 0;
@@ -413,24 +364,46 @@ class ProgressReportController extends Controller
         return $base;
     }
 
-    /** Tracked seconds and activity percent of one Hubstaff row (same normalisation as the Hubstaff daily report). */
-    private function activityOf(array $act): array
+    /**
+     * Badges earned against badges that could have been earned: two per finished week (Mon-Sun) and two per
+     * finished month lying wholly inside the range. Every badge needs Hubstaff, so without it there is no score.
+     */
+    private function badgeFigures(User $target, string $start, string $end, string $today, bool $hasHubstaff): array
     {
-        $tracked = (int) ($act['tracked'] ?? 0) + (int) ($act['manual'] ?? 0);
-        if ($tracked === 0) {
-            $tracked = (int) ($act['input_tracked'] ?? $act['billable'] ?? 0);
+        $earned = \App\Models\EmployeeBadge::where('user_id', $target->id)
+            ->whereDate('period_start', '>=', $start)->whereDate('period_end', '<=', $end)
+            ->orderBy('period_start')->get(['badge', 'period_start', 'period_end']);
+        $possible = 0;
+        foreach (['week', 'month'] as $period) {
+            [$ps, $pe] = \App\Services\BadgeService::periodBounds($period, Carbon::parse($start));
+            if ($ps->toDateString() < $start) {
+                $ps = $period === 'week' ? $ps->addWeek() : $ps->addMonthNoOverflow();
+            }
+            while (true) {
+                [$ps, $pe] = \App\Services\BadgeService::periodBounds($period, $ps);
+                if ($pe->toDateString() > $end || $pe->toDateString() >= $today) {
+                    break;
+                }
+                $possible += 2;
+                $ps = $pe->copy()->addDay();
+            }
         }
-        $raw = (float) ($act['activity'] ?? 0);
-        $overall = (float) ($act['overall'] ?? 0);
-        if ($raw > 0) {
-            $pct = $raw > 100 ? $raw / 100 : ($raw <= 1 ? $raw * 100 : $raw);
-        } elseif ($tracked > 0 && $overall > 0) {
-            $pct = $overall > $tracked ? 100.0 : ($overall / $tracked) * 100;
-        } else {
-            $pct = 0.0;
-        }
+        $count = $earned->count();
 
-        return [$tracked, $pct];
+        return [
+            'earned' => $earned->map(fn ($b) => [
+                'badge' => $b->badge,
+                'name' => \App\Models\EmployeeBadge::BADGES[$b->badge]['name'] ?? $b->badge,
+                'icon' => \App\Models\EmployeeBadge::BADGES[$b->badge]['icon'] ?? '',
+                'period_start' => $b->period_start->toDateString(),
+                'period_end' => $b->period_end->toDateString(),
+            ])->values(),
+            'count' => $count,
+            'possible' => $possible,
+            'score' => $hasHubstaff && $possible > 0 ? round(min(100, 100 * $count / $possible), 1) : null,
+            'note' => !$hasHubstaff ? 'No Hubstaff account: badges need Hubstaff, so they are not counted.'
+                : ($possible === 0 ? 'No full week or month in this range: not counted.' : null),
+        ];
     }
 
     private function rating(?float $score): ?string

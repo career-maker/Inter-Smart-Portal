@@ -677,6 +677,7 @@ class ReportController extends Controller
                         'check_in' => $effectiveCheckIn,
                         'check_out' => $effectiveCheckOut,
                         'total_working_minutes' => $totalWorkingMinutes ?? $attendance?->total_working_minutes,
+                        'is_working_day' => (bool) $isWorking,
                     ];
 
                     // Update daily stats
