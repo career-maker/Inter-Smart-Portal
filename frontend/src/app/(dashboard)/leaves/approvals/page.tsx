@@ -947,20 +947,20 @@ export default function ApprovalsPage() {
                     {/* Column 7: Actions */}
                     {showActions && (
                       <td className="py-2.5 px-3 align-middle text-center break-words whitespace-normal leading-tight">
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-1">
                         {req.pending_lop_conversion ? (
                           <>
                             <button
                               onClick={() => handleLopConversion(req.id, "confirm")}
                               disabled={actionLoading}
-                              className="px-2 py-0.5 rounded text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition disabled:opacity-50 cursor-pointer"
+                              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-3 sm:px-2 py-0.5 rounded text-sm sm:text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition disabled:opacity-50 cursor-pointer"
                             >
                               Confirm
                             </button>
                             <button
                               onClick={() => handleLopConversion(req.id, "reject")}
                               disabled={actionLoading}
-                              className="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 transition disabled:opacity-50 cursor-pointer"
+                              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-3 sm:px-2 py-0.5 rounded text-sm sm:text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 transition disabled:opacity-50 cursor-pointer"
                             >
                               Decline
                             </button>
@@ -972,9 +972,9 @@ export default function ApprovalsPage() {
                                 onClick={() => approve("leave", req.id)}
                                 disabled={actionLoading}
                                 title="Approve"
-                                className="p-1.5 rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+                                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
                               >
-                                <Check className="w-4 h-4" />
+                                <Check className="w-5 h-5 sm:w-4 sm:h-4" />
                               </button>
                             )}
                             <button
@@ -984,7 +984,7 @@ export default function ApprovalsPage() {
                                 }}
                                 disabled={actionLoading}
                                 title="Reject"
-                                className="px-2 py-1.5 rounded-md text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
+                                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-3 sm:px-2 py-1.5 rounded-md text-sm sm:text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
                               >
                                 <XCircle className="w-3.5 h-3.5 text-rose-500" />
                                 Reject
@@ -994,9 +994,9 @@ export default function ApprovalsPage() {
                                 onClick={() => cancelRequest("leave", req.id)}
                                 disabled={actionLoading}
                                 title="Cancel Request (Delete)"
-                                className="p-1.5 rounded-md text-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+                                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
                               >
-                                <Trash2 className="w-4 h-4 text-slate-500" />
+                                <Trash2 className="w-5 h-5 sm:w-4 sm:h-4 text-slate-500" />
                               </button>
                             )}
                           </>
@@ -1164,7 +1164,7 @@ export default function ApprovalsPage() {
                     {/* Actions */}
                     {showActions && (
                       <td className="py-2.5 px-3 align-middle text-center break-words whitespace-normal leading-tight">
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-1">
                           {req.status === "Pending" ? (
                             <>
                               {canApprove(req) && (
@@ -1172,9 +1172,9 @@ export default function ApprovalsPage() {
                                   onClick={() => approve("wfh", req.id)}
                                   disabled={actionLoading}
                                   title="Approve WFH"
-                                  className="p-1.5 rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+                                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
                                 >
-                                  <Check className="w-4 h-4" />
+                                  <Check className="w-5 h-5 sm:w-4 sm:h-4" />
                                 </button>
                               )}
                               <button
@@ -1184,7 +1184,7 @@ export default function ApprovalsPage() {
                                 }}
                                 disabled={actionLoading}
                                 title="Reject WFH"
-                                className="px-2 py-1.5 rounded-md text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
+                                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-3 sm:px-2 py-1.5 rounded-md text-sm sm:text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
                               >
                                 <XCircle className="w-3.5 h-3.5 text-rose-500" />
                                 Reject
@@ -1194,9 +1194,9 @@ export default function ApprovalsPage() {
                                   onClick={() => cancelRequest("wfh", req.id)}
                                   disabled={actionLoading}
                                   title="Cancel Request (Delete)"
-                                  className="p-1.5 rounded-md text-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+                                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
                                 >
-                                  <Trash2 className="w-4 h-4 text-slate-500" />
+                                  <Trash2 className="w-5 h-5 sm:w-4 sm:h-4 text-slate-500" />
                                 </button>
                               )}
                             </>

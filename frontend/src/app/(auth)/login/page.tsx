@@ -10,7 +10,9 @@ import { Eye, EyeOff, LogIn, Lock, Mail, AlertCircle } from "lucide-react";
 import { useCustomization } from "@/context/CustomizationContext";
 import { resolveCustomizationAssetUrl } from "@/services/customization";
 
-const homePath = () => {
+const homePath = (role?: string) => {
+  // Candidates (interviewees who have not joined) only have their own status page.
+  if ((role ?? useAuthStore.getState().user?.role) === "Candidate") return "/candidate";
   try { return localStorage.getItem("mobile_app") === "1" ? "/m" : "/dashboard"; } catch { return "/dashboard"; }
 };
 
@@ -113,7 +115,7 @@ export default function LoginPage() {
           // Navigate immediately — auth state & cookie are already set.
           // Do NOT wrap in setTimeout; that races against page unmount
           // and occasionally leaves the user on the login page.
-          router.push(homePath());
+          router.push(homePath(data.user?.role));
           return {
             title: "Login Successful",
             description: `Welcome back, ${data.user?.first_name || "Employee"}! Preparing your workspace…`,

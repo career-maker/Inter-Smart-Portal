@@ -6,6 +6,15 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
+## 0000-ZF. 30 Nov 2026: Candidates + blank dashboard after login (LIVE)
+- Blank dashboard after login: the dashboard page rendered nothing while `/dashboard` loaded (page loaders render null) and API calls had no timeout, so a stuck request on the busy host left a blank page until refresh. Now: spinner while loading, 20 s timeout, one automatic retry, then the existing retry screen.
+- Candidates (Super Admin, People & Teams > Candidates, `/candidates`): own `candidates` table (migration 2026_11_30_120000), NOT `users`, so they never appear in employee lists, chat, reports or team pages. Created with the employee form in candidate mode (`EmployeeForm candidate`) plus "Applied post"; employee fields kept in `candidates.profile` JSON.
+- Stages: Shortlisted, Rejected, Selected (admin), Offer Sent (after Save offer letter + Send), Offer Accepted / Offer Declined with reason (candidate; Super Admins get a notification), Joined. Rejected candidates still see "under process" on their page.
+- Sign-in: same /login. `AuthController::login` falls back to `Candidate` when no user has the email; the token's tokenable is `App\Models\Candidate`. `CheckEmployeeStatus` (api group) lets a candidate token reach only `candidate-portal*` and `logout`; storage files and HR policy downloads accept only `User` tokens. Frontend: role "Candidate" goes to `/candidate` (outside the dashboard layout); the dashboard layout redirects candidates there.
+- Offer letter: on screen only (`components/candidates/OfferLetter.tsx`); print hides the page, copy/right-click/Ctrl+P/S/C blocked. Screenshots cannot be blocked by a web page.
+- Start working: `CandidateController::startWorking` runs the normal `EmployeeController::store` (role, leave balance, leave allocation, biometric recovery) with the saved profile, joining date from the offer, copies the candidate's password hash, deletes candidate tokens, stage Joined. The person then signs in as a normal employee.
+- Test: `tests/Feature/CandidateFlowTest.php` (full journey). Runs against a throwaway Docker MySQL: `docker run -d --name iss-test-mysql -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e MYSQL_DATABASE=hrms_test_db -p 33306:3306 mysql:8.0.46`, a `mysql.bat` shim on PATH (`docker exec -i iss-test-mysql mysql -uroot hrms_test_db`, Laravel loads the schema dump with the mysql client), then `DB_HOST=127.0.0.1 DB_PORT=33306 php vendor/bin/phpunit ...`.
+
 ## 0000-ZE. 30 Nov 2026: Menu click loader (LIVE, commit 2956ba1f)
 - `frontend/src/app/(dashboard)/loading.tsx` shows a spinner as soon as a menu link is clicked (owner: menu clicks sometimes looked dead, no loader). Data-loading page loaders stay removed (commit 6ae902ad); pages are still blank while their own data loads.
 

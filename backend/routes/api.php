@@ -202,6 +202,18 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('progress-report/hubstaff-thresholds', [\App\Http\Controllers\Api\ProgressReportController::class, 'thresholds']);
     Route::post('progress-report/hubstaff-thresholds', [\App\Http\Controllers\Api\ProgressReportController::class, 'saveThresholds']);
     Route::get('progress-report', [\App\Http\Controllers\Api\ProgressReportController::class, 'show']);
+    // Candidates (Super Admin) and the candidate's own portal (candidate token only, see CheckEmployeeStatus).
+    Route::get('candidate-portal', [\App\Http\Controllers\Api\CandidateController::class, 'portal']);
+    Route::post('candidate-portal/respond', [\App\Http\Controllers\Api\CandidateController::class, 'respond']);
+    Route::get('candidates', [\App\Http\Controllers\Api\CandidateController::class, 'index']);
+    Route::post('candidates', [\App\Http\Controllers\Api\CandidateController::class, 'store']);
+    Route::get('candidates/{candidate}', [\App\Http\Controllers\Api\CandidateController::class, 'show']);
+    Route::put('candidates/{candidate}', [\App\Http\Controllers\Api\CandidateController::class, 'update']);
+    Route::delete('candidates/{candidate}', [\App\Http\Controllers\Api\CandidateController::class, 'destroy']);
+    Route::post('candidates/{candidate}/stage', [\App\Http\Controllers\Api\CandidateController::class, 'setStage']);
+    Route::post('candidates/{candidate}/offer', [\App\Http\Controllers\Api\CandidateController::class, 'saveOffer']);
+    Route::post('candidates/{candidate}/send-offer', [\App\Http\Controllers\Api\CandidateController::class, 'sendOffer']);
+    Route::post('candidates/{candidate}/start-working', [\App\Http\Controllers\Api\CandidateController::class, 'startWorking']);
     Route::prefix('attendance')->group(function () {
         Route::get('status',  [\App\Http\Controllers\Api\AttendanceController::class, 'status']);
         Route::get('details', [\App\Http\Controllers\Api\AttendanceController::class, 'details']);

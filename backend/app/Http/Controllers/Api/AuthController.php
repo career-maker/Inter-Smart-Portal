@@ -28,6 +28,28 @@ class AuthController extends Controller
 
         $user = User::whereRaw('LOWER(email) = ?', [strtolower($request->email)])->first();
 
+        // Not an employee: maybe a candidate (shortlisted / selected interviewee) who has not joined yet.
+        if (!$user) {
+            $candidate = \App\Models\Candidate::where('email', strtolower($request->email))->where('stage', '!=', 'Joined')->first();
+            if ($candidate && Hash::check($request->password, $candidate->password)) {
+                RateLimiter::clear($lockKey);
+                $candidate->tokens()->orderByDesc('id')->skip(4)->take(100)->get()->each->delete();
+
+                return response()->json([
+                    'message' => 'Logged in successfully',
+                    'token' => $candidate->createToken('candidate_token')->plainTextToken,
+                    'user' => [
+                        'id' => $candidate->id,
+                        'first_name' => $candidate->first_name,
+                        'last_name' => $candidate->last_name,
+                        'email' => $candidate->email,
+                        'role' => 'Candidate',
+                        'permissions' => [],
+                    ],
+                ]);
+            }
+        }
+
         if (!$user || !Hash::check($request->password, $user->password)) {
             RateLimiter::hit($lockKey, 900);
             return response()->json([

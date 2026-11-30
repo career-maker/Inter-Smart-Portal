@@ -76,11 +76,12 @@ class HrPolicyController extends Controller
     public function download(Request $request, HrPolicy $hrPolicy)
     {
         // Authenticate user via Sanctum (bearer token header, query token, or cookie)
-        $user = $request->user('sanctum');
+        // Employee accounts only: a candidate token must never open staff files.
+        $user = $request->user('sanctum') instanceof \App\Models\User ? $request->user('sanctum') : null;
         $fileToken = (app()->isProduction() ? null : $request->query('token')) ?: $request->cookie('token');
         if (!$user && $fileToken) {
             $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($fileToken);
-            if ($accessToken && (!$accessToken->expires_at || $accessToken->expires_at->isFuture())) {
+            if ($accessToken && $accessToken->tokenable instanceof \App\Models\User && (!$accessToken->expires_at || $accessToken->expires_at->isFuture())) {
                 $user = $accessToken->tokenable;
             }
         }

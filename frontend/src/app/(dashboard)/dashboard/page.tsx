@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { DashboardPageLoader } from "@/components/ui/PageLoader";
+import { CommonSpinner, DashboardPageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import {
@@ -130,10 +130,11 @@ export default function DashboardPage() {
     try {
       setLoading(true);
       setError(null);
-      // Add cache-busting timestamp to force fresh data from server
-      const res = await api.get("/dashboard", {
-        params: { _t: Date.now() }
-      });
+      // Add cache-busting timestamp to force fresh data from server.
+      // A stuck request on the busy host used to leave a blank page until refresh:
+      // give up after 20 s and try once more before showing the retry screen.
+      const load = () => api.get("/dashboard", { params: { _t: Date.now() }, timeout: 20000 });
+      const res = await load().catch((err) => (err.response ? Promise.reject(err) : load()));
       setData(res.data);
       // Synchronize auth store if server profile role or id differs from local store
       if (res.data?.profile) {
@@ -261,7 +262,14 @@ export default function DashboardPage() {
     return () => clearInterval(interval);
   }, [data?.profile?.joining_date]);
 
-  if (loading) return <DashboardPageLoader />;
+  if (loading) {
+    return (
+      <>
+        <DashboardPageLoader />
+        <div className="flex min-h-[50vh] items-center justify-center"><CommonSpinner size="md" /></div>
+      </>
+    );
+  }
 
   if (error || !data) {
     return <NetworkErrorWithGame onRetry={fetchDashboard} errorMessage={error || undefined} />;

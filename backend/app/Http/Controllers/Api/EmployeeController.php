@@ -95,7 +95,8 @@ class EmployeeController extends Controller
             $token = $request->bearerToken() ?: (app()->isProduction() ? null : $request->query('token')) ?: $request->cookie('token');
             if ($token) {
                 $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
-                if ($accessToken && (!$accessToken->expires_at || $accessToken->expires_at->isFuture())) {
+                // Employee accounts only: a candidate token must never open staff files.
+                if ($accessToken && $accessToken->tokenable instanceof User && (!$accessToken->expires_at || $accessToken->expires_at->isFuture())) {
                     $user = $accessToken->tokenable;
                 }
             }

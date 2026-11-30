@@ -55,18 +55,23 @@ const formSchema = z.object({
 
   // Emergency Contact Assignment
   is_emergency_contact: z.boolean().optional(),
+  // Candidates only: the post they applied for
+  applied_role: z.string().optional(),
 });
 
 type EmployeeFormProps = {
   initialData?: any;
   isEdit?: boolean;
+  /** Candidate mode: same fields plus "Applied post", saved to /candidates. */
+  candidate?: boolean;
 };
 
-export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps) {
+export default function EmployeeForm({ initialData, isEdit, candidate }: EmployeeFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [teams, setTeams] = useState<any[]>([]);
-  const roles = ["Super Admin", "Team Lead", "Employee"];
+  const roles = candidate ? ["Employee", "Team Lead"] : ["Super Admin", "Team Lead", "Employee"];
+  const listPath = candidate ? "/candidates" : "/employees";
 
   const user = useAuthStore((state) => state.user);
   const userRoleStr = (user?.role || "").toLowerCase();
@@ -106,6 +111,7 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
       alternate_contact_number: initialData?.alternate_contact_number || "",
 
       is_emergency_contact: Boolean(initialData?.is_emergency_contact),
+      applied_role: initialData?.applied_role || "",
     },
   });
 
@@ -131,6 +137,7 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
         contact_number: initialData.contact_number || "",
         alternate_contact_number: initialData.alternate_contact_number || "",
         is_emergency_contact: Boolean(initialData.is_emergency_contact),
+        applied_role: initialData.applied_role || "",
       });
     }
   }, [initialData, form]);
@@ -161,6 +168,14 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
   }, [dob]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (candidate && !values.applied_role?.trim()) {
+      form.setError("applied_role", { message: "Applied post is required" });
+      return;
+    }
+    if (candidate && !isEdit && (values.password || "").length < 10) {
+      form.setError("password", { message: "Password must be at least 10 characters" });
+      return;
+    }
     setIsLoading(true);
     try {
       const payload = {
@@ -169,6 +184,14 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
         is_emergency_contact: Boolean(values.is_emergency_contact),
       };
 
+      if (candidate) {
+        if (!payload.password) delete payload.password;
+        if (isEdit) await api.put(`/candidates/${initialData.id}`, payload);
+        else await api.post("/candidates", payload);
+        toastManager.add({ type: "success", title: "Candidate saved", description: "The candidate can sign in with this email and password." });
+        router.push(`/candidates?refresh=${Date.now()}`);
+        return;
+      }
       if (isEdit) {
         if (!payload.password) delete payload.password;
         await api.put(`/employees/${initialData.id}`, payload);
@@ -281,6 +304,11 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
             <CardTitle>Employment Information</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {candidate && (
+              <FormField control={form.control} name="applied_role" render={({ field }) => (
+                <FormItem className="md:col-span-2"><FormLabel>Applied post *</FormLabel><FormControl><Input placeholder="For the role of" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+            )}
             <FormField control={form.control} name="employee_code" render={({ field }) => (
               <FormItem><FormLabel>Employee Code *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )} />
@@ -327,9 +355,9 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
               </div>
             </div>
 
-            {!isEdit && (
+            {(!isEdit || candidate) && (
               <FormField control={form.control} name="password" render={({ field }) => (
-                <FormItem><FormLabel>Initial Password *</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>{candidate ? (isEdit ? "New login password (leave blank to keep)" : "Login password *") : "Initial Password *"}</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
             )}
           </CardContent>
@@ -401,8 +429,8 @@ export default function EmployeeForm({ initialData, isEdit }: EmployeeFormProps)
         )}
 
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" size="lg" className="rounded-xl cursor-pointer" href="/employees">Cancel</Button>
-          <Button loading={isLoading} type="submit" size="lg" className="rounded-xl bg-[var(--portal-primary-color)] hover:bg-[var(--portal-hover-color)] !text-white font-semibold cursor-pointer shadow-sm" disabled={isLoading}>{isLoading ? "Saving..." : "Save Employee Profile"}</Button>
+          <Button type="button" variant="outline" size="lg" className="rounded-xl cursor-pointer" href={listPath}>Cancel</Button>
+          <Button loading={isLoading} type="submit" size="lg" className="rounded-xl bg-[var(--portal-primary-color)] hover:bg-[var(--portal-hover-color)] !text-white font-semibold cursor-pointer shadow-sm" disabled={isLoading}>{isLoading ? "Saving..." : candidate ? "Save Candidate" : "Save Employee Profile"}</Button>
         </div>
       </form>
     </Form>

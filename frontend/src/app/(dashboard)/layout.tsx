@@ -341,13 +341,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (isHydrated && !isAuthenticated) {
       clearAuthCookie();
       router.push("/login");
+    } else if (isHydrated && user?.role === "Candidate") {
+      // Candidates only have their own status page.
+      router.replace("/candidate");
     } else if (isHydrated && isAuthenticated) {
       const currentToken = useAuthStore.getState().token || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
       if (currentToken) {
         setAuthCookie(currentToken);
       }
     }
-  }, [isHydrated, isAuthenticated, router]);
+  }, [isHydrated, isAuthenticated, user?.role, router]);
 
   // Listen for storage events (e.g. login/logout in another tab)
   useEffect(() => {
@@ -408,7 +411,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return <PageLoader fullScreen={true} />;
   }
 
-  if (!isAuthenticated) return null;
+  if (!isAuthenticated || user?.role === "Candidate") return null;
 
   const userRole = user?.role ?? "";
 

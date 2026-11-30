@@ -19,7 +19,16 @@ class CheckEmployeeStatus
     {
         // For API requests, check the sanctum guard
         $user = Auth::guard('sanctum')->user();
-        
+
+        // A candidate token may only reach the candidate portal and sign out.
+        if ($user instanceof \App\Models\Candidate) {
+            if ($request->is('*candidate-portal*') || $request->is('*logout')) {
+                return $next($request);
+            }
+
+            return response()->json(['message' => 'Not available to candidates.'], 403);
+        }
+
         if ($user && $user->status !== 'Active') {
             // Only a real personal access token can be revoked; a transient token (used by actingAs and some guards) has no delete() and used to cause a 500
             $token = method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : null;
