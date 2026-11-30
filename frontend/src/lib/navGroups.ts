@@ -128,6 +128,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/employees",        label: "Employees",            roles: ["Super Admin", "HR"] },
       { href: "/teams",            label: "Departments",          roles: ["Super Admin", "HR"] },
       { href: "/attendance/management", label: "Attendance Management", roles: ["Super Admin"] },
+      { href: "/progress-report",  label: "Progress Reports",     roles: ["Super Admin", "Team Lead"] },
       { href: "/hall",             label: "The Hall" },
       { href: "/birthday-wishes",  label: "Birthday Wishes" },
       { href: "/leaves/approvals", label: "Leave Approvals",      roles: ["HR"] },

@@ -197,10 +197,10 @@ export function DailyReportModal({
         tasks.forEach((t: any, idx: number) => {
           const statusIcon = t.status === "Completed" ? "✅" : t.is_overdue ? "⚠️" : t.status === "Yet to Start" ? "⏳" : "🔄";
           text += `\n${idx + 1}. [${t.project_name}] ${t.title}\n`;
-          text += `   • Status: ${statusIcon} ${t.status} [Pty: ${t.priority}]\n`;
+          text += `   • Status: ${statusIcon} ${t.status}${t.is_completed_overdue ? " with overdue" : ""} [Pty: ${t.priority}]\n`;
           text += `   • Timeline: Start: ${formatShortDate(t.start_date)} | Due: ${formatShortDate(t.due_date)}${t.actual_completion_date ? ` | Achieved: ${formatShortDate(t.actual_completion_date)}` : ""}\n`;
-          if (t.is_overdue) {
-            text += `   • ⚠️ Deviation: Deviated by +${t.delay_days}d (Overdue)\n`;
+          if (t.is_overdue || t.is_completed_overdue) {
+            text += `   • ⚠️ Deviation: Deviated by +${t.delay_days}d (${t.is_completed_overdue ? "Completed with overdue" : "Overdue"})\n`;
           } else if (t.deviation) {
             text += `   • ⚠️ Deviation: ${t.deviation}\n`;
           }
@@ -254,10 +254,10 @@ export function DailyReportModal({
           } else {
             mTasks.forEach((t: any) => {
               const statusIcon = t.status === "Completed" ? "✅" : t.is_overdue ? "⚠️" : t.status === "Yet to Start" ? "⏳" : "🔄";
-              text += `  • [${t.project_name}] ${t.title} [Pty: ${t.priority}] — ${statusIcon} ${t.status}\n`;
+              text += `  • [${t.project_name}] ${t.title} [Pty: ${t.priority}] — ${statusIcon} ${t.status}${t.is_completed_overdue ? " with overdue" : ""}\n`;
               text += `    📅 Start: ${formatShortDate(t.start_date)} | Due: ${formatShortDate(t.due_date)}${t.actual_completion_date ? ` | Achieved: ${formatShortDate(t.actual_completion_date)}` : ""}\n`;
-              if (t.is_overdue) {
-                text += `    ⚠️ Deviation: Deviated by +${t.delay_days}d (Overdue)\n`;
+              if (t.is_overdue || t.is_completed_overdue) {
+                text += `    ⚠️ Deviation: Deviated by +${t.delay_days}d (${t.is_completed_overdue ? "Completed with overdue" : "Overdue"})\n`;
               } else if (t.deviation) {
                 text += `    ⚠️ Deviation: ${t.deviation}\n`;
               }
@@ -588,7 +588,7 @@ export function DailyReportModal({
       const statBg = isComp ? "#ecfdf5" : isOvd ? "#fef2f2" : t.status === "In Progress" ? "#eff6ff" : "#f5f3ff";
       const statBorder = isComp ? "#a7f3d0" : isOvd ? "#fecaca" : t.status === "In Progress" ? "#bfdbfe" : "#ddd6fe";
       const statColor = isComp ? "#047857" : isOvd ? "#b91c1c" : t.status === "In Progress" ? "#1d4ed8" : "#6d28d9";
-      const statLabel = isComp ? "COMPLETED" : isOvd ? `OVERDUE (${t.delay_days}d)` : t.status.toUpperCase();
+      const statLabel = isComp ? (t.is_completed_overdue ? `COMPLETED WITH OVERDUE (${t.delay_days}d)` : "COMPLETED") : isOvd ? `OVERDUE (${t.delay_days}d)` : t.status.toUpperCase();
 
       ctx.font = "bold 9px Inter, sans-serif";
       const statW = ctx.measureText(statLabel).width + 16;
@@ -603,7 +603,7 @@ export function DailyReportModal({
       ctx.fillText(statLabel, colX[4] + 18, statBoxY + 14);
 
       // Line 2 Remarks
-      if (t.is_overdue) {
+      if (t.is_overdue || t.is_completed_overdue) {
         ctx.fillStyle = "#dc2626";
         ctx.font = "bold 9px Inter, sans-serif";
         ctx.fillText(`⚠️ Deviated (+${t.delay_days}d delay)`, colX[4] + 10, y + 48);
@@ -1093,7 +1093,7 @@ export function DailyReportModal({
                               : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800"
                           }`}
                         >
-                          {t.status} {t.is_overdue && `(! ${t.delay_days}d)`}
+                          {t.status}{t.is_overdue && ` (! ${t.delay_days}d)`}{t.is_completed_overdue && ` with overdue (+${t.delay_days}d)`}
                         </span>
                       </div>
                     </div>
@@ -1168,7 +1168,7 @@ export function DailyReportModal({
                                     : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
                                 }`}
                               >
-                                {t.status} {t.is_overdue && `(!${t.delay_days}d)`}
+                                {t.status}{t.is_overdue && ` (!${t.delay_days}d)`}{t.is_completed_overdue && ` with overdue (+${t.delay_days}d)`}
                               </span>
                             </div>
                           </div>

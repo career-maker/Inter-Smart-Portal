@@ -65,6 +65,9 @@ function isItemVisible(item: NavItem, role: string, permissions: Record<string, 
   if (item.href === "/project-management/hubstaff" && permissions.hubstaff_team_view) {
     return true;
   }
+  if (item.href === "/progress-report" && permissions.progress_report_any) {
+    return true;
+  }
   if ((item.href === "/leaves/approvals" || item.href === "/leaves/approvals?tab=wfh") && permissions.is_approver) {
     return true;
   }

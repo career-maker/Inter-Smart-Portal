@@ -101,6 +101,13 @@ class CustomTeamPermission extends Model
                 'category' => 'Tasks & Projects',
                 'icon' => 'CloudDownload',
             ],
+            [
+                'key' => 'progress_report_any',
+                'name' => 'Progress Reports for Any Employee',
+                'description' => 'Allows the selected people to generate the progress report card of any employee, even if they are not a Team Lead. Team Leads can already report on their own team members.',
+                'category' => 'People & Reports',
+                'icon' => 'Clock',
+            ],
         ];
     }
 

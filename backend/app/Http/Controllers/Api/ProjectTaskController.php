@@ -810,7 +810,19 @@ class ProjectTaskController extends Controller
             $isCompleted = $task->status === 'Completed';
             $isRejected = $task->status === 'Rejected';
             $isOverdue = false;
+            $isCompletedOverdue = false;
             $delayDays = 0;
+
+            // Finished after the due date: still Completed, but flagged as late.
+            if ($isCompleted && $task->due_date) {
+                $dueStr = \Carbon\Carbon::parse($task->due_date)->toDateString();
+                $doneAt = $task->actual_completion_date ?: $task->updated_at;
+                $doneStr = $doneAt ? \Carbon\Carbon::parse($doneAt)->setTimezone('Asia/Kolkata')->toDateString() : null;
+                if ($doneStr && $doneStr > $dueStr) {
+                    $isCompletedOverdue = true;
+                    $delayDays = \Carbon\Carbon::parse($dueStr)->diffInDays(\Carbon\Carbon::parse($doneStr));
+                }
+            }
 
             if (!$isCompleted && !$isRejected && $task->due_date) {
                 $dueStr = \Carbon\Carbon::parse($task->due_date)->toDateString();
@@ -851,6 +863,7 @@ class ProjectTaskController extends Controller
                 'description' => $task->description,
                 'deviation' => $task->deviation,
                 'is_overdue' => $isOverdue,
+                'is_completed_overdue' => $isCompletedOverdue,
                 'delay_days' => $delayDays,
                 'project_name' => $task->project?->name ?? 'General / Internal',
                 'sub_phase_name' => $task->subPhase?->name,

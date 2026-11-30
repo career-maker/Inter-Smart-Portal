@@ -9,6 +9,7 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/attendance": "Attendance",
   "/attendance/management": "Attendance Management",
+  "/progress-report": "Progress Reports",
   "/attendance/report": "Attendance Report",
   "/employees": "Employee Management",
   "/employees/create": "Add Employee",
