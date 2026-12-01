@@ -222,7 +222,7 @@ export function LeaderboardWidget() {
                   }}
                   className="dark:text-white flex items-center gap-2"
                 >
-                  <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
+                  <Trophy aria-hidden="true" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
                   How to Get Recognized
                 </h2>
                 <p

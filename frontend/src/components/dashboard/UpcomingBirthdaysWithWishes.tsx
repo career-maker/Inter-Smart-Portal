@@ -51,7 +51,7 @@ export function UpcomingBirthdaysWithWishes({ items }: UpcomingBirthdaysProps) {
           }}
           className="dark:text-white flex items-center gap-2 box-title"
         >
-          <Cake className="w-4 h-4 text-amber-500" />
+          <Cake aria-hidden="true" className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           Upcoming Birthdays
         </h3>
         <p
@@ -140,7 +140,7 @@ export function UpcomingBirthdaysWithWishes({ items }: UpcomingBirthdaysProps) {
                       <span className="block text-xs text-slate-600 dark:text-slate-300 underline underline-offset-2">Send a wish</span>
                     </span>
                   ) : (
-                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    <span className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-300">
                       {format(new Date(person.date), "MMM d")}
                     </span>
                   )}

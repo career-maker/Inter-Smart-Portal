@@ -340,13 +340,13 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-6 animate-in fade-in duration-300">
       {/* ─────────────────────────────────────────────────────────────────────────────
           WELCOME HERO BANNER (TOP OF DASHBOARD FOR ALL USERS)
       ───────────────────────────────────────────────────────────────────────────── */}
       <div
         id="welcome-hero-banner"
-        className="relative rounded-[28px] overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
+        className="relative rounded-2xl overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
       >
         {/* Video Banner Background */}
         {isBannerVideo && (
@@ -389,7 +389,7 @@ export default function DashboardPage() {
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-[2]">
           {/* Base radial gradient when not video */}
           {!isBannerVideo && (
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,#0e1e38_0%,#060c18_65%)]" />
+            <div className="absolute inset-0 bg-[#060c18]" />
           )}
 
 
@@ -494,7 +494,7 @@ export default function DashboardPage() {
                   <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span>{format(time, "EEEE, d MMMM yyyy")}</span>
                   <span className="text-slate-500">•</span>
-                  <span className="whitespace-nowrap tabular-nums font-mono">
+                  <span className="whitespace-nowrap tabular-nums">
                     {format(time, "h:mm:ss a")}
                   </span>
                 </div>
@@ -848,14 +848,14 @@ Upcoming Celebration
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h2 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                        <Clock className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                        <Clock className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-slate-200" />
                         Pending Approvals
                       </h2>
                       <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                         Leave requests awaiting review
                       </p>
                     </div>
-                    <Link href="/leaves/approvals" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline flex items-center gap-1">
+                    <Link href="/leaves/approvals" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline flex items-center gap-1">
                       View All <ChevronRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -910,7 +910,7 @@ Upcoming Celebration
                     <div>
                       <div className="mb-3">
                         <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                          <PartyPopper className="w-4 h-4 text-pink-500" />
+                          <PartyPopper className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                           Work Anniversaries
                         </h3>
                         <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
@@ -953,7 +953,7 @@ Upcoming Celebration
                 title="Latest Updates"
                 subtitle="Company announcements and news"
                 icon={Megaphone}
-                iconColorClass="text-[var(--portal-primary-color)] dark:text-purple-400"
+                iconColorClass="text-slate-500 dark:text-slate-400"
                 items={widgets.company_updates}
                 emptyMessage="No announcements yet"
                 renderItem={(update) => (
@@ -962,7 +962,7 @@ Upcoming Celebration
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-4">{update.content || 'No description'}</p>
                     <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/10">
                       <p className="text-xs text-slate-500">{format(parseISO(update.created_at), "MMM d, yyyy")}</p>
-                      <Link href="/announcements" className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">View →</Link>
+                      <Link href="/announcements" className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View →</Link>
                     </div>
                   </div>
                 )}
@@ -973,14 +973,14 @@ Upcoming Celebration
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                        <Megaphone className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                        <Megaphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                         Latest Updates
                       </h3>
                       <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                         Important company announcements and news
                       </p>
                     </div>
-                    <Link href="/announcements" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">View All</Link>
+                    <Link href="/announcements" className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View all</Link>
                   </div>
                   <div className="space-y-3">
                     {widgets.company_updates.length === 0 ? (
@@ -1060,14 +1060,14 @@ Upcoming Celebration
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <Layers className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                  <Layers className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-slate-200" />
                   Recent Audit Logs
                 </h3>
                 <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                   System activities and audit trail
                 </p>
               </div>
-              <Link href="/audit-logs" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline flex items-center gap-1">
+              <Link href="/audit-logs" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline flex items-center gap-1">
                 View All <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
@@ -1421,13 +1421,13 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
   const paginatedActivity = activity_feed.slice((activityPage - 1) * activityPerPage, activityPage * activityPerPage);
 
   return (
-    <div className="space-y-6 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-6 w-full animate-in fade-in duration-300">
       {/* ─────────────────────────────────────────────────────────────────────────────
           SUPER ADMIN KEKA-STYLE WELCOME HERO BANNER (MATCHING ALL ROLES)
       ───────────────────────────────────────────────────────────────────────────── */}
       <div
         id="welcome-hero-banner-admin"
-        className="relative rounded-[28px] overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
+        className="relative rounded-2xl overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
       >
         {/* Video Banner Background */}
         {isBannerVideo && (
@@ -1470,7 +1470,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-[2]">
           {/* Base radial gradient when not video */}
           {!isBannerVideo && (
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,#0e1e38_0%,#060c18_65%)]" />
+            <div className="absolute inset-0 bg-[#060c18]" />
           )}
 
 
@@ -1525,7 +1525,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span>{format(time, "EEEE, d MMMM yyyy")}</span>
                   <span className="text-slate-500">•</span>
-                  <span className="whitespace-nowrap tabular-nums font-mono">
+                  <span className="whitespace-nowrap tabular-nums">
                     {format(time, "h:mm:ss a")}
                   </span>
                 </div>
@@ -1537,20 +1537,20 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
           <div className="z-10 shrink-0">
             <Link
               href="/leaves/approvals"
-              className="group flex flex-col justify-center bg-[#0b1220]/90 border border-amber-500/30 hover:border-amber-400/70 transition duration-300 rounded-2xl p-4 sm:p-5 shadow-lg backdrop-blur-md cursor-pointer min-w-[190px]"
+              className="group flex flex-col justify-center bg-white/5 border border-white/15 hover:border-white/30 transition-colors rounded-xl p-4 sm:p-5 cursor-pointer min-w-[190px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
-              <p className="text-xs font-semibold text-amber-400 mb-2 flex items-center gap-1.5">
+              <p className="text-xs font-medium text-slate-300 mb-2">
 
                 Pending Items
               </p>
               <div className="flex items-baseline gap-2">
-                <p className="text-3xl sm:text-4xl font-semibold text-white font-mono">
+                <p className="text-3xl sm:text-4xl font-semibold text-white tabular-nums">
                   {kpis.pending_requests}
                 </p>
                 <p className="text-xs text-slate-400 font-semibold">request{kpis.pending_requests !== 1 ? 's' : ''}</p>
               </div>
-              <p className="text-xs text-slate-400 mt-2 group-hover:text-amber-300 transition-colors">
-                Awaiting review →
+              <p className="text-xs text-slate-400 mt-2 group-hover:text-white transition-colors">
+                Awaiting review
               </p>
             </Link>
           </div>
@@ -1571,7 +1571,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <KPICard title="Employees" value={kpis.total_employees} trend={kpis.trends.employees} icon={UserCircle} color="bg-blue-500" href="/employees" />
         <KPICard
-          title="Essl Entries"
+          title="ESSL entries"
           value={kpis.present_today}
           trend={kpis.trends.attendance}
           icon={Fingerprint}
@@ -1611,8 +1611,8 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
         {/* Employee Status Pie Chart */}
         <div className="bg-white dark:bg-slate-800 rounded-md p-4 sm:p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm">
           <h2 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white mb-2 sm:mb-3 flex items-center gap-2 box-title">
-            <Users className="w-5 h-5 text-blue-400" />
-            Employee Status Distribution
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
+            Today&apos;s attendance
           </h2>
           {kpis?.total_employees ? (
             <div className="h-40 flex flex-col">
@@ -1621,7 +1621,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   { name: 'Checked In', value: kpis.present_today ?? 0, color: '#10B981' },
                   { name: 'On Leave', value: kpis.on_leave_today ?? 0, color: '#3B82F6' },
                   { name: 'WFH', value: kpis.wfh_today ?? 0, color: '#06B6D4' },
-                  { name: 'Not Checked In', value: Math.max(0, (kpis.total_employees ?? 0) - (kpis.present_today ?? 0) - (kpis.on_leave_today ?? 0) - (kpis.wfh_today ?? 0)), color: '#EF4444' },
+                  { name: 'Not Checked In', value: Math.max(0, (kpis.total_employees ?? 0) - (kpis.present_today ?? 0) - (kpis.on_leave_today ?? 0) - (kpis.wfh_today ?? 0)), color: '#CBD5E1' },
                 ];
                 // Zero-size slices left a stray sliver when one group held everyone: draw only real slices, keep all four in the legend.
                 const drawn = slices.filter((x) => x.value > 0);
@@ -1659,7 +1659,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                       <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                         {slices.map((x) => (
                           <li key={x.name} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-                            <span className="inline-block h-2.5 w-2.5" style={{ backgroundColor: x.color }} />
+                            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: x.color }} />
                             {x.name}
                           </li>
                         ))}
@@ -1679,7 +1679,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
         {/* Leave Requests Status Bar Chart */}
         <div className="bg-white dark:bg-slate-800 rounded-md p-4 sm:p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm">
           <h2 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white mb-2 sm:mb-3 flex items-center gap-2 box-title">
-            <Palmtree className="w-5 h-5 text-orange-400" />
+            <Palmtree className="w-5 h-5 text-slate-500 dark:text-slate-400" />
             Leave Requests Today
           </h2>
           {kpis ? (
@@ -1705,7 +1705,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
               title="Company Announcements"
               subtitle="Latest company news and updates"
               icon={Megaphone}
-              iconColorClass="text-[var(--portal-primary-color)] dark:text-purple-400"
+              iconColorClass="text-slate-500 dark:text-slate-400"
               items={widgets.company_updates}
               emptyMessage="No announcements yet"
               renderItem={(update) => (
@@ -1714,7 +1714,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-4">{update.content || 'No description'}</p>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/10">
                     <p className="text-xs text-slate-500">{format(parseISO(update.created_at), "MMM d, yyyy")}</p>
-                    <Link href="/announcements" className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">View →</Link>
+                    <Link href="/announcements" className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View →</Link>
                   </div>
                 </div>
               )}
@@ -1724,14 +1724,14 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <Megaphone className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                  <Megaphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   Company Announcements
                 </h3>
                 <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                   Latest company news and updates
                 </p>
               </div>
-              <Link href="/announcements" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">View All</Link>
+              <Link href="/announcements" className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View all</Link>
             </div>
             <div className="space-y-3">
                 {widgets.company_updates.length === 0 ? (
@@ -1767,7 +1767,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
               title="Work Anniversaries"
               subtitle="Team milestones in the next 2 weeks"
               icon={PartyPopper}
-              iconColorClass="text-pink-500 dark:text-pink-400"
+              iconColorClass="text-slate-500 dark:text-slate-400"
               items={filteredAnni}
               emptyMessage="No work anniversaries in the next 2 weeks."
               renderItem={(a) => (
@@ -1779,9 +1779,9 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{format(new Date(a.date), "MMM d")}</span>
                     {a.days_remaining === 0 ? (
-                      <span className="text-xs font-semibold bg-pink-500 text-white px-2 py-0.5 rounded-lg">Today</span>
+                      <span className="text-xs font-medium bg-[var(--portal-primary-color)] text-white px-2 py-0.5 rounded-md">Today</span>
                     ) : (
-                      <span className="text-xs font-semibold bg-pink-100 dark:bg-pink-500/30 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-lg">In {Math.floor(a.days_remaining)} d</span>
+                      <span className="text-xs font-medium tabular-nums bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md">In {Math.floor(a.days_remaining)} d</span>
                     )}
                   </div>
                 </div>
@@ -1800,15 +1800,15 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
 
         {/* Manage Employees Widget */}
         <Link href="/employees" className="block h-full group">
-          <div className="premium-card p-6 h-full flex flex-col justify-between hover:border-emerald-500/40 transition duration-300">
+          <div className="premium-card p-6 h-full flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <Users className="w-4 h-4 text-emerald-400" />
+                  <Users className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   Manage Employees
                 </h3>
-                <span className="text-xs font-semibold text-emerald-400 group-hover:underline flex items-center gap-1">
-                  Manage <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 group-hover:underline flex items-center gap-1">
+                  Manage <ArrowRight aria-hidden="true" className="w-3 h-3" />
                 </span>
               </div>
               <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px" }} className="text-slate-500 dark:text-slate-400 leading-relaxed card-desc box-subtitle">
@@ -1817,22 +1817,22 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             </div>
             <div className="pt-4 mt-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Employee Directory</span>
-              <span className="text-xs font-semibold text-emerald-400">Go to section →</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Go to section</span>
             </div>
           </div>
         </Link>
 
         {/* Attendance Management Widget */}
         <Link href="/attendance/management" className="block h-full group">
-          <div className="premium-card p-6 h-full flex flex-col justify-between hover:border-blue-500/40 transition duration-300">
+          <div className="premium-card p-6 h-full flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <Clock className="w-4 h-4 text-blue-400" />
+                  <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   Attendance Management
                 </h3>
-                <span className="text-xs font-semibold text-blue-400 group-hover:underline flex items-center gap-1">
-                  Manage <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 group-hover:underline flex items-center gap-1">
+                  Manage <ArrowRight aria-hidden="true" className="w-3 h-3" />
                 </span>
               </div>
               <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px" }} className="text-slate-500 dark:text-slate-400 leading-relaxed card-desc box-subtitle">
@@ -1841,7 +1841,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             </div>
             <div className="pt-4 mt-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Live Attendance</span>
-              <span className="text-xs font-semibold text-blue-400">Open Console →</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Open console</span>
             </div>
           </div>
         </Link>
@@ -1861,13 +1861,13 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
              
              <Link 
               href="/hall" 
-              className="lg:col-span-2 group relative overflow-hidden rounded-md p-6 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm hover:shadow-md dark:hover:bg-slate-700 transition duration-300 border border-slate-200 dark:border-slate-700/60"
+              className="lg:col-span-2 group relative overflow-hidden rounded-md p-6 bg-white dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700/60"
             >
               <div className="relative z-10 flex items-center justify-between h-full">
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-slate-900 dark:text-white relative z-10">View The Hall</span>
                 </div>
-                <div className="w-10 h-10 rounded-md bg-white/10 flex items-center justify-center shadow-sm transition-transform">
+                <div aria-hidden="true" className="w-10 h-10 rounded-md bg-slate-100 dark:bg-white/10 flex items-center justify-center">
                   <ArrowRight className="w-5 h-5" />
                 </div>
               </div>
@@ -1879,14 +1879,14 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <Activity className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                  <Activity className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-slate-200" />
                   Recent Activity
                 </h3>
                 <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                   Latest actions across the portal
                 </p>
               </div>
-              <Link href="/activities" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">View All</Link>
+              <Link href="/activities" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View All</Link>
             </div>
             <div className="space-y-4">
               {paginatedActivity.map((act: any, i: number) => (
@@ -1908,7 +1908,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   <button
                     onClick={() => setActivityPage(p => Math.max(1, p - 1))}
                     disabled={activityPage === 1}
-                    className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 disabled:opacity-50"
+                    className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-slate-200 disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -1916,7 +1916,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
                   <button
                     onClick={() => setActivityPage(p => Math.min(totalActivityPages, p + 1))}
                     disabled={activityPage === totalActivityPages}
-                    className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 disabled:opacity-50"
+                    className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-slate-200 disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -1939,14 +1939,14 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
-                  <CalendarDays className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+                  <CalendarDays className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   Company Leave Overview
                 </h3>
                 <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
                   Leave summary for today
                 </p>
               </div>
-              <Link href="/manage-leaves" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-purple-400 hover:underline">Manage</Link>
+              <Link href="/manage-leaves" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">Manage</Link>
             </div>
             <div className="space-y-4">
                <div className="flex justify-between items-center bg-white/5 border border-slate-200 dark:border-white/10 p-4 rounded-md">
@@ -2056,41 +2056,24 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
   );
 }
 
-function KPICard({ title, value, icon: Icon, color, href, onClick }: any) {
-  // Tinted icon chip and a thin accent bar per card; the number stays the hero.
-  const accentMap: Record<string, { chip: string; bar: string; link: string }> = {
-    'bg-blue-500':    { chip: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',          bar: 'bg-blue-500',    link: 'text-blue-700 dark:text-blue-300' },
-    'bg-emerald-500': { chip: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300', bar: 'bg-emerald-500', link: 'text-emerald-700 dark:text-emerald-300' },
-    'bg-orange-500':  { chip: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300',    bar: 'bg-orange-500',  link: 'text-orange-700 dark:text-orange-300' },
-    'bg-cyan-500':    { chip: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',            bar: 'bg-cyan-500',    link: 'text-cyan-700 dark:text-cyan-300' },
-    'bg-rose-500':    { chip: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300',            bar: 'bg-rose-500',    link: 'text-rose-700 dark:text-rose-300' },
-  };
-  const accent = accentMap[color] || accentMap['bg-blue-500'];
+function KPICard({ title, value, href, onClick }: any) {
+  // A stat card is a number: label, figure, and where to see the list behind it.
   const interactive = Boolean(href || onClick);
-
   const CardContent = (
-    <div className={`wave-card relative overflow-hidden h-full rounded-md p-5 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700/60 text-left transition duration-200 ${interactive ? 'group hover:-translate-y-0.5 hover:shadow-md' : ''}`}>
-      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${accent.bar}`} />
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{title}</p>
-        {Icon && (
-          <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${accent.chip}`}>
-            <Icon className="h-5 w-5" />
-          </span>
-        )}
-      </div>
-      <p className="kpi-number mt-2 tabular-nums dark:!text-white">{value ?? 0}</p>
+    <div className={`wave-card h-full rounded-md p-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 text-left ${interactive ? 'group transition-colors hover:border-slate-300 dark:hover:border-slate-600' : ''}`}>
+      <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{title}</p>
+      <p className="kpi-number mt-1 tabular-nums">{value ?? 0}</p>
       {interactive && (
-        <p className={`mt-3 inline-flex items-center gap-1 text-xs font-semibold ${accent.link}`}>
+        <p className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 group-hover:underline">
           {href ? 'View all' : 'View list'}
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </p>
       )}
     </div>
   );
 
-  if (href && !onClick) return <Link href={href} className="block h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{CardContent}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} className="block h-full w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{CardContent}</button>;
+  if (href && !onClick) return <Link href={href} className="block h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-primary-color)]">{CardContent}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className="block h-full w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-primary-color)]">{CardContent}</button>;
   return CardContent;
 }
 
@@ -2113,14 +2096,14 @@ function QuickActionCard({ href, icon: Icon, title, color }: any) {
     cyan:    'bg-cyan-50 dark:bg-transparent',
     slate:   'bg-slate-50 dark:bg-transparent',
   };
-  const accent = iconAccent[color] || iconAccent.blue;
-  const waveBg = waveBgMap[color] || waveBgMap.blue;
+  // Quiet chrome: every quick action uses the same neutral chip.
+  void iconAccent; void waveBgMap; void color;
+  const accent = 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300';
 
   return (
     <Link href={href}>
-      <div className="bg-white dark:bg-slate-800 rounded-md p-5 h-full relative overflow-hidden shadow-sm dark:hover:bg-slate-700 hover:shadow-md border border-slate-200 dark:border-slate-700/60 transition duration-300 group flex flex-col items-start gap-3">
-        <div className={`absolute -bottom-10 -left-10 w-6 h-6 rounded-full scale-0 transition-transform duration-700 ease-out ${waveBg} z-0 dark:hidden`} />
-        <div className={`w-10 h-10 rounded-md ${accent} flex items-center justify-center shadow-sm transition-transform duration-300 relative z-10`}>
+      <div className="bg-white dark:bg-slate-800 rounded-md p-5 h-full relative overflow-hidden hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60 transition-colors group flex flex-col items-start gap-3">
+        <div aria-hidden="true" className={`w-10 h-10 rounded-md ${accent} flex items-center justify-center relative z-10`}>
           <Icon className="w-5 h-5" />
         </div>
         <span className="text-sm font-semibold text-slate-900 dark:text-white relative z-10">{title}</span>
@@ -2201,7 +2184,7 @@ function RotatingCard({
             style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }}
             className="dark:text-white flex items-center gap-2 box-title"
           >
-            <Icon className={`w-4 h-4 ${iconColorClass || (headerClass ? headerClass.replace('text-', 'text-') : 'text-[var(--portal-primary-color)] dark:text-purple-400')}`} />
+            <Icon className={`w-4 h-4 ${iconColorClass || (headerClass ? headerClass.replace('text-', 'text-') : 'text-slate-500 dark:text-slate-400')}`} />
             {title}
           </h3>
           {subtitle && (
