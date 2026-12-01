@@ -64,8 +64,26 @@ class ProgressReportScoresTest extends TestCase
 
     public function test_hubstaff_activity_normalisation(): void
     {
-        $this->assertEquals([3600, 72.0], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 0.72]));
-        $this->assertEquals([3600, 72.0], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 72]));
-        $this->assertEquals([3600, 50.0], WorkTimeStats::activityOf(['tracked' => 3600, 'overall' => 1800]));
+        $this->assertEquals([3600, 72.0, 3600], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 0.72]));
+        $this->assertEquals([3600, 72.0, 3600], WorkTimeStats::activityOf(['tracked' => 3600, 'activity' => 72]));
+        $this->assertEquals([3600, 50.0, 3600], WorkTimeStats::activityOf(['tracked' => 3600, 'overall' => 1800]));
+
+        // Hubstaff leaves time without keyboard/mouse tracking (meetings) out of the activity average:
+        // 30 Nov 2026, 8:00 worked, Hubstaff shows 63%.
+        $rows = [
+            ['tracked' => 2397, 'input_tracked' => 0, 'overall' => 0],
+            ['tracked' => 23293, 'input_tracked' => 23293, 'overall' => 14274],
+            ['tracked' => 3155, 'input_tracked' => 3155, 'overall' => 2300],
+        ];
+        $sec = $basis = 0;
+        $weighted = 0.0;
+        foreach ($rows as $r) {
+            [$t, $pct, $b] = WorkTimeStats::activityOf($r);
+            $sec += $t;
+            $basis += $b;
+            $weighted += $pct * $b;
+        }
+        $this->assertSame(28845, $sec);
+        $this->assertSame(63, (int) round($weighted / $basis));
     }
 }

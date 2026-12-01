@@ -282,7 +282,7 @@ html[data-ui-theme="recent"] main :is(h1, h2, h3, .box-title) { color: var(--r-i
 /* Page titles 21px, section and card titles 15px (the welcome banner keeps its own sizes) */
 html[data-ui-theme="recent"] main h1:not(#welcome-hero-banner *) { font-size: 21px !important; line-height: 1.3 !important; font-weight: 650 !important; letter-spacing: -.015em; }
 html[data-ui-theme="recent"] main :is(h2, .box-title):not(#welcome-hero-banner *) { font-size: 15px !important; line-height: 1.4 !important; }
-html[data-ui-theme="recent"] main h3:not(#welcome-hero-banner *) { font-size: 14px !important; line-height: 1.4 !important; }
+html[data-ui-theme="recent"] main h3:not(#welcome-hero-banner *, .kpi-number, .kpi-value) { font-size: 14px !important; line-height: 1.4 !important; }
 
 /* Tables: left-aligned text, right-aligned figures, hairline rows, 12px grey header on a grey band.
    In @layer base so the !important rules beat globals.css's layered table rules by specificity. */

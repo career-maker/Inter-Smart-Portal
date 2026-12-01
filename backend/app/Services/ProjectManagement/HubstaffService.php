@@ -707,7 +707,9 @@ class HubstaffService
                         if ($sec === 0 && !empty($actBlock['billable'])) {
                             $sec = (int) $actBlock['billable'];
                         }
-                        $actScore = (float) ($actBlock['overall'] ?? $actBlock['activity'] ?? 0);
+                        // Raw slots carry active seconds in `overall`; keep them as seconds, like the daily rows.
+                        $actSec = (int) ($actBlock['overall'] ?? 0);
+                        $inputSec = (int) ($actBlock['input_tracked'] ?? $sec);
 
                         $k = "{$uId}_{$pId}_{$dt}";
                         if (!isset($aggregatedDaily[$k])) {
@@ -716,12 +718,13 @@ class HubstaffService
                                 'project_id' => $pId,
                                 'date' => $dt,
                                 'tracked' => 0,
-                                'activity_weighted_sum' => 0,
+                                'input_tracked' => 0,
                                 'overall' => 0,
                             ];
                         }
                         $aggregatedDaily[$k]['tracked'] += $sec;
-                        $aggregatedDaily[$k]['activity_weighted_sum'] += ($actScore * $sec);
+                        $aggregatedDaily[$k]['input_tracked'] += $inputSec;
+                        $aggregatedDaily[$k]['overall'] += $actSec;
                     }
 
                     $pagination = $rawData['pagination'] ?? [];
@@ -729,10 +732,6 @@ class HubstaffService
                 } while (!empty($nextPageStart) && $actPage < $maxRawPages);
 
                 if (!empty($aggregatedDaily)) {
-                    foreach ($aggregatedDaily as $k => $v) {
-                        $tSec = $v['tracked'];
-                        $aggregatedDaily[$k]['overall'] = $tSec > 0 ? (int) round($v['activity_weighted_sum'] / $tSec) : 0;
-                    }
                     $allActivities = array_values($aggregatedDaily);
                 }
             }

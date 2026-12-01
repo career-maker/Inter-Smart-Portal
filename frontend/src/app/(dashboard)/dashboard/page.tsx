@@ -2056,40 +2056,41 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
   );
 }
 
-function KPICard({ title, value, trend, icon: Icon, color, href, onClick }: any) {
-  const accentMap: Record<string, { icon: string; border: string; glow: string }> = {
-    'bg-blue-500':    { icon: 'bg-blue-500/20 text-blue-400',     border: 'border-blue-500/25',    glow: 'shadow-blue-500/10' },
-    'bg-emerald-500': { icon: 'bg-emerald-500/20 text-emerald-400', border: 'border-emerald-500/25', glow: 'shadow-emerald-500/10' },
-    'bg-orange-500':  { icon: 'bg-orange-500/20 text-orange-400',  border: 'border-orange-500/25',  glow: 'shadow-orange-500/10' },
-    'bg-cyan-500':    { icon: 'bg-cyan-500/20 text-cyan-400',      border: 'border-cyan-500/25',    glow: 'shadow-cyan-500/10' },
-    'bg-rose-500':    { icon: 'bg-rose-500/20 text-rose-400',      border: 'border-rose-500/25',    glow: 'shadow-rose-500/10' },
+function KPICard({ title, value, icon: Icon, color, href, onClick }: any) {
+  // Tinted icon chip and a thin accent bar per card; the number stays the hero.
+  const accentMap: Record<string, { chip: string; bar: string; link: string }> = {
+    'bg-blue-500':    { chip: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',          bar: 'bg-blue-500',    link: 'text-blue-700 dark:text-blue-300' },
+    'bg-emerald-500': { chip: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300', bar: 'bg-emerald-500', link: 'text-emerald-700 dark:text-emerald-300' },
+    'bg-orange-500':  { chip: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300',    bar: 'bg-orange-500',  link: 'text-orange-700 dark:text-orange-300' },
+    'bg-cyan-500':    { chip: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',            bar: 'bg-cyan-500',    link: 'text-cyan-700 dark:text-cyan-300' },
+    'bg-rose-500':    { chip: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300',            bar: 'bg-rose-500',    link: 'text-rose-700 dark:text-rose-300' },
   };
   const accent = accentMap[color] || accentMap['bg-blue-500'];
+  const interactive = Boolean(href || onClick);
 
   const CardContent = (
-    <div className={`wave-card relative overflow-hidden h-full rounded-md p-5 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700/60 transition duration-300 ${(href || onClick) ? 'cursor-pointer group hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow-md' : ''}  `} style={{ '--wave-color': `var(--tw-color-${color.replace('bg-', '').replace('-500', '')}-50)` } as any}>
-      <div className="flex justify-between items-start relative z-10">
-        <div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{title}</p>
-          <h3
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: "28px",
-              lineHeight: "40px",
-              fontWeight: 600,
-              color: "rgb(15, 24, 36)",
-            }}
-            className="kpi-number dark:!text-white tracking-tight"
-          >
-            {value}
-          </h3>
-        </div>
+    <div className={`wave-card relative overflow-hidden h-full rounded-md p-5 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700/60 text-left transition duration-200 ${interactive ? 'group hover:-translate-y-0.5 hover:shadow-md' : ''}`}>
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${accent.bar}`} />
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{title}</p>
+        {Icon && (
+          <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${accent.chip}`}>
+            <Icon className="h-5 w-5" />
+          </span>
+        )}
       </div>
+      <p className="kpi-number mt-2 tabular-nums dark:!text-white">{value ?? 0}</p>
+      {interactive && (
+        <p className={`mt-3 inline-flex items-center gap-1 text-xs font-semibold ${accent.link}`}>
+          {href ? 'View all' : 'View list'}
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </p>
+      )}
     </div>
   );
 
-  if (href && !onClick) return <Link href={href} className="block h-full">{CardContent}</Link>;
-  if (onClick) return <div onClick={onClick} className="block h-full w-full text-left">{CardContent}</div>;
+  if (href && !onClick) return <Link href={href} className="block h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{CardContent}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className="block h-full w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{CardContent}</button>;
   return CardContent;
 }
 

@@ -135,6 +135,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/leaves/approvals", label: "Leave Approvals",      roles: ["HR"] },
       { href: "/leaves/approvals", label: "My Requests",          roles: ["Employee"] },
       { href: "/recognitions",     label: "Manage Awards",        roles: ["Super Admin"] },
+      { href: "/badges",           label: "Badges",               roles: ["Super Admin", "HR"] },
       { href: "/recognitions/leaderboard", label: "Recognition Leaderboard" },
       { href: "/game",             label: "Game" },
       { href: "https://qa-tracker-pro.vercel.app/", label: "Team Tracker", roles: ["Team Lead"], external: true },

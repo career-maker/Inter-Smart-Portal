@@ -310,35 +310,8 @@ class HubstaffProjectController extends Controller
             if (empty($date)) {
                 $date = $startDate;
             }
-            $tracked = (int) ($act['tracked'] ?? 0) + (int) ($act['manual'] ?? 0);
-            if ($tracked === 0 && !empty($act['input_tracked'])) {
-                $tracked = (int) $act['input_tracked'];
-            }
-            if ($tracked === 0 && !empty($act['billable'])) {
-                $tracked = (int) $act['billable'];
-            }
-            
-            // Hubstaff v2 returns either active seconds in 'overall', or percentage/fraction in 'activity'
-            $rawOverall = (float) ($act['overall'] ?? 0);
-            $rawActivity = (float) ($act['activity'] ?? 0);
-            
-            if ($rawActivity > 0) {
-                if ($rawActivity > 100) {
-                    $activity = $rawActivity / 100.0;
-                } elseif ($rawActivity <= 1.0) {
-                    $activity = $rawActivity * 100.0;
-                } else {
-                    $activity = $rawActivity;
-                }
-            } elseif ($tracked > 0 && $rawOverall > 0) {
-                if ($rawOverall > $tracked) {
-                    $activity = 100.0;
-                } else {
-                    $activity = ($rawOverall / $tracked) * 100.0;
-                }
-            } else {
-                $activity = 0.0;
-            }
+            // Same normalisation as the progress report and badges; activity applies to keyboard/mouse time only.
+            [$tracked, $activity, $basis] = \App\Services\WorkTimeStats::activityOf($act);
 
             // Filter by team scope (strictly by employee team assignment):
             if ($selectedTeamId) {
@@ -364,8 +337,8 @@ class HubstaffProjectController extends Controller
 
             $totalTrackedSeconds += $tracked;
             if ($tracked > 0) {
-                $totalActivitySum += ($activity * $tracked);
-                $activityCount += $tracked;
+                $totalActivitySum += ($activity * $basis);
+                $activityCount += $basis;
                 $seenUserKeys[$userBaseKey] = true;
                 if (!empty($hsPid)) {
                     $seenProjectIds[$hsPid] = true;
@@ -393,11 +366,13 @@ class HubstaffProjectController extends Controller
                     'avatar' => $userModel?->profilePhotoUrl(),
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0,
+                    'activity_seconds' => 0,
                     'projects' => [],
                 ];
             }
             $userMetrics[$userKey]['tracked_seconds'] += $tracked;
-            $userMetrics[$userKey]['activity_weighted_sum'] += ($activity * $tracked);
+            $userMetrics[$userKey]['activity_weighted_sum'] += ($activity * $basis);
+            $userMetrics[$userKey]['activity_seconds'] += $basis;
 
             if (!isset($userMetrics[$userKey]['projects'][$hsPid])) {
                 $userMetrics[$userKey]['projects'][$hsPid] = [
@@ -406,10 +381,12 @@ class HubstaffProjectController extends Controller
                     'project_name' => $projectName,
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0,
+                    'activity_seconds' => 0,
                 ];
             }
             $userMetrics[$userKey]['projects'][$hsPid]['tracked_seconds'] += $tracked;
-            $userMetrics[$userKey]['projects'][$hsPid]['activity_weighted_sum'] += ($activity * $tracked);
+            $userMetrics[$userKey]['projects'][$hsPid]['activity_weighted_sum'] += ($activity * $basis);
+            $userMetrics[$userKey]['projects'][$hsPid]['activity_seconds'] += $basis;
 
             // Project aggregation
             if (!isset($projectMetrics[$projectKey])) {
@@ -424,11 +401,13 @@ class HubstaffProjectController extends Controller
                     'team_id' => $pmProj?->team_id,
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0,
+                    'activity_seconds' => 0,
                     'members' => [],
                 ];
             }
             $projectMetrics[$projectKey]['tracked_seconds'] += $tracked;
-            $projectMetrics[$projectKey]['activity_weighted_sum'] += ($activity * $tracked);
+            $projectMetrics[$projectKey]['activity_weighted_sum'] += ($activity * $basis);
+            $projectMetrics[$projectKey]['activity_seconds'] += $basis;
 
             if (!isset($projectMetrics[$projectKey]['members'][$userBaseKey])) {
                 $projectMetrics[$projectKey]['members'][$userBaseKey] = [
@@ -437,10 +416,12 @@ class HubstaffProjectController extends Controller
                     'designation' => $userModel?->designation ?? 'Member',
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0,
+                    'activity_seconds' => 0,
                 ];
             }
             $projectMetrics[$projectKey]['members'][$userBaseKey]['tracked_seconds'] += $tracked;
-            $projectMetrics[$projectKey]['members'][$userBaseKey]['activity_weighted_sum'] += ($activity * $tracked);
+            $projectMetrics[$projectKey]['members'][$userBaseKey]['activity_weighted_sum'] += ($activity * $basis);
+            $projectMetrics[$projectKey]['members'][$userBaseKey]['activity_seconds'] += $basis;
 
             // Daily trend aggregation
             if (!isset($dailyTrends[$date])) {
@@ -448,10 +429,12 @@ class HubstaffProjectController extends Controller
                     'date' => $date,
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0,
+                    'activity_seconds' => 0,
                 ];
             }
             $dailyTrends[$date]['tracked_seconds'] += $tracked;
-            $dailyTrends[$date]['activity_weighted_sum'] += ($activity * $tracked);
+            $dailyTrends[$date]['activity_weighted_sum'] += ($activity * $basis);
+            $dailyTrends[$date]['activity_seconds'] += $basis;
         }
 
         // Helper: format seconds to "Xh Ym"
@@ -466,13 +449,13 @@ class HubstaffProjectController extends Controller
         $formattedUsers = [];
         foreach ($userMetrics as $u) {
             $trackedSec = $u['tracked_seconds'];
-            $avgAct = $trackedSec > 0 ? (int) round($u['activity_weighted_sum'] / $trackedSec) : 0;
+            $avgAct = $u['activity_seconds'] > 0 ? (int) round($u['activity_weighted_sum'] / $u['activity_seconds']) : 0;
             $actLevel = $avgAct >= 70 ? 'high' : ($avgAct >= 50 ? 'moderate' : 'low');
 
             $projs = [];
             foreach ($u['projects'] as $p) {
                 $pSec = $p['tracked_seconds'];
-                $pAct = $pSec > 0 ? (int) round($p['activity_weighted_sum'] / $pSec) : 0;
+                $pAct = $p['activity_seconds'] > 0 ? (int) round($p['activity_weighted_sum'] / $p['activity_seconds']) : 0;
                 $projs[] = [
                     'project_id' => $p['project_id'],
                     'hubstaff_project_id' => $p['hubstaff_project_id'],
@@ -519,12 +502,12 @@ class HubstaffProjectController extends Controller
         $formattedProjects = [];
         foreach ($projectMetrics as $p) {
             $trackedSec = $p['tracked_seconds'];
-            $avgAct = $trackedSec > 0 ? (int) round($p['activity_weighted_sum'] / $trackedSec) : 0;
+            $avgAct = $p['activity_seconds'] > 0 ? (int) round($p['activity_weighted_sum'] / $p['activity_seconds']) : 0;
 
             $membersList = [];
             foreach ($p['members'] as $m) {
                 $mSec = $m['tracked_seconds'];
-                $mAct = $mSec > 0 ? (int) round($m['activity_weighted_sum'] / $mSec) : 0;
+                $mAct = $m['activity_seconds'] > 0 ? (int) round($m['activity_weighted_sum'] / $m['activity_seconds']) : 0;
                 $membersList[] = [
                     'user_id' => $m['user_id'],
                     'name' => $m['name'],
@@ -567,7 +550,7 @@ class HubstaffProjectController extends Controller
         $formattedTrends = [];
         foreach ($dailyTrends as $d) {
             $dSec = $d['tracked_seconds'];
-            $dAct = $dSec > 0 ? (int) round($d['activity_weighted_sum'] / $dSec) : 0;
+            $dAct = $d['activity_seconds'] > 0 ? (int) round($d['activity_weighted_sum'] / $d['activity_seconds']) : 0;
             $formattedTrends[] = [
                 'date' => $d['date'],
                 'date_formatted' => \Carbon\Carbon::parse($d['date'])->format('d M'),
@@ -699,29 +682,7 @@ class HubstaffProjectController extends Controller
             $hsUid = (string) ($act['user_id'] ?? '');
             if (empty($hsUid)) continue;
 
-            $tracked = (int) ($act['tracked'] ?? 0) + (int) ($act['manual'] ?? 0);
-            if ($tracked === 0 && !empty($act['input_tracked'])) {
-                $tracked = (int) $act['input_tracked'];
-            }
-            if ($tracked === 0 && !empty($act['billable'])) {
-                $tracked = (int) $act['billable'];
-            }
-            $rawOverall = (float) ($act['overall'] ?? 0);
-            $rawActivity = (float) ($act['activity'] ?? 0);
-
-            if ($rawActivity > 0) {
-                if ($rawActivity > 100) {
-                    $actPct = $rawActivity / 100.0;
-                } elseif ($rawActivity <= 1.0) {
-                    $actPct = $rawActivity * 100.0;
-                } else {
-                    $actPct = $rawActivity;
-                }
-            } elseif ($tracked > 0 && $rawOverall > 0) {
-                $actPct = ($rawOverall > $tracked) ? 100.0 : (($rawOverall / $tracked) * 100.0);
-            } else {
-                $actPct = 0.0;
-            }
+            [$tracked, $actPct, $basis] = \App\Services\WorkTimeStats::activityOf($act);
 
             $matchedPortalUser = $hubstaffUserMap[$hsUid] ?? null;
             if (!$matchedPortalUser) continue;
@@ -731,10 +692,12 @@ class HubstaffProjectController extends Controller
                 $userHsMap[$pUid] = [
                     'tracked_seconds' => 0,
                     'activity_weighted_sum' => 0.0,
+                    'activity_seconds' => 0,
                 ];
             }
             $userHsMap[$pUid]['tracked_seconds'] += $tracked;
-            $userHsMap[$pUid]['activity_weighted_sum'] += ($actPct * $tracked);
+            $userHsMap[$pUid]['activity_weighted_sum'] += ($actPct * $basis);
+            $userHsMap[$pUid]['activity_seconds'] += $basis;
         }
 
         // 4. Batch fetch attendance, WFH, and leaves for this date
@@ -837,7 +800,7 @@ class HubstaffProjectController extends Controller
                 // Hubstaff Time resolution
                 $hsData = $userHsMap[$uId] ?? null;
                 $hsSec = $hsData ? (int) $hsData['tracked_seconds'] : 0;
-                $hsActPct = ($hsData && $hsSec > 0) ? round($hsData['activity_weighted_sum'] / $hsSec, 2) : 0.0;
+                $hsActPct = ($hsData && $hsData['activity_seconds'] > 0) ? round($hsData['activity_weighted_sum'] / $hsData['activity_seconds'], 2) : 0.0;
 
                 $hsTimeStr = '-';
                 $hsPctStr = '-';

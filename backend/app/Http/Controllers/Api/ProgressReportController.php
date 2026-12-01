@@ -342,7 +342,8 @@ class ProgressReportController extends Controller
                 continue;
             }
             $base['days_judged']++;
-            $sec = $perDay[$d['date']]['sec'] ?? 0;
+            // Activity is averaged over keyboard/mouse-tracked time only, as Hubstaff does.
+            $sec = $perDay[$d['date']]['basis'] ?? 0;
             if ($sec <= 0) {
                 $base['days_untracked']++;
                 $base['below_days'][] = ['date' => $d['date'], 'activity' => null];

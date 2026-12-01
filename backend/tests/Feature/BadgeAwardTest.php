@@ -101,5 +101,12 @@ class BadgeAwardTest extends TestCase
         $adminAuth = ['Authorization' => 'Bearer ' . $admin->createToken('t')->plainTextToken];
         $this->getJson("/api/progress-report?user_id={$emp->id}&start_date=2026-11-23&end_date=2026-11-29", $adminAuth)->assertOk()
             ->assertJsonPath('badges.count', 1)->assertJsonPath('badges.possible', 2)->assertJsonPath('scores.badges', 50);
+
+        // Admin list of all badges: admins only, filterable.
+        $this->getJson('/api/badges/all', $auth)->assertForbidden();
+        $this->getJson('/api/badges/all', $adminAuth)->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.user.id', $emp->id);
+        $this->getJson('/api/badges/all?badge=activity_star', $adminAuth)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/badges/all?from=2026-12-01', $adminAuth)->assertOk()->assertJsonCount(0, 'data');
     }
 }

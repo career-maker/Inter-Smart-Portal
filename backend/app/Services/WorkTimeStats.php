@@ -57,7 +57,7 @@ class WorkTimeStats
 
     /**
      * Tracked seconds and time-weighted activity per Hubstaff user and day:
-     * [hubstaff_user_id => [date => ['sec' => int, 'weighted' => float]]], or null when Hubstaff is not reachable.
+     * [hubstaff_user_id => [date => ['sec' => int, 'basis' => int, 'weighted' => float]]] (activity = weighted / basis), or null when Hubstaff is not reachable.
      * Fetched month by month so each call stays small and is cached on its own.
      */
     public function hubstaffPerDay(string $start, string $end): ?array
@@ -80,9 +80,10 @@ class WorkTimeStats
                 if ($uid === '' || !$date) {
                     continue;
                 }
-                [$sec, $pct] = self::activityOf($act);
+                [$sec, $pct, $basis] = self::activityOf($act);
                 $out[$uid][$date]['sec'] = ($out[$uid][$date]['sec'] ?? 0) + $sec;
-                $out[$uid][$date]['weighted'] = ($out[$uid][$date]['weighted'] ?? 0) + $pct * $sec;
+                $out[$uid][$date]['basis'] = ($out[$uid][$date]['basis'] ?? 0) + $basis;
+                $out[$uid][$date]['weighted'] = ($out[$uid][$date]['weighted'] ?? 0) + $pct * $basis;
             }
             $cursor = $chunkEnd->copy()->addDay()->startOfDay();
         }
@@ -90,23 +91,29 @@ class WorkTimeStats
         return $out;
     }
 
-    /** Tracked seconds and activity percent of one Hubstaff row (same normalisation as the Hubstaff daily report). */
+    /**
+     * Tracked seconds, activity percent and the seconds that percent applies to, for one Hubstaff row.
+     * Hubstaff averages activity only over time with keyboard/mouse tracking (input_tracked):
+     * meetings or mobile time have tracked time but no input, so they count for time and not for activity.
+     * Weight averages by the third value: sum(pct * basis) / sum(basis).
+     */
     public static function activityOf(array $act): array
     {
         $tracked = (int) ($act['tracked'] ?? 0) + (int) ($act['manual'] ?? 0);
         if ($tracked === 0) {
             $tracked = (int) ($act['input_tracked'] ?? $act['billable'] ?? 0);
         }
+        $basis = array_key_exists('input_tracked', $act) ? (int) $act['input_tracked'] : $tracked;
         $raw = (float) ($act['activity'] ?? 0);
         $overall = (float) ($act['overall'] ?? 0);
         if ($raw > 0) {
             $pct = $raw > 100 ? $raw / 100 : ($raw <= 1 ? $raw * 100 : $raw);
-        } elseif ($tracked > 0 && $overall > 0) {
-            $pct = $overall > $tracked ? 100.0 : ($overall / $tracked) * 100;
+        } elseif ($basis > 0 && $overall > 0) {
+            $pct = $overall > $basis ? 100.0 : ($overall / $basis) * 100;
         } else {
             $pct = 0.0;
         }
 
-        return [$tracked, $pct];
+        return [$tracked, $pct, $basis];
     }
 }

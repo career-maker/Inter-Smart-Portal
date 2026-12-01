@@ -344,6 +344,7 @@ class ProjectController extends Controller
 
                 $projectTrackedSeconds = 0;
                 $projectActivitySum = 0;
+                $projectActivitySeconds = 0;
                 $memberTracked = [];
 
                 // 1. Explicit user links in pm_user_hubstaff_links
@@ -366,12 +367,12 @@ class ProjectController extends Controller
 
                 foreach ($rawActivities as $act) {
                     if ((string) ($act['project_id'] ?? '') === $hubstaffProjectId) {
-                        $sec = (int) ($act['tracked'] ?? $act['input_tracked'] ?? 0);
-                        $rawAct = (float) ($act['activity'] ?? 0);
-                        $actPct = $rawAct > 100 ? ($rawAct / 100) : ($rawAct <= 1 ? $rawAct * 100 : $rawAct);
+                        // Activity applies to keyboard/mouse-tracked time only, as in Hubstaff.
+                        [$sec, $actPct, $basis] = \App\Services\WorkTimeStats::activityOf($act);
 
                         $projectTrackedSeconds += $sec;
-                        $projectActivitySum += ($actPct * $sec);
+                        $projectActivitySum += ($actPct * $basis);
+                        $projectActivitySeconds += $basis;
 
                         $hsUid = (string) ($act['user_id'] ?? '');
                         if (!isset($memberTracked[$hsUid])) {
@@ -410,17 +411,19 @@ class ProjectController extends Controller
                                 'profile_photo_path' => $matchedUser?->profile_photo_path ?? null,
                                 'tracked_seconds' => 0,
                                 'activity_weighted_sum' => 0,
+                                'activity_seconds' => 0,
                             ];
                         }
                         $memberTracked[$hsUid]['tracked_seconds'] += $sec;
-                        $memberTracked[$hsUid]['activity_weighted_sum'] += ($actPct * $sec);
+                        $memberTracked[$hsUid]['activity_weighted_sum'] += ($actPct * $basis);
+                        $memberTracked[$hsUid]['activity_seconds'] += $basis;
                     }
                 }
 
                 $membersFormatted = [];
                 foreach ($memberTracked as $m) {
                     $mSec = $m['tracked_seconds'];
-                    $avgPct = $mSec > 0 ? (int) round($m['activity_weighted_sum'] / $mSec) : 0;
+                    $avgPct = $m['activity_seconds'] > 0 ? (int) round($m['activity_weighted_sum'] / $m['activity_seconds']) : 0;
                     $fmt = floor($mSec / 3600) . 'h ' . str_pad((string) floor(($mSec % 3600) / 60), 2, '0', STR_PAD_LEFT) . 'm';
                     $membersFormatted[] = [
                         'hubstaff_user_id' => $m['hubstaff_user_id'],
@@ -443,7 +446,7 @@ class ProjectController extends Controller
                     'hubstaff_project_id' => $hubstaffProjectId,
                     'total_tracked_seconds' => $projectTrackedSeconds,
                     'total_tracked_formatted' => floor($projectTrackedSeconds / 3600) . 'h ' . str_pad((string) floor(($projectTrackedSeconds % 3600) / 60), 2, '0', STR_PAD_LEFT) . 'm',
-                    'avg_activity_percentage' => $projectTrackedSeconds > 0 ? (int) round($projectActivitySum / $projectTrackedSeconds) : 0,
+                    'avg_activity_percentage' => $projectActivitySeconds > 0 ? (int) round($projectActivitySum / $projectActivitySeconds) : 0,
                     'members' => $membersFormatted,
                 ];
                 $hubstaffMembersList = $membersFormatted;

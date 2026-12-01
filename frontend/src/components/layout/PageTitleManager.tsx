@@ -93,6 +93,7 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   "/notifications": "Notifications",
   "/recognitions": "Recognitions & Awards",
   "/recognitions/leaderboard": "Leaderboard",
+  "/badges": "Badges",
   "/teams": "Teams",
   "/teams/create": "Create Team",
   "/settings": "Settings",

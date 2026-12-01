@@ -84,6 +84,7 @@ class BadgeService
     {
         $f = ['required_office_minutes' => 0, 'required_hubstaff_minutes' => 0, 'essl_minutes' => 0, 'hubstaff_minutes' => 0, 'average_activity' => null];
         $sec = 0;
+        $basis = 0;
         $weighted = 0.0;
         foreach ($days as $d) {
             if ($d['is_working_day'] ?? true) {
@@ -99,10 +100,12 @@ class BadgeService
             // Time worked on any day counts, weekends included.
             $f['essl_minutes'] += (int) ($d['total_working_minutes'] ?? 0);
             $sec += (int) ($hubstaffByDate[$d['date']]['sec'] ?? 0);
+            $basis += (int) ($hubstaffByDate[$d['date']]['basis'] ?? $hubstaffByDate[$d['date']]['sec'] ?? 0);
             $weighted += (float) ($hubstaffByDate[$d['date']]['weighted'] ?? 0);
         }
         $f['hubstaff_minutes'] = intdiv($sec, 60);
-        $f['average_activity'] = $sec > 0 ? round($weighted / $sec, 1) : null;
+        // Hubstaff averages activity over keyboard/mouse-tracked time only.
+        $f['average_activity'] = $basis > 0 ? round($weighted / $basis, 1) : null;
 
         return $f;
     }
