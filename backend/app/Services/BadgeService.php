@@ -47,8 +47,9 @@ class BadgeService
     /**
      * Judge and award every active employee for the week or month containing $day.
      * Returns the badges given. Runs again safely: an existing badge is never given twice.
+     * $quiet records past badges only: no recognition (ticker, Hall of Fame), Community post or email.
      */
-    public function award(string $period, Carbon $day): array
+    public function award(string $period, Carbon $day, bool $quiet = false): array
     {
         [$start, $end] = self::periodBounds($period, $day);
         $today = Carbon::now('Asia/Kolkata')->startOfDay();
@@ -70,7 +71,7 @@ class BadgeService
             $days = $this->stats->attendanceDays($user, $start->toDateString(), $end->toDateString());
             $figures = self::figures($days, $hubstaff[$hsId] ?? []);
             foreach (self::earned($period, $figures) as $badge) {
-                if ($this->grant($user, $badge, $start, $end, $figures)) {
+                if ($quiet ? $this->record($user, $badge, $start, $end, $figures) : $this->grant($user, $badge, $start, $end, $figures)) {
                     $given[] = ['user_id' => $user->id, 'badge' => $badge];
                 }
             }
@@ -125,6 +126,17 @@ class BadgeService
             : ['productivity_star' => $activity >= 70, 'performance_star' => $esslOk && $hubstaffOk && $activity >= 65];
 
         return array_keys(array_filter($earned));
+    }
+
+    /** Record one past badge without any announcement. False if already given. */
+    private function record(User $user, string $badge, Carbon $start, Carbon $end, array $figures): bool
+    {
+        $badgeRow = EmployeeBadge::firstOrCreate(
+            ['user_id' => $user->id, 'badge' => $badge, 'period_start' => $start->toDateString()],
+            ['period_end' => $end->toDateString(), 'metrics' => $figures]
+        );
+
+        return $badgeRow->wasRecentlyCreated;
     }
 
     /** Give one badge: recognition, community praise post, in-app notification and email. False if already given. */

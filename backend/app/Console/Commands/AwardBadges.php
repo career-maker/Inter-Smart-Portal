@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class AwardBadges extends Command
 {
-    protected $signature = 'badges:award {period : week or month} {--date= : any date inside the period (default: the last finished one)}';
+    protected $signature = 'badges:award {period : week or month} {--date= : any date inside the period (default: the last finished one)} {--quiet-history : record past badges only, with no ticker, Community post or email}';
 
     protected $description = 'Judge and award the automatic weekly or monthly badges';
 
@@ -26,7 +26,7 @@ class AwardBadges extends Command
             : ($period === 'week' ? $today->copy()->subWeek() : $today->copy()->subMonthNoOverflow());
 
         try {
-            $given = $badges->award($period, $day);
+            $given = $badges->award($period, $day, (bool) $this->option('quiet-history'));
         } catch (\Throwable $e) {
             $this->error($e->getMessage());
 

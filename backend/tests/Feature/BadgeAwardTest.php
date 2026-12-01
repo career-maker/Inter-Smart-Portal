@@ -74,6 +74,14 @@ class BadgeAwardTest extends TestCase
         $this->assertSame(2, EmployeeBadge::count());
         $this->assertSame(2, Recognition::count());
 
+        // Quiet history records an earlier week with no ticker, post or email
+        $this->assertCount(2, app(BadgeService::class)->award('week', Carbon::parse('2026-11-18'), true));
+        $this->assertSame(4, EmployeeBadge::count());
+        $this->assertNull(EmployeeBadge::where('period_start', '2026-11-16')->first()->recognition_id);
+        $this->assertSame(2, Recognition::count());
+        $this->assertSame(2, CommunityPost::count());
+        Mail::assertSent(RecognitionMail::class, 2);
+
         // An unfinished week is refused
         $this->expectException(\InvalidArgumentException::class);
         app(BadgeService::class)->award('week', Carbon::parse('2026-12-01'));
