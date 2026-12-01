@@ -106,7 +106,7 @@ class BadgeService
         }
         $f['hubstaff_minutes'] = intdiv($sec, 60);
         // Hubstaff averages activity over keyboard/mouse-tracked time only.
-        $f['average_activity'] = $basis > 0 ? round($weighted / $basis, 1) : null;
+        $f['average_activity'] = $basis > 0 ? (float) sprintf('%.1f', $weighted / $basis) : null; // exact 71.9, not 71.90000000000002
 
         return $f;
     }

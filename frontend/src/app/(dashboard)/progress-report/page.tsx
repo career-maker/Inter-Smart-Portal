@@ -16,7 +16,7 @@ type Person = { id: number; name: string; employee_code?: string; designation?: 
 const iso = (d: Date) => format(d, "yyyy-MM-dd");
 const nice = (s: string) => format(parseISO(s), "d MMM yyyy");
 const hours = (m: number | null) => (m === null ? "-" : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`);
-const pct = (v: number | null) => (v === null || v === undefined ? "N/A" : `${v}%`);
+const pct = (v: number | null) => (v === null || v === undefined ? "N/A" : `${Number(Number(v).toFixed(1))}%`);
 
 /** Score colour: brand colour when good, amber when middling, red when poor. */
 function tone(v: number | null) {
@@ -254,7 +254,7 @@ function ReportCard({ r }: { r: any }) {
         <section className="px-6 pb-6 grid gap-6 md:grid-cols-3 text-xs text-slate-600 dark:text-slate-300">
           {a.late_dates.length > 0 && <div><h4 className="font-semibold text-slate-900 dark:text-white mb-1">Late coming dates</h4>{a.late_dates.map(nice).join(", ")}</div>}
           {f.short_days.length > 0 && <div><h4 className="font-semibold text-slate-900 dark:text-white mb-1">Days under 8 hours</h4>{f.short_days.map((d: any) => `${nice(d.date)} (${hours(d.minutes)})`).join(", ")}</div>}
-          {h.below_days.length > 0 && <div><h4 className="font-semibold text-slate-900 dark:text-white mb-1">Hubstaff below minimum</h4>{h.below_days.map((d: any) => `${nice(d.date)} (${d.activity === null ? "not tracked" : `${d.activity}%`})`).join(", ")}</div>}
+          {h.below_days.length > 0 && <div><h4 className="font-semibold text-slate-900 dark:text-white mb-1">Hubstaff below minimum</h4>{h.below_days.map((d: any) => `${nice(d.date)} (${d.activity === null ? "not tracked" : pct(d.activity)})`).join(", ")}</div>}
         </section>
       )}
 

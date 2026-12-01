@@ -13,6 +13,8 @@ interface RecognitionTickerProps {
 
 export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, isRecent = false, isRecentCollapsed = false }: RecognitionTickerProps) {
   const [items, setItems] = useState<any[]>([]);
+  // Inline `animation` shorthand resets play-state, so a CSS :hover pause never won; drive it from state.
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const fetchRecognitionsAndBirthdays = async () => {
@@ -108,14 +110,14 @@ export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, i
       </div>
 
       {/* Marquee Container with side fade */}
-      <div className="flex-1 overflow-hidden relative h-full flex items-center">
+      <div className="flex-1 overflow-hidden relative h-full flex items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[var(--portal-primary-color)] to-transparent z-10 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--portal-primary-color)] to-transparent z-10 pointer-events-none" />
 
         {/* Marquee Track (Starts from far right edge using 100vw) */}
         <div
-          className="whitespace-nowrap flex gap-12 items-center hover:[animation-play-state:paused] cursor-default"
-          style={{ animation: `marquee ${durationSeconds}s linear infinite` }}
+          className="whitespace-nowrap flex gap-12 items-center cursor-default"
+          style={{ animation: `marquee ${durationSeconds}s linear infinite`, animationPlayState: paused ? "paused" : "running" }}
         >
           {displayItems.map((item, i) => (
             <div

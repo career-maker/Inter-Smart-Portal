@@ -18,6 +18,8 @@ type Row = {
   user: { id: number; first_name: string; last_name: string; employee_code?: string; designation?: string } | null;
 };
 
+// One decimal at most; stored figures can carry float noise (71.90000000000002).
+const pct = (v?: number | null) => (v == null ? "-" : `${Number(v.toFixed(1))}%`);
 const hours = (m?: number) => (m == null ? "-" : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`);
 
 /** Admin list of every automatic badge given, with the figures it was judged on. */
@@ -112,7 +114,7 @@ export default function BadgesPage() {
                     <td className="px-4 py-3 whitespace-nowrap">{when(r)}</td>
                     <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">{hours(r.metrics?.essl_minutes)}</td>
                     <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">{hours(r.metrics?.hubstaff_minutes)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{r.metrics?.average_activity != null ? `${r.metrics.average_activity}%` : "-"}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{pct(r.metrics?.average_activity)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{format(parseISO(r.created_at), "d MMM yyyy")}</td>
                   </tr>
                 );
