@@ -22,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Encode floats with the shortest exact form (71.9, not 71.90000000000002). The web server's PHP
+        // config uses a fixed precision, so every rounded percentage in the API came out long.
+        ini_set('serialize_precision', '-1');
+
         // Per email+IP, not IP alone: the whole office shares one IP, so an IP-only limit would lock everyone out.
         // Generous per-user ceiling (normal use with chat/notification polling is well under 30/min).
         RateLimiter::for('api', fn (Request $request) =>
