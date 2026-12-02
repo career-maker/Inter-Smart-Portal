@@ -19,6 +19,7 @@ import {
   ArrowDown,
   GripVertical,
   Pencil,
+  Trash2,
 } from "lucide-react";
 import {
   ProjectTask,
@@ -169,6 +170,7 @@ interface TaskTrackerTableProps {
   onPriorityChange?: (taskId: number, newPriority: TaskPriority) => Promise<void>;
   onDateChange?: (taskId: number, field: "start_date" | "due_date" | "actual_completion_date", newDate: string | null) => Promise<void>;
   onDuplicateTask?: (task: ProjectTask) => void;
+  onDeleteTask?: (task: ProjectTask) => void;
   /** Save the Updates text edited in the expanded row. */
   onUpdatesChange?: (taskId: number, text: string) => Promise<void> | void;
   /** Save the task name and sub phase edited in the table cell (planning fields: the server decides who may). */
@@ -314,6 +316,7 @@ export function TaskTrackerTable({
   onPriorityChange,
   onDateChange,
   onDuplicateTask,
+  onDeleteTask,
   onUpdatesChange,
   onTaskEdit,
   updatingTaskId,
@@ -864,6 +867,17 @@ export function TaskTrackerTable({
                         aria-label={`Duplicate ${task.title}`}
                       >
                         <Copy className="w-3 h-3" />
+                      </button>
+                    )}
+                    {onDeleteTask && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteTask(task)}
+                        className="mr-1 inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-700 hover:text-rose-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 transition-colors cursor-pointer"
+                        title="Delete task"
+                        aria-label={`Delete ${task.title}`}
+                      >
+                        <Trash2 className="w-3 h-3" />
                       </button>
                     )}
                     <Link

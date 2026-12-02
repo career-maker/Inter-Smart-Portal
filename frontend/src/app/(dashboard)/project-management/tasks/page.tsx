@@ -308,6 +308,16 @@ export default function AllTasksPage() {
     setTasksData((prev) => (prev ? { ...prev, data: prev.data.map((t) => (t.id === taskId ? { ...t, title: patch.title, sub_phase_id: patch.sub_phase_id, sub_phase: fresh.data?.sub_phase ?? null } : t)) } : prev));
   };
 
+  const handleDeleteTask = async (t: ProjectTask) => {
+    if (!window.confirm(`Delete task "${t.title}"? This removes it from every list.`)) return;
+    try {
+      await pmApi.deleteTask(t.id);
+      setTasksData((prev) => (prev ? { ...prev, data: prev.data.filter((x) => x.id !== t.id), total: Math.max(0, (prev.total || prev.data.length) - 1) } : prev));
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Could not delete the task.");
+    }
+  };
+
   const handleDuplicateTask = async (t: ProjectTask) => {
     try {
       await pmApi.createProjectTask(t.project_id, {
@@ -888,6 +898,7 @@ export default function AllTasksPage() {
                   onPriorityChange={handleQuickPriorityChange}
                   onDateChange={handleQuickDateChange}
                   onDuplicateTask={handleDuplicateTask}
+                  onDeleteTask={handleDeleteTask}
                   onUpdatesChange={handleUpdatesChange}
                   onTaskEdit={handleTaskEdit}
                   updatingTaskId={updatingTaskId}
@@ -936,6 +947,7 @@ export default function AllTasksPage() {
                     onPriorityChange={handleQuickPriorityChange}
                     onDateChange={handleQuickDateChange}
                     onDuplicateTask={handleDuplicateTask}
+                    onDeleteTask={handleDeleteTask}
                     onUpdatesChange={handleUpdatesChange}
                     onTaskEdit={handleTaskEdit}
                     updatingTaskId={updatingTaskId}
@@ -964,6 +976,7 @@ export default function AllTasksPage() {
                 onPriorityChange={handleQuickPriorityChange}
                 onDateChange={handleQuickDateChange}
                 onDuplicateTask={handleDuplicateTask}
+                onDeleteTask={handleDeleteTask}
                 onUpdatesChange={handleUpdatesChange}
                 onTaskEdit={handleTaskEdit}
                 updatingTaskId={updatingTaskId}
@@ -988,6 +1001,7 @@ export default function AllTasksPage() {
             onPriorityChange={handleQuickPriorityChange}
             onDateChange={handleQuickDateChange}
             onDuplicateTask={handleDuplicateTask}
+            onDeleteTask={handleDeleteTask}
             onUpdatesChange={handleUpdatesChange}
             onTaskEdit={handleTaskEdit}
             updatingTaskId={updatingTaskId}
