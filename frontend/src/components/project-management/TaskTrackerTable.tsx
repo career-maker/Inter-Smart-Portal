@@ -20,6 +20,7 @@ import {
   GripVertical,
   Pencil,
   Trash2,
+  Palette,
 } from "lucide-react";
 import {
   ProjectTask,
@@ -110,6 +111,32 @@ export function getTaskPriorityClass(priority: TaskPriority | string): string {
 }
 
 const ROW_ORDER_KEY = "pm_task_row_order";
+
+const HEADER_COLOR_KEY = "pm_task_header_color";
+const HEADER_COLOR_EVENT = "pm-task-header-color";
+
+/** Header colour chosen by the user, remembered in this browser and shared by every task table on the page. */
+function useHeaderColor(): [string | null, (c: string | null) => void] {
+  const [color, setColor] = useState<string | null>(null);
+  React.useEffect(() => {
+    const read = () => { try { setColor(localStorage.getItem(HEADER_COLOR_KEY)); } catch { /* storage unavailable */ } };
+    read();
+    window.addEventListener(HEADER_COLOR_EVENT, read);
+    return () => window.removeEventListener(HEADER_COLOR_EVENT, read);
+  }, []);
+  const set = (c: string | null) => {
+    try { c ? localStorage.setItem(HEADER_COLOR_KEY, c) : localStorage.removeItem(HEADER_COLOR_KEY); } catch { /* storage unavailable */ }
+    window.dispatchEvent(new Event(HEADER_COLOR_EVENT));
+  };
+  return [color, set];
+}
+
+/** Black or white, whichever reads better on the chosen background. */
+function readableOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#000000" : "#ffffff";
+}
 
 /** Highlighted one-line update. Short text sits still; long text scrolls as a marquee inside its box (pauses on hover), so the column never grows. */
 function UpdatesMarquee({ text }: { text: string }) {
@@ -359,6 +386,7 @@ export function TaskTrackerTable({
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggleOpen = (id: number) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [sortField, setSortField] = useState<SortField | null>(null);
+  const [headerColor, setHeaderColor] = useHeaderColor();
   // Row order is remembered in this browser (task ids); ids not in the list keep server order after the known ones.
   const [rowOrder, setRowOrder] = useState<number[]>([]);
   const [dragId, setDragId] = useState<number | null>(null);
@@ -548,7 +576,11 @@ export function TaskTrackerTable({
       <div className="w-full overflow-x-auto table-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <table className="w-full text-left border-collapse task-tracker-table">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 whitespace-nowrap task-table-header">
+            <tr
+              className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 whitespace-nowrap task-table-header"
+              data-custom={headerColor ? "" : undefined}
+              style={headerColor ? ({ backgroundColor: headerColor, "--pm-th-fg": readableOn(headerColor) } as React.CSSProperties) : undefined}
+            >
               {slim && <th className="w-8" aria-label="Details" />}
               {renderSortHeader("project", "PROJECT", "left", "px-3")}
               {renderSortHeader("priority", "PTY", "center", "w-[108px] min-w-[108px]")}
@@ -573,7 +605,22 @@ export function TaskTrackerTable({
                   }}
                   className="py-2.5 px-3 text-right text-slate-800 dark:!text-slate-200 task-col-title"
                 >
-                  ACTIONS
+                  <span className="inline-flex items-center gap-1.5">
+                    <label className="inline-flex cursor-pointer items-center gap-1 normal-case" title="Choose header colour (applies to every task table)">
+                      <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+                      <input
+                        type="color"
+                        value={headerColor || "#f8fafc"}
+                        onChange={(e) => setHeaderColor(e.target.value)}
+                        aria-label="Task table header colour"
+                        className="h-4 w-4 cursor-pointer rounded border border-slate-300 bg-transparent p-0"
+                      />
+                    </label>
+                    {headerColor && (
+                      <button type="button" onClick={() => setHeaderColor(null)} className="text-[10px] font-normal normal-case underline cursor-pointer" title="Back to the default header colour" aria-label="Reset header colour">Reset</button>
+                    )}
+                    ACTIONS
+                  </span>
                 </th>
               )}
             </tr>

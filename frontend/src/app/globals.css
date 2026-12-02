@@ -5434,3 +5434,8 @@ main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, 
 .pm-marquee-track { animation: pm-marquee linear infinite; }
 .pm-marquee:hover .pm-marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .pm-marquee-track { animation: none; } .pm-marquee { overflow-x: auto; scrollbar-width: none; } }
+
+/* Task table: user-chosen header colour (set inline on the header row) */
+.task-table-header[data-custom] th,
+.dark .task-table-header[data-custom] th { color: var(--pm-th-fg) !important; background-color: transparent; }
+.task-table-header[data-custom] th:hover { background-color: rgba(127, 127, 127, 0.18) !important; }
