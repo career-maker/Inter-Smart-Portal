@@ -77,6 +77,7 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   "/activities": "Recent Activities",
   "/documents": "Document Requests",
   "/policies": "HR Policies",
+  "/help": "How to use portal",
   "/profile": "My Profile",
   "/profile-requests": "Profile Edit Requests",
   "/profile/edit-requests": "Profile Edit Requests",

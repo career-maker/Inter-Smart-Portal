@@ -45,6 +45,7 @@ type StandaloneLink = {
 
 const STANDALONE: StandaloneLink[] = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/help", label: "How to use portal", icon: HelpCircle },
 ];
 
 function isItemVisible(item: NavItem, role: string, permissions: Record<string, boolean> = {}) {
