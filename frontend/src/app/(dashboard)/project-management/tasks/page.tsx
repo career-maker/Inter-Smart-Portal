@@ -302,6 +302,12 @@ export default function AllTasksPage() {
     }
   };
 
+  const handleTaskEdit = async (taskId: number, patch: { title: string; sub_phase_id: number | null }) => {
+    await pmApi.updateTask(taskId, patch);
+    const fresh = await pmApi.getTask(taskId); // the update response has no phase name
+    setTasksData((prev) => (prev ? { ...prev, data: prev.data.map((t) => (t.id === taskId ? { ...t, title: patch.title, sub_phase_id: patch.sub_phase_id, sub_phase: fresh.data?.sub_phase ?? null } : t)) } : prev));
+  };
+
   const handleDuplicateTask = async (t: ProjectTask) => {
     try {
       await pmApi.createProjectTask(t.project_id, {
@@ -883,6 +889,7 @@ export default function AllTasksPage() {
                   onDateChange={handleQuickDateChange}
                   onDuplicateTask={handleDuplicateTask}
                   onUpdatesChange={handleUpdatesChange}
+                  onTaskEdit={handleTaskEdit}
                   updatingTaskId={updatingTaskId}
                   emptyMessage={`No active tasks assigned to ${group.member.name}. Click "+ New Task" to assign one.`}
                 />
@@ -930,6 +937,7 @@ export default function AllTasksPage() {
                     onDateChange={handleQuickDateChange}
                     onDuplicateTask={handleDuplicateTask}
                     onUpdatesChange={handleUpdatesChange}
+                    onTaskEdit={handleTaskEdit}
                     updatingTaskId={updatingTaskId}
                   />
                 </div>
@@ -957,6 +965,7 @@ export default function AllTasksPage() {
                 onDateChange={handleQuickDateChange}
                 onDuplicateTask={handleDuplicateTask}
                 onUpdatesChange={handleUpdatesChange}
+                onTaskEdit={handleTaskEdit}
                 updatingTaskId={updatingTaskId}
               />
             </div>
@@ -980,6 +989,7 @@ export default function AllTasksPage() {
             onDateChange={handleQuickDateChange}
             onDuplicateTask={handleDuplicateTask}
             onUpdatesChange={handleUpdatesChange}
+            onTaskEdit={handleTaskEdit}
             updatingTaskId={updatingTaskId}
             showAssigneesCol={true}
           />

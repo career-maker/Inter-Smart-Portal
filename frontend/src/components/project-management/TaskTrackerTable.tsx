@@ -3,6 +3,7 @@
 import { PriorityLegend, TaskPrioritySelect, TaskStatusSelect } from "@/components/project-management/priorityPalette";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import api from "@/services/api";
 import { format, parseISO } from "date-fns";
 import {
   FolderKanban,
@@ -17,6 +18,7 @@ import {
   ArrowUp,
   ArrowDown,
   GripVertical,
+  Pencil,
 } from "lucide-react";
 import {
   ProjectTask,
@@ -108,6 +110,58 @@ export function getTaskPriorityClass(priority: TaskPriority | string): string {
 
 const ROW_ORDER_KEY = "pm_task_row_order";
 
+/** Pencil in the task cell; opens a small form for the task name and sub phase. */
+function TaskCellEditor({ task, onSave }: { task: ProjectTask; onSave: (patch: { title: string; sub_phase_id: number | null }) => Promise<void> }) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [phase, setPhase] = useState<string>(task.sub_phase_id ? String(task.sub_phase_id) : "");
+  const [phases, setPhases] = useState<{ id: number; name: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const start = () => {
+    setTitle(task.title);
+    setPhase(task.sub_phase_id ? String(task.sub_phase_id) : "");
+    setErr(null);
+    setEditing(true);
+    api.get(`/project-tasks/${task.id}/phases`).then((r) => setPhases(r.data.data || [])).catch(() => setPhases([]));
+  };
+  const save = async () => {
+    if (!title.trim()) { setErr("Name is required."); return; }
+    setBusy(true);
+    try {
+      await onSave({ title: title.trim(), sub_phase_id: phase === "" ? null : Number(phase) });
+      setEditing(false);
+    } catch (e: any) {
+      setErr(e?.response?.data?.message || "Could not save.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!editing) {
+    return (
+      <button type="button" onClick={start} className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer" title="Edit task name and sub phase" aria-label={`Edit ${task.title}`}>
+        <Pencil className="h-3 w-3" />
+      </button>
+    );
+  }
+  return (
+    <div className="mt-1 w-[230px] space-y-1.5 rounded-lg border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900" onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); void save(); } }}>
+      <input autoFocus value={title} maxLength={255} onChange={(e) => setTitle(e.target.value)} aria-label="Task name" className="w-full rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:border-[#00806E] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+      <select value={phase} onChange={(e) => setPhase(e.target.value)} aria-label="Sub phase" className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#00806E] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+        <option value="">No sub phase</option>
+        {phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}
+      </select>
+      {err && <p className="text-[11px] text-red-600">{err}</p>}
+      <div className="flex justify-end gap-1.5">
+        <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+        <button type="button" disabled={busy} onClick={() => void save()} className="rounded-md bg-[#00806E] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[#006B5C] disabled:opacity-60 cursor-pointer">{busy ? "Saving" : "Save"}</button>
+      </div>
+    </div>
+  );
+}
+
 interface TaskTrackerTableProps {
   tasks: ProjectTask[];
   canEdit: boolean;
@@ -117,6 +171,8 @@ interface TaskTrackerTableProps {
   onDuplicateTask?: (task: ProjectTask) => void;
   /** Save the Updates text edited in the expanded row. */
   onUpdatesChange?: (taskId: number, text: string) => Promise<void> | void;
+  /** Save the task name and sub phase edited in the table cell (planning fields: the server decides who may). */
+  onTaskEdit?: (taskId: number, patch: { title: string; sub_phase_id: number | null }) => Promise<void>;
   updatingTaskId?: number | null;
   showAssigneesCol?: boolean;
   emptyMessage?: string;
@@ -259,6 +315,7 @@ export function TaskTrackerTable({
   onDateChange,
   onDuplicateTask,
   onUpdatesChange,
+  onTaskEdit,
   updatingTaskId,
   showAssigneesCol = false,
   emptyMessage = "No tasks found in this section.",
@@ -556,6 +613,11 @@ export function TaskTrackerTable({
                     ) : (
                       <span className="text-slate-400 italic text-xs">Unassigned</span>
                     )}
+                    {task.current_updates && (
+                      <div className="mt-0.5 line-clamp-1 cursor-default text-[10px] leading-[14px] text-slate-500 dark:text-slate-400" title={task.current_updates}>
+                        {task.current_updates}
+                      </div>
+                    )}
                   </td>
 
                   {/* 2. PRIORITY (Pty) */}
@@ -571,6 +633,8 @@ export function TaskTrackerTable({
 
                 {/* 3. SUB PHASE / TASK */}
                 <td className="py-2 px-3 border-r border-slate-200/70 dark:border-slate-800/70 max-w-[170px]">
+                  <div className="flex items-start">
+                  <div className="min-w-0 flex-1">
                   {onOpenTask ? (
                     <button
                       type="button"
@@ -616,6 +680,9 @@ export function TaskTrackerTable({
                       {task.sub_phase.name}
                     </div>
                   )}
+                  </div>
+                  {canEdit && onTaskEdit && <TaskCellEditor task={task} onSave={(patch) => onTaskEdit(task.id, patch)} />}
+                  </div>
                 </td>
 
                 {/* Optional Assignees Column (for Flat views) */}
