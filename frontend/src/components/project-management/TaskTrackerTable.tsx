@@ -442,7 +442,7 @@ export function TaskTrackerTable({
               {renderSortHeader("status", "STATUS", "left")}
               {renderSortHeader("start_date", "START", "left")}
               {renderSortHeader("due_date", "END", "left")}
-              {!slim && renderSortHeader("achieved", "ACHIEVED", "left")}
+              {renderSortHeader("achieved", "ACTUAL END", "left")}
               {!slim && renderSortHeader("comments", "COMMENTS", "left")}
               {!slim && renderSortHeader("dev", "DEV", "center")}
               {!slim && renderSortHeader("sprint", "SPRINT", "left")}
@@ -688,8 +688,7 @@ export function TaskTrackerTable({
                   />
                 </td>
 
-                {!slim && (<>
-                {/* 8. ACHIEVED DATE */}
+                {/* 8. ACTUAL END DATE */}
                 <td className="py-2 px-2.5 border-r border-slate-200/70 dark:border-slate-800/70 whitespace-nowrap text-slate-600 dark:text-slate-300 text-xs">
                   <TableDateCell
                     value={achievedDateStr}
@@ -701,6 +700,7 @@ export function TaskTrackerTable({
                   />
                 </td>
 
+                {!slim && (<>
                 {/* 9. COMMENTS / UPDATES */}
                 <td className="py-2 px-2.5 border-r border-slate-200/70 dark:border-slate-800/70 text-xs max-w-[110px]">
                   {task.current_updates || task.description ? (
@@ -772,12 +772,11 @@ export function TaskTrackerTable({
               {slim && open.has(task.id) && (
                 <tr className="bg-slate-50/70 dark:bg-slate-800/30">
                   <td />
-                  <td colSpan={12} className="px-3 py-3">
+                  <td colSpan={13} className="px-3 py-3">
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-3 xl:grid-cols-6">
                       {([
                         ["Coordinator", pcName],
                         ["Start", formatDateDisplay(task.start_date)],
-                        ["Achieved", formatDateDisplay(achievedDateStr)],
                         ["Deviation", task.deviation ? `${Number(task.deviation) > 0 ? "+" : ""}${task.deviation}d` : "—"],
                         ["Sprint", task.sprint || "—"],
                         ["Updates", task.current_updates || task.description || "—"],

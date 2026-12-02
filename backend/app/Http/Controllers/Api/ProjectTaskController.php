@@ -214,7 +214,7 @@ class ProjectTaskController extends Controller
             } elseif (strtolower($statusVal) === 'overdue') {
                 $query->whereNotNull('due_date')
                       ->where('due_date', '<', now()->toDateString())
-                      ->whereNotIn('status', ['Completed', 'Rejected']);
+                      ->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled']);
             } else {
                 $query->where('status', $statusVal);
             }
@@ -781,7 +781,7 @@ class ProjectTaskController extends Controller
                 $q->whereDate('due_date', $targetDate)
                   ->orWhere(function ($activeQ) use ($targetDate) {
                       $activeQ->where('start_date', '<=', $targetDate)
-                              ->whereNotIn('status', ['Completed', 'Rejected']);
+                              ->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled']);
                   })
                   ->orWhere(function ($compQ) use ($targetDate) {
                       $compQ->where('status', 'Completed')
@@ -808,7 +808,7 @@ class ProjectTaskController extends Controller
 
         $tasksData = $tasks->map(function ($task) use ($targetDate, $todayIstStr, $isPast630Pm, &$completedCount, &$inProgressCount, &$pendingCount, &$onHoldCount, &$overdueCount) {
             $isCompleted = $task->status === 'Completed';
-            $isRejected = $task->status === 'Rejected';
+            $isRejected = in_array($task->status, ['Rejected', 'Cancelled'], true);
             $isOverdue = false;
             $isCompletedOverdue = false;
             $delayDays = 0;
@@ -1405,7 +1405,7 @@ class ProjectTaskController extends Controller
             $rawStatus = trim($row['status'] ?? 'Yet to Start');
             $validStatuses = [
                 'Yet to Start', 'Being Developed', 'Ready for QA', 'Assigned to QA',
-                'In Progress', 'On Hold', 'Completed', 'Forecast', 'Rejected'
+                'In Progress', 'On Hold', 'Completed', 'Forecast', 'Rejected', 'Cancelled'
             ];
             $status = 'Yet to Start';
             foreach ($validStatuses as $vs) {

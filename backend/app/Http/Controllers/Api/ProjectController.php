@@ -80,7 +80,7 @@ class ProjectController extends Controller
             ])->withCount([
                 'tasks',
                 'tasks as completed_tasks_count' => fn ($q) => $q->where('status', 'Completed'),
-                'tasks as active_tasks_count' => fn ($q) => $q->whereNotIn('status', ['Completed', 'Rejected', 'Forecast']),
+                'tasks as active_tasks_count' => fn ($q) => $q->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled', 'Forecast']),
             ])->orderBy('name', 'asc')->get();
             $this->flagCanMakeLive($user, $items);
 
@@ -99,7 +99,7 @@ class ProjectController extends Controller
             ])->withCount([
                 'tasks',
                 'tasks as completed_tasks_count' => fn ($q) => $q->where('status', 'Completed'),
-                'tasks as active_tasks_count' => fn ($q) => $q->whereNotIn('status', ['Completed', 'Rejected', 'Forecast']),
+                'tasks as active_tasks_count' => fn ($q) => $q->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled', 'Forecast']),
             ])->orderBy('created_at', 'desc')->paginate((int) $perPage);
         $this->flagCanMakeLive($user, $page->getCollection());
 
@@ -529,9 +529,9 @@ class ProjectController extends Controller
                 'stats' => [
                     'total_tasks' => $project->tasks->count(),
                     'completed_tasks' => $project->tasks->where('status', 'Completed')->count(),
-                    'active_tasks' => $project->tasks->whereNotIn('status', ['Completed', 'Rejected', 'Forecast'])->count(),
+                    'active_tasks' => $project->tasks->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled', 'Forecast'])->count(),
                     'forecast_tasks' => $project->tasks->where('status', 'Forecast')->count(),
-                    'overdue_tasks' => $project->tasks->filter(fn($t) => $t->due_date && $t->due_date < now()->toDateString() && !in_array($t->status, ['Completed', 'Rejected']))->count(),
+                    'overdue_tasks' => $project->tasks->filter(fn($t) => $t->due_date && $t->due_date < now()->toDateString() && !in_array($t->status, ['Completed', 'Rejected', 'Cancelled']))->count(),
                     'total_members' => $totalMembersCount,
                 ]
             ]

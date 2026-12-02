@@ -27,7 +27,7 @@ class ProjectTask extends Model
     /** Full legacy vocabulary, retained per Decision 1. */
     public const STATUSES = [
         'Yet to Start', 'Being Developed', 'Ready for QA', 'Assigned to QA',
-        'In Progress', 'On Hold', 'Completed', 'Forecast', 'Rejected',
+        'In Progress', 'On Hold', 'Completed', 'Forecast', 'Rejected', 'Cancelled',
     ];
 
     public const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
