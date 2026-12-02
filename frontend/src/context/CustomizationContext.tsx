@@ -157,7 +157,17 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
     root.style.setProperty("--portal-sub-header-bg", conf.sub_header_bg || "#ffffff");
     root.style.setProperty("--portal-sub-header-active", conf.sub_header_active_color || primaryColor);
 
-    root.setAttribute("data-ui-theme", conf.ui_theme || "recent");
+    // "jira" reuses the recent layout (data-ui-theme="recent") and restyles it through data-ui-skin.
+    const themeId = conf.ui_theme || "recent";
+    root.setAttribute("data-ui-theme", themeId === "jira" ? "recent" : themeId);
+    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" ? "vercel" : "");
+    if (themeId === "recent" && !document.getElementById("google-font-geist")) {
+      const geist = document.createElement("link");
+      geist.id = "google-font-geist";
+      geist.rel = "stylesheet";
+      geist.href = "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap";
+      document.head.appendChild(geist);
+    }
 
     // 8. Card Elevation & Button Style
     const elevationMap = {

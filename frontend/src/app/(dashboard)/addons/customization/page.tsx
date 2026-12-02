@@ -642,7 +642,8 @@ const RADIUS_OPTIONS = [
 ];
 
 const THEME_OPTIONS: { id: NonNullable<CustomizationSettings["ui_theme"]>; label: string; desc: string; bg: string; card: React.CSSProperties }[] = [
-  { id: "recent", label: "Recent", desc: "Knowledge Hub style: warm off-white page, grey side menu, Segoe UI (default)", bg: "#FAFAF9", card: { background: "#fff", border: "1px solid #E5E5E2", borderRadius: "8px" } },
+  { id: "recent", label: "Vercel style", desc: "Geist type, white cards with hairline borders, black actions (default)", bg: "#FAFAFA", card: { background: "#fff", border: "1px solid #EAEAEA", borderRadius: "10px" } },
+  { id: "jira", label: "Jira style", desc: "Atlassian blue, compact tables, Jira-style kanban board", bg: "#F7F8F9", card: { background: "#fff", border: "1px solid #DCDFE4", borderRadius: "3px", boxShadow: "0 1px 1px rgba(9,30,66,.25)" } },
   { id: "classic", label: "Classic", desc: "Original flat portal look", bg: "#F5F7FC", card: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: "6px" } },
   { id: "glass", label: "Glassmorphism", desc: "Frosted translucent cards, soft aurora", bg: "linear-gradient(135deg,#bfe3e8,#c9d8f5)", card: { background: "rgba(255,255,255,.6)", border: "1px solid rgba(255,255,255,.8)", borderRadius: "14px", boxShadow: "0 6px 16px -6px rgba(18,52,77,.25)" } },
   { id: "neumorphism", label: "Neumorphism", desc: "Soft extruded shapes, same-colour surface", bg: "#E3E8F0", card: { background: "#E3E8F0", borderRadius: "16px", boxShadow: "6px 6px 12px #c3cad6,-6px -6px 12px #fff" } },

@@ -388,7 +388,7 @@ export function TaskBoard({
           return (
             <section
               key={key}
-              data-lane={key}
+              data-lane={key} data-board-lane=""
               aria-label={`${s}, ${items.length} tasks`}
               className={`rounded-2xl bg-stone-100 dark:bg-slate-900/70 transition duration-200 ${folded ? (arrange ? "lg:w-[5.25rem]" : "lg:w-12") + " lg:shrink-0" : "lg:flex-1 lg:min-w-[210px]"}`}
               style={hot ? { backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, boxShadow: `inset 0 0 0 2px ${color}` } : undefined}
@@ -415,6 +415,7 @@ export function TaskBoard({
                   {items.map((t, ti) => (
                     <article
                       key={t.id}
+                      data-board-card=""
                       tabIndex={0}
                       role="button"
                       aria-label={`${t.title}. Open details`}
