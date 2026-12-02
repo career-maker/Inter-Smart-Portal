@@ -26,13 +26,18 @@ const GUIDES: Guide[] = [
   {
     id: "attendance",
     title: "Check in and check out",
-    summary: "Mark your working day and breaks.",
+    summary: "In the office you punch on the eSSL biometric device. On an approved WFH day you check in from the portal.",
     where: { label: "Attendance", href: "/attendance" },
     steps: [
-      "Open Attendance from the top tabs or the Home page widget.",
-      "Press Check in when you start work. Use Break start and Break end around breaks.",
-      "Press Check out when you finish. Your hours for the day are calculated from these marks.",
-      "Forgot to mark? Tell your Team Lead so they can raise it with HR.",
+      "In the office: punch in on the eSSL biometric device when you arrive and punch out when you leave. Your punches reach the portal automatically. Do not check in on the portal as well.",
+      "Open Attendance to see your punch timeline, first in, last out, total break and worked time for the day.",
+      "Work from home: first apply under Work From Home > WFH Requests and wait for approval.",
+      "On the approved WFH day, open Attendance and use Check in when you start and Check out when you finish. The manual buttons work only on an approved WFH day.",
+      "Missed a punch or something looks wrong? Tell your Team Lead so they can raise it with HR.",
+    ],
+    tips: [
+      "Without an approved WFH request you cannot check in manually. Use the biometric device.",
+      "A half-day WFH approval covers only the approved part of the day.",
     ],
     roles: ALL,
   },
@@ -63,6 +68,7 @@ const GUIDES: Guide[] = [
       "Open Work From Home > WFH Requests.",
       "Create a new request with the date and a reason.",
       "Your Team Lead approves or rejects it. You get a notification either way.",
+      "Once approved, you can check in and out from the Attendance page on that day. Without approval you must use the biometric device.",
     ],
     roles: ALL,
   },
@@ -261,6 +267,8 @@ const GUIDES: Guide[] = [
 
 const FAQS: Faq[] = [
   { q: "I forgot my password. What do I do?", a: "On the login page choose Forgot password, enter your email and follow the link sent to you. If no mail arrives, ask the Super Admin to reset it.", roles: ALL },
+  { q: "How do I mark attendance?", a: "In the office, punch on the eSSL biometric device. On a day your WFH request is approved, check in and check out yourself on the Attendance page. Manual check-in is not available without an approved WFH.", roles: ALL },
+  { q: "The Check in button is not working. Why?", a: "Manual check-in works only on a day with an approved WFH request. In the office, use the biometric device.", roles: ["Employee", "Team Lead"] },
   { q: "Why can't I see the Apply Leave menu?", a: "Super Admins do not apply for leave. Employees and Team Leads see it under Leaves.", roles: ALL },
   { q: "Why was my casual leave rejected as too late?", a: "Casual leave must be applied at least 3 days before the first day.", roles: ["Employee", "Team Lead"] },
   { q: "Which balance is used first, carry-forward or this year's?", a: "Carry-forward casual leave is used first. Unused carry-forward expires on 31 December of the year it was carried into. Sick leave does not carry forward.", roles: ALL },
@@ -292,7 +300,8 @@ export default function HelpPage() {
   const user = useAuthStore((s) => s.user);
   const mine = roleOf((user as { role?: string } | null)?.role);
   const [picked, setPicked] = useState<RoleKey | null>(null);
-  const role = picked ?? mine;
+  const canSwitch = mine === "Super Admin";
+  const role = canSwitch ? picked ?? mine : mine;
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
@@ -337,6 +346,7 @@ export default function HelpPage() {
         )}
       </div>
 
+      {canSwitch && (
       <div role="tablist" aria-label="Choose a role" className="flex flex-wrap gap-2">
         {(["Employee", "Team Lead", "Super Admin"] as RoleKey[]).map((r) => (
           <button
@@ -356,6 +366,7 @@ export default function HelpPage() {
           </button>
         ))}
       </div>
+      )}
 
       <section aria-labelledby="guides-h" className="space-y-3">
         <h2 id="guides-h" className="text-base font-semibold text-slate-900 dark:text-slate-100">
