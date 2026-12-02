@@ -1,0 +1,15 @@
+/* InterSmart Workplace — approved visual tokens */
+:root {
+  --brand-forest: #0E3B32;
+  --brand-green: #1B6B57;
+  --brand-accent: #4CAF85;
+  --brand-ivory: #F7F6F1;
+  --surface: #FFFFFF;
+  --highlight-gold: #D4A760;
+  --text-primary: #1E2A25;
+  --text-secondary: #6B7B77;
+  --border: #E3E8E6;
+  --success: #2F9B68;
+  --warning: #D4A760;
+  --danger: #C65B5B;
+}
