@@ -889,6 +889,7 @@ export default function AllTasksPage() {
 
                 {/* 12-Column Table for this employee */}
                 <TaskTrackerTable
+                  colorKey={`u${group.member.id}`}
                   slim={!allCols}
                   hideLegend
                   onOpenTask={(t) => setOpenTaskId(t.id)}
@@ -941,6 +942,7 @@ export default function AllTasksPage() {
                   slim={!allCols}
                   hideLegend
                   onOpenTask={(t) => setOpenTaskId(t.id)}
+                    colorKey={`old:${g.name}`}
                     tasks={g.tasks}
                     canEdit={canEditTasks}
                     onStatusChange={handleQuickStatusChange}
@@ -970,6 +972,7 @@ export default function AllTasksPage() {
                   slim={!allCols}
                   hideLegend
                   onOpenTask={(t) => setOpenTaskId(t.id)}
+                colorKey="unassigned"
                 tasks={unassignedTasks}
                 canEdit={canEditTasks}
                 onStatusChange={handleQuickStatusChange}
@@ -995,6 +998,7 @@ export default function AllTasksPage() {
                   slim={!allCols}
                   hideLegend
                   onOpenTask={(t) => setOpenTaskId(t.id)}
+            colorKey="flat"
             tasks={tasksList}
             canEdit={canEditTasks}
             onStatusChange={handleQuickStatusChange}

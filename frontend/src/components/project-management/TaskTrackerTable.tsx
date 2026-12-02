@@ -112,30 +112,28 @@ export function getTaskPriorityClass(priority: TaskPriority | string): string {
 
 const ROW_ORDER_KEY = "pm_task_row_order";
 
-const HEADER_COLOR_KEY = "pm_task_header_color";
-const HEADER_COLOR_EVENT = "pm-task-header-color";
+const HEADER_COLORS_KEY = "pm_task_header_colors";
 
-/** Header colour chosen by the user, remembered in this browser and shared by every task table on the page. */
-function useHeaderColor(): [string | null, (c: string | null) => void] {
+/** Header colour of one table (by key), remembered in this browser. */
+function useHeaderColor(tableKey: string): [string | null, (c: string | null) => void] {
   const [color, setColor] = useState<string | null>(null);
-  React.useEffect(() => {
-    const read = () => { try { setColor(localStorage.getItem(HEADER_COLOR_KEY)); } catch { /* storage unavailable */ } };
-    read();
-    window.addEventListener(HEADER_COLOR_EVENT, read);
-    return () => window.removeEventListener(HEADER_COLOR_EVENT, read);
-  }, []);
+  const read = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(HEADER_COLORS_KEY) || "{}") || {}; } catch { return {}; } };
+  React.useEffect(() => { setColor(read()[tableKey] ?? null); }, [tableKey]);
   const set = (c: string | null) => {
-    try { c ? localStorage.setItem(HEADER_COLOR_KEY, c) : localStorage.removeItem(HEADER_COLOR_KEY); } catch { /* storage unavailable */ }
-    window.dispatchEvent(new Event(HEADER_COLOR_EVENT));
+    const all = read();
+    if (c) all[tableKey] = c; else delete all[tableKey];
+    try { localStorage.setItem(HEADER_COLORS_KEY, JSON.stringify(all)); } catch { /* storage unavailable */ }
+    setColor(c);
   };
   return [color, set];
 }
 
-/** Black or white, whichever reads better on the chosen background. */
+/** Black or white, whichever has the higher contrast ratio on the chosen background. */
 function readableOn(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
-  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.6 ? "#000000" : "#ffffff";
+  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? "#000000" : "#ffffff";
 }
 
 /** Highlighted one-line update. Short text sits still; long text scrolls as a marquee inside its box (pauses on hover), so the column never grows. */
@@ -238,6 +236,8 @@ interface TaskTrackerTableProps {
   slim?: boolean;
   /** Skip the priority colour key (the page shows it once). */
   hideLegend?: boolean;
+  /** Identifies this table so its header colour is remembered on its own. */
+  colorKey?: string;
   /** Open the task in the side panel instead of the full page. */
   onOpenTask?: (task: ProjectTask) => void;
 }
@@ -379,6 +379,7 @@ export function TaskTrackerTable({
   planningLocked = false,
   slim = false,
   hideLegend = false,
+  colorKey = "default",
   onOpenTask,
 }: TaskTrackerTableProps) {
   const [activeCommentPopover, setActiveCommentPopover] = useState<number | null>(null);
@@ -386,7 +387,7 @@ export function TaskTrackerTable({
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggleOpen = (id: number) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [sortField, setSortField] = useState<SortField | null>(null);
-  const [headerColor, setHeaderColor] = useHeaderColor();
+  const [headerColor, setHeaderColor] = useHeaderColor(colorKey);
   // Row order is remembered in this browser (task ids); ids not in the list keep server order after the known ones.
   const [rowOrder, setRowOrder] = useState<number[]>([]);
   const [dragId, setDragId] = useState<number | null>(null);
@@ -606,7 +607,7 @@ export function TaskTrackerTable({
                   className="py-2.5 px-3 text-right text-slate-800 dark:!text-slate-200 task-col-title"
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <label className="inline-flex cursor-pointer items-center gap-1 normal-case" title="Choose header colour (applies to every task table)">
+                    <label className="inline-flex cursor-pointer items-center gap-1 normal-case" title="Choose this table's header colour">
                       <Palette className="h-3.5 w-3.5" aria-hidden="true" />
                       <input
                         type="color"

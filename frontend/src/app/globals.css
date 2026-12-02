@@ -5439,3 +5439,6 @@ main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, 
 .task-table-header[data-custom] th,
 .dark .task-table-header[data-custom] th { color: var(--pm-th-fg) !important; background-color: transparent; }
 .task-table-header[data-custom] th:hover { background-color: rgba(127, 127, 127, 0.18) !important; }
+.task-table-header[data-custom] th,
+.task-table-header[data-custom] th * { color: var(--pm-th-fg) !important; font-weight: 600 !important; }
+.task-table-header[data-custom] th svg { opacity: 0.85; }
