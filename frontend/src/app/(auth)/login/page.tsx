@@ -87,10 +87,8 @@ export default function LoginPage() {
             localStorage.removeItem("auth-storage");
           } catch {}
           localStorage.setItem("token", response.data.token);
-          if (rememberDevice) {
-            localStorage.setItem("rememberDevice", "true");
-          }
-          setAuthCookie(response.data.token, rememberDevice ? 30 : 1);
+          localStorage.setItem("rememberDevice", rememberDevice ? "true" : "false");
+          setAuthCookie(response.data.token, rememberDevice ? 30 : 0);
           setAuth(response.data.user, response.data.token);
           resolve(response.data);
         } else {

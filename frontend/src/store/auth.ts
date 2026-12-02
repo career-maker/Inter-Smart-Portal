@@ -34,6 +34,17 @@ interface AuthState {
   logout: () => void;
 }
 
+// "Keep me signed in" was off: the token cookie is a session cookie, so when the browser has been
+// closed the cookie is gone. Drop the leftover stored login before the store reads it.
+if (typeof window !== 'undefined') {
+  try {
+    if (localStorage.getItem('rememberDevice') === 'false' && !/(?:^|;\s*)token=/.test(document.cookie)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('auth-storage');
+    }
+  } catch {}
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({

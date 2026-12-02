@@ -11,12 +11,18 @@ export function sharedCookieDomain(): string | null {
   }
 }
 
-export function setAuthCookie(token: string, days = 30) {
+/** True when the user signed in without "Keep me signed in": the login ends when the browser closes. */
+export function isSessionOnlyLogin(): boolean {
+  try { return localStorage.getItem('rememberDevice') === 'false'; } catch { return false; }
+}
+
+/** days = 0 makes a session cookie (cleared when the browser closes). Default follows the login choice. */
+export function setAuthCookie(token: string, days: number = isSessionOnlyLogin() ? 0 : 30) {
   if (typeof document === 'undefined') return;
   const maxAge = days * 24 * 60 * 60;
   const isSecure = window.location.protocol === 'https:';
   const domain = sharedCookieDomain();
-  document.cookie = `token=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${domain ? `; domain=${domain}` : ''}${isSecure ? '; secure' : ''}`;
+  document.cookie = `token=${encodeURIComponent(token)}; path=/${days > 0 ? `; max-age=${maxAge}` : ''}; SameSite=Lax${domain ? `; domain=${domain}` : ''}${isSecure ? '; secure' : ''}`;
 }
 
 export function clearAuthCookie() {
