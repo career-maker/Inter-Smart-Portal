@@ -690,3 +690,154 @@ html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem:hover { backgrou
 html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem-active { background-color: var(--r-chip-hover) !important; box-shadow: inset 3px 0 0 var(--r-accent); }
 html[data-ui-theme="recent"] #mobile-nav-drawer .drawer-subitem-active span { font-weight: 550 !important; }
 html[data-ui-theme="recent"] #mobile-nav-drawer :is(.drawer-subitem, .drawer-subitem-active) svg { color: var(--r-faint) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * "Recent" theme, forest-green / warm-ivory look (InterSmart UI asset kit).
+ * Visual layer only: fonts are NOT touched (--portal-font-family stays as above).
+ * Assets: /public/theme-forest (contours, grid texture, wave footer, botanical corner).
+ * Palette: forest #0E3B32, green #1B6B57, accent #4CAF85, ivory #F7F6F1, gold #D4A760.
+ * ══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="recent"] {
+  --r-forest: #0E3B32;
+  --r-green: #1B6B57;
+  --r-leaf: #4CAF85;
+  --r-ivory: #F7F6F1;
+  --r-gold: #D4A760;
+  --r-ink: #1E2A25;
+  --r-muted: #5E6E69;
+  --r-secondary: #5E6E69;
+  --r-faint: #8A9A95;
+  --r-chip: #E8EFEA;
+  --r-chip-hover: #DCE9DF;
+  --r-line: #E3E8E6;
+  --r-line-strong: #CFD9D5;
+  --r-accent: #1B6B57;
+  --r-raised: 0 1px 2px rgb(14 59 50 / .05), 0 8px 24px rgb(14 59 50 / .08);
+
+  --portal-primary-color: #1B6B57 !important;
+  --primary: #1B6B57 !important;
+  --ring: #1B6B57 !important;
+  --portal-header-bg: #F7F6F1 !important;
+  --portal-sub-header-bg: #F7F6F1 !important;
+  --portal-sub-header-active: #1B6B57 !important;
+  --portal-light-bg: #F7F6F1 !important;
+  --portal-sidebar-bg: #0E3B32 !important;
+  --portal-dark-text: #1E2A25 !important;
+  --portal-secondary-text: #5E6E69 !important;
+  --portal-muted-text: #5E6E69 !important;
+  --foreground: #1E2A25 !important;
+  --background: #F7F6F1 !important;
+  --border: #E3E8E6 !important;
+
+  --t-page-color: #F7F6F1;
+  --t-page-image: url("/theme-forest/cream-grid-texture.svg");
+  --t-card-bg: #FFFFFF;
+  --t-card-border: 1px solid #E3E8E6;
+  --t-card-radius: 14px;
+  --t-card-shadow: 0 1px 2px rgb(14 59 50 / .04), 0 6px 18px rgb(14 59 50 / .05);
+  --t-tile-bg: #F4F8F5;
+  --t-tile-border: 1px solid #E3E8E6;
+  --t-tile-radius: 10px;
+  --t-input-border: 1px solid #CFD9D5;
+  --t-input-radius: 10px;
+  --t-thead-bg: #E8F0EB;
+  --t-row-hover: #F2F7F4;
+  --t-row-line: #E3E8E6;
+  --t-sidebar: #0E3B32;
+}
+html[data-ui-theme="recent"] body { color: var(--r-ink); background-size: 600px 600px; }
+
+/* Sidebar: deep forest with faint contour lines, ivory text, soft-green active pill */
+#recent-sidebar {
+  background-color: #0E3B32;
+  background-image:
+    linear-gradient(180deg, rgb(14 59 50 / .55) 0%, rgb(14 59 50 / .15) 45%, rgb(8 40 33 / .6) 100%),
+    url("/theme-forest/dark-hero-contours.svg");
+  background-size: auto, cover;
+  background-position: center, left bottom;
+  border-right: 0;
+  color: #E9F1EC;
+  box-shadow: 4px 0 24px rgb(14 59 50 / .12);
+}
+#recent-sidebar img { filter: brightness(0) invert(1); }
+#recent-sidebar .recent-nav-link {
+  min-height: 40px;
+  padding: 9px 12px;
+  gap: 12px;
+  border-radius: 12px;
+  color: #E9F1EC;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+#recent-sidebar .recent-nav-link:hover { background: rgb(255 255 255 / .08); }
+#recent-sidebar .recent-nav-link[data-active="true"] {
+  background: #5E8F6C;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 4px 12px rgb(0 0 0 / .18);
+}
+#recent-sidebar .recent-nav-link svg { color: currentColor; opacity: .92; }
+#recent-sidebar .recent-nav-group { color: #A9C7B8; min-height: 32px; border-radius: 10px; }
+#recent-sidebar .recent-nav-group:hover { background: rgb(255 255 255 / .07); color: #FFFFFF; }
+#recent-sidebar .recent-nav-group:hover,
+#recent-sidebar .recent-nav-group[data-active="true"],
+#recent-sidebar .recent-nav-group[aria-expanded="true"] { color: #FFFFFF; }
+#recent-sidebar .recent-nav-group:focus-visible,
+#recent-sidebar .recent-nav-link:focus-visible,
+#recent-sidebar .recent-icon-btn:focus-visible,
+#recent-sidebar .recent-sound-toggle:focus-visible { outline-color: var(--r-gold); }
+#recent-sidebar .recent-nav-chevron { color: #A9C7B8; }
+#recent-sidebar .recent-nav-count { color: var(--r-gold); }
+#recent-sidebar .recent-icon-btn { color: #CFE3D8; border-radius: 10px; }
+#recent-sidebar .recent-icon-btn:hover { background: rgb(255 255 255 / .1); color: #FFFFFF; }
+#recent-sidebar .recent-icon-btn[data-active="true"] { background: #5E8F6C; color: #FFFFFF; box-shadow: none; }
+#recent-sidebar .recent-sound-toggle { color: #CFE3D8; }
+#recent-sidebar .recent-sound-toggle:hover { color: #FFFFFF; }
+#recent-sidebar .recent-switch { background: rgb(255 255 255 / .28); }
+#recent-sidebar .recent-switch[data-on="true"] { background: var(--r-leaf); }
+#recent-sidebar [class*="border-t"], #recent-sidebar [class*="border-b"] { border-color: rgb(255 255 255 / .12) !important; }
+#recent-sidebar :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-foreground) { color: #FFFFFF !important; }
+#recent-sidebar :is(.text-slate-500, .text-slate-600, .text-muted-foreground) { color: #A9C7B8 !important; }
+
+/* Top bar and tabs: ivory canvas, pill search, forest active tab */
+html[data-ui-theme="recent"] #portal-top-header { background: transparent !important; border-bottom: 0 !important; }
+html[data-ui-theme="recent"] #portal-top-header img.invert { filter: none !important; }
+html[data-ui-theme="recent"] #portal-top-header .portal-search-input-btn {
+  border: 1px solid var(--r-line) !important;
+  border-radius: 9999px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgb(14 59 50 / .05) !important;
+}
+html[data-ui-theme="recent"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover { background-color: var(--r-chip-hover) !important; }
+html[data-ui-theme="recent"] #sub-header-tabs-bar a {
+  height: 32px !important;
+  padding: 0 16px !important;
+  background-image: linear-gradient(transparent, transparent) !important;
+  color: var(--r-ink) !important;
+  font-weight: 500 !important;
+}
+html[data-ui-theme="recent"] #sub-header-tabs-bar a:hover { background-image: linear-gradient(var(--r-chip), var(--r-chip)) !important; }
+html[data-ui-theme="recent"] #sub-header-tabs-bar a[data-subtab="active"] {
+  background-image: linear-gradient(var(--r-green), var(--r-green)) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgb(27 107 87 / .28);
+}
+
+/* Welcome banner: forest panel with contour lines behind the photo, no hard border */
+html[data-ui-theme="recent"] #welcome-hero-banner,
+html[data-ui-theme="recent"] #welcome-hero-banner-admin {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: #0E3B32 url("/theme-forest/dark-hero-contours.svg") center / cover no-repeat !important;
+  box-shadow: 0 8px 28px rgb(14 59 50 / .18) !important;
+}
+
+/* Section titles and primary actions */
+html[data-ui-theme="recent"] main :is(h2, .box-title):not(#welcome-hero-banner *, #welcome-hero-banner-admin *) { color: var(--r-forest); }
+html[data-ui-theme="recent"] main :is(button, a)[class*="bg-primary"]:not([class*="bg-primary/"]) {
+  background-color: var(--r-green) !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgb(27 107 87 / .25);
+}
+html[data-ui-theme="recent"] main :is(button, a)[class*="bg-primary"]:not([class*="bg-primary/"]):hover { background-color: var(--r-forest) !important; }
