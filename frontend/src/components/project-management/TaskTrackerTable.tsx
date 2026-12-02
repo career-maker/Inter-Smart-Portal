@@ -1,7 +1,7 @@
 "use client";
 
 import { PriorityLegend, TaskPrioritySelect, TaskStatusSelect } from "@/components/project-management/priorityPalette";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
 import api from "@/services/api";
 import { format, parseISO } from "date-fns";
@@ -110,6 +110,32 @@ export function getTaskPriorityClass(priority: TaskPriority | string): string {
 }
 
 const ROW_ORDER_KEY = "pm_task_row_order";
+
+/** Highlighted one-line update. Short text sits still; long text scrolls as a marquee inside its box (pauses on hover), so the column never grows. */
+function UpdatesMarquee({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const run = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => { if (box.current && run.current) setOverflow(run.current.scrollWidth > box.current.clientWidth - 12); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (box.current) ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <div ref={box} title={text} className="pm-marquee mt-1 overflow-hidden whitespace-nowrap rounded bg-amber-100 px-1.5 py-px text-[10px] font-medium leading-[14px] text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+      <span ref={run} className="invisible absolute h-0 overflow-hidden whitespace-nowrap" aria-hidden="true">{text}</span>
+      {overflow ? (
+        <span className="pm-marquee-track inline-block" style={{ animationDuration: `${Math.max(8, text.length * 0.25)}s` }}>
+          <span className="pr-8">{text}</span><span className="pr-8" aria-hidden="true">{text}</span>
+        </span>
+      ) : (
+        <span className="inline-block">{text}</span>
+      )}
+    </div>
+  );
+}
 
 /** Pencil in the task cell; opens a small form for the task name and sub phase. */
 function TaskCellEditor({ task, onSave }: { task: ProjectTask; onSave: (patch: { title: string; sub_phase_id: number | null }) => Promise<void> }) {
@@ -617,9 +643,7 @@ export function TaskTrackerTable({
                       <span className="text-slate-400 italic text-xs">Unassigned</span>
                     )}
                     {task.current_updates && (
-                      <div className="mt-0.5 line-clamp-1 cursor-default text-[10px] leading-[14px] text-slate-500 dark:text-slate-400" title={task.current_updates}>
-                        {task.current_updates}
-                      </div>
+                      <UpdatesMarquee text={task.current_updates} />
                     )}
                   </td>
 

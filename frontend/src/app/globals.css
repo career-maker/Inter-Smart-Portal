@@ -5427,3 +5427,10 @@ main :is(.grid, .flex) > * { min-width: 0; }
 main .flex.justify-between:has(> div > .box-title, > .box-title) { align-items: flex-start; gap: 12px; }
 main .flex.justify-between:has(> div > .box-title, > .box-title) > div:has(> .box-title) { min-width: 0; }
 main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, button):last-child { flex-shrink: 0; white-space: nowrap; line-height: 20px; }
+
+/* Task table: scrolling one-line update under the project name */
+@keyframes pm-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.pm-marquee { position: relative; }
+.pm-marquee-track { animation: pm-marquee linear infinite; }
+.pm-marquee:hover .pm-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pm-marquee-track { animation: none; } .pm-marquee { overflow-x: auto; scrollbar-width: none; } }
