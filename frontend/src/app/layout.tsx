@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import { PRELOADER_SCRIPT } from "@/components/layout/preloaderScript";
 import "./globals.css";
 import "./themes.css";
 import { Providers } from "@/components/providers";
@@ -38,6 +39,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); document.documentElement.style.colorScheme = 'light';` }} />
       </head>
       <body className="min-h-full flex flex-col font-sans" style={{ backgroundColor: '#F8FAFC', color: '#0f172a' }}>
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
         <Providers>{children}</Providers>
       </body>
     </html>
