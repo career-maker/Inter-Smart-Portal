@@ -422,8 +422,8 @@ export default function AllTasksPage() {
     ...(unassignedTasks.length ? [{ key: "unassigned", name: "Unassigned", count: unassignedTasks.length, overdue: overdueOf(unassignedTasks) }] : []),
     ...oldEmployeeGroups.map((g) => ({ key: `old:${g.name}`, name: g.name, sub: g.status, count: g.tasks.length, overdue: overdueOf(g.tasks) })),
   ];
-  // First person by default, so the page opens on one neat table instead of every table stacked.
-  const sel = selEmp && (selEmp === "all" || railItems.some((i) => i.key === selEmp)) ? selEmp : railItems[0]?.key ?? "all";
+  // Everyone by default; one person's table only after their face is clicked.
+  const sel = selEmp && (selEmp === "all" || railItems.some((i) => i.key === selEmp)) ? selEmp : "all";
   const pick = (key: string) => sel === "all" || sel === key;
   const openTask = tasksList.find((t) => t.id === openTaskId) || null;
 
