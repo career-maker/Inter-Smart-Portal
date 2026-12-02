@@ -548,8 +548,7 @@ export default function AllTasksPage() {
 
           <Link
             href="/project-management/tasks/my"
-            style={{ backgroundColor: "#f3e8ff", color: "#00806E", fontFamily: 'Inter, sans-serif', fontSize: "13px", lineHeight: "20px", fontWeight: 400 }}
-            className="px-3.5 py-2 max-sm:min-h-11 max-sm:inline-flex max-sm:items-center rounded-xl bg-purple-100 dark:bg-purple-950/60 hover:bg-purple-200/80 !text-[#00806E] dark:!text-purple-300 text-[13px] leading-[20px] font-normal border border-purple-300 dark:border-purple-800/80 transition-colors"
+            className="inline-flex h-9 max-sm:h-11 items-center px-3 rounded-md border border-slate-200 bg-white text-sm text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             My Tasks
           </Link>
