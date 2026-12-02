@@ -801,7 +801,7 @@ html[data-ui-theme="recent"] body { color: var(--r-ink); background-size: 600px 
 
 /* Top bar and tabs: ivory canvas, pill search, forest active tab */
 html[data-ui-theme="recent"] #portal-top-header { background: transparent !important; border-bottom: 0 !important; }
-html[data-ui-theme="recent"] #portal-top-header img.invert { filter: none !important; }
+html[data-ui-theme="recent"] #portal-top-header img.invert { filter: brightness(0) !important; }
 html[data-ui-theme="recent"] #portal-top-header .portal-search-input-btn {
   border: 1px solid var(--r-line) !important;
   border-radius: 9999px !important;
