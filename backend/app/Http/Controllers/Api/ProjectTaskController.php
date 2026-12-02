@@ -778,7 +778,16 @@ class ProjectTaskController extends Controller
 
         if ($reportType !== 'full_tracker') {
             $taskQuery->where(function ($q) use ($targetDate) {
-                $q->whereDate('due_date', $targetDate)
+                // A task finished on an earlier date (actual end date before the report date) belongs to that
+                // day's report only, even if it was edited or is due on the report date.
+                $q->where(function ($dueQ) use ($targetDate) {
+                      $dueQ->whereDate('due_date', $targetDate)
+                           ->whereNot(function ($doneEarlier) use ($targetDate) {
+                               $doneEarlier->where('status', 'Completed')
+                                           ->whereNotNull('actual_completion_date')
+                                           ->whereDate('actual_completion_date', '<', $targetDate);
+                           });
+                  })
                   ->orWhere(function ($activeQ) use ($targetDate) {
                       $activeQ->where('start_date', '<=', $targetDate)
                               ->whereNotIn('status', ['Completed', 'Rejected', 'Cancelled']);
@@ -787,7 +796,10 @@ class ProjectTaskController extends Controller
                       $compQ->where('status', 'Completed')
                             ->where(function ($d) use ($targetDate) {
                                 $d->whereDate('actual_completion_date', $targetDate)
-                                  ->orWhereDate('updated_at', $targetDate);
+                                  ->orWhere(function ($noDate) use ($targetDate) {
+                                      $noDate->whereNull('actual_completion_date')
+                                             ->whereDate('updated_at', $targetDate);
+                                  });
                             });
                   });
             });
