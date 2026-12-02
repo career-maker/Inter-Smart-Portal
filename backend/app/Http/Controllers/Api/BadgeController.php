@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmployeeBadge;
+use App\Models\User;
+use App\Services\BadgeService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BadgeController extends Controller
@@ -31,14 +34,53 @@ class BadgeController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date',
         ]);
-        $badges = EmployeeBadge::with('user:id,first_name,last_name,employee_code,designation')
+        $badges = EmployeeBadge::with(['user:id,first_name,last_name,employee_code,designation', 'assigner:id,first_name,last_name'])
             ->when($data['badge'] ?? null, fn ($q, $b) => $q->where('badge', $b))
             ->when($data['from'] ?? null, fn ($q, $d) => $q->where('period_start', '>=', $d))
             ->when($data['to'] ?? null, fn ($q, $d) => $q->where('period_start', '<=', $d))
             ->orderByDesc('period_start')->orderBy('badge')
             ->limit(1000) // ponytail: no paging; a few winners a week stays far below this for years
-            ->get(['id', 'user_id', 'badge', 'period_start', 'period_end', 'metrics', 'created_at']);
+            ->get(['id', 'user_id', 'badge', 'period_start', 'period_end', 'metrics', 'created_at', 'assigned_by', 'assigned_at', 'assignment_type', 'eligibility_status', 'note', 'recheck']);
 
         return response()->json(['data' => $badges, 'catalogue' => EmployeeBadge::BADGES]);
+    }
+
+    /** Who qualifies for each award in the week or month containing `date`, with every figure. */
+    public function eligibility(Request $request, BadgeService $service)
+    {
+        $data = $request->validate(['period' => 'required|in:week,month', 'date' => 'required|date_format:Y-m-d']);
+        @set_time_limit(300);
+
+        try {
+            $result = $service->evaluate($data['period'], Carbon::parse($data['date']));
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
+
+        return response()->json($result + ['catalogue' => EmployeeBadge::BADGES]);
+    }
+
+    /** Super Admin confirms an award, or overrides with a reason. */
+    public function assign(Request $request, BadgeService $service)
+    {
+        $data = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'badge' => 'required|in:' . implode(',', array_keys(EmployeeBadge::BADGES)),
+            'date' => 'required|date_format:Y-m-d',
+            'override' => 'boolean',
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $badge = $service->assign(User::findOrFail($data['user_id']), $data['badge'], Carbon::parse($data['date']), $request->user(), (bool) ($data['override'] ?? false), $data['note'] ?? null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            return response()->json(['message' => 'This award has already been given for this period.'], 422);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
+
+        return response()->json(['message' => 'Award assigned.', 'data' => $badge], 201);
     }
 }

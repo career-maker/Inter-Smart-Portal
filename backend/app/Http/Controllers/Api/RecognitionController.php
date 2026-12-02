@@ -30,6 +30,7 @@ class RecognitionController extends Controller
             'description' => 'required|string',
             'icon' => 'nullable|string',
         ]);
+        $this->refuseStarTitle($validated['title']);
 
         $recognition = Recognition::create([
             'user_id' => $validated['user_id'],
@@ -84,9 +85,22 @@ class RecognitionController extends Controller
             'icon' => 'nullable|string',
         ]);
 
+        if (strcasecmp($validated['title'], $recognition->title) !== 0) {
+            $this->refuseStarTitle($validated['title']);
+        }
         $recognition->update($validated);
 
         return response()->json(['message' => 'Recognition updated successfully.', 'data' => $recognition]);
+    }
+
+    /** Star awards have eligibility rules, so they are only given from the Star Awards page. */
+    private function refuseStarTitle(string $title): void
+    {
+        foreach (\App\Models\EmployeeBadge::BADGES as $badge) {
+            if (strcasecmp(trim($title), $badge['name']) === 0) {
+                abort(response()->json(['message' => "{$badge['name']} is assigned from the Star Awards page, where eligibility is checked."], 422));
+            }
+        }
     }
 
     public function toggleActive($id)

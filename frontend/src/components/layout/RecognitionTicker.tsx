@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import api from "@/services/api";
 import { Cake, Megaphone } from "lucide-react";
+import { fetchTickerItems, fetchTickerSettings } from "@/components/layout/tickerItems";
 
 interface RecognitionTickerProps {
   isDark?: boolean;
@@ -17,50 +17,26 @@ export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, i
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const fetchRecognitionsAndBirthdays = async () => {
+    const load = async () => {
       try {
-        const [recognitionsRes, dashboardRes, announcementsRes] = await Promise.all([
-          api.get("/active-recognitions"),
-          api.get("/dashboard"),
-          api.get("/announcements"),
-        ]);
-
-        const recognitions = (recognitionsRes.data?.data || []).map((r: any) => ({
-          ...r,
-          type: "recognition",
-        }));
-
-        const birthdays = (dashboardRes.data?.upcoming_birthdays || [])
-          .filter((b: any) => b.days_remaining === 0)
-          .map((b: any) => ({
-            type: "birthday",
-            id: b.id,
-            user: { first_name: b.name.split(" ")[0], last_name: b.name.split(" ").slice(1).join(" ") || "" },
-          }));
-
-        const rawAnnouncements =
-          announcementsRes.data?.data?.data ||
-          announcementsRes.data?.data ||
-          (Array.isArray(announcementsRes.data) ? announcementsRes.data : []);
-
-        const pinnedAnnouncements = (Array.isArray(rawAnnouncements) ? rawAnnouncements : [])
-          .filter((a: any) => Boolean(a.is_pinned) || a.is_pinned === 1 || a.is_pinned === "1" || a.is_pinned === true)
-          .map((a: any) => ({
-            ...a,
-            type: "announcement",
-          }));
-
-        const allItems = [...pinnedAnnouncements, ...birthdays, ...recognitions];
-        setItems(allItems);
+        const settings = await fetchTickerSettings();
+        if (!settings.enabled) return setItems([]);
+        const own = settings.messages.map((text, i) => ({ type: "message", key: `message:${i}`, content: text }));
+        const running = (await fetchTickerItems()).filter((item) => !settings.hidden.includes(item.key));
+        setItems([...own, ...running]);
       } catch (error) {
         console.error("Failed to fetch recognitions/birthdays/announcements for ticker", error);
       }
     };
 
-    fetchRecognitionsAndBirthdays();
-    // Refresh ticker every 5 minutes
-    const interval = setInterval(fetchRecognitionsAndBirthdays, 5 * 60 * 1000);
-    return () => clearInterval(interval);
+    load();
+    // Refresh ticker every 5 minutes, and at once when the Super Admin saves ticker settings in this tab
+    const interval = setInterval(load, 5 * 60 * 1000);
+    window.addEventListener("ticker-updated", load);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("ticker-updated", load);
+    };
   }, []);
 
   // Only show if we have items
@@ -71,7 +47,9 @@ export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, i
   // Calculate animation duration across viewport
   const totalChars = displayItems.reduce((acc, item) => {
     let text = "";
-    if (item.type === "birthday") {
+    if (item.type === "message") {
+      text = item.content;
+    } else if (item.type === "birthday") {
       text = `Happy Birthday ${item.user?.first_name || ""} ${item.user?.last_name || ""}! Wishing you a wonderful day filled with joy!`;
     } else if (item.type === "announcement") {
       text = `${item.title}: ${item.content || ""}`;
@@ -125,7 +103,12 @@ export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, i
               style={{ color: "#ffffff" }}
               className="flex items-center gap-2 text-xs sm:text-[13px] font-medium !text-white"
             >
-              {item.type === "birthday" ? (
+              {item.type === "message" ? (
+                <>
+                  <Megaphone className="w-4 h-4 !text-white shrink-0" />
+                  <span style={{ color: "#ffffff" }} className="!text-white">{item.content}</span>
+                </>
+              ) : item.type === "birthday" ? (
                 <>
                   <Cake className="w-4 h-4 !text-white shrink-0" />
                   <span style={{ color: "#ffffff" }} className="!text-white">
@@ -157,7 +140,12 @@ export function RecognitionTicker({ isDark = false, isSidebarCollapsed = true, i
               className="flex items-center gap-2 text-xs sm:text-[13px] font-medium !text-white"
               aria-hidden="true"
             >
-              {item.type === "birthday" ? (
+              {item.type === "message" ? (
+                <>
+                  <Megaphone className="w-4 h-4 !text-white shrink-0" />
+                  <span style={{ color: "#ffffff" }} className="!text-white">{item.content}</span>
+                </>
+              ) : item.type === "birthday" ? (
                 <>
                   <Cake className="w-4 h-4 !text-white shrink-0" />
                   <span style={{ color: "#ffffff" }} className="!text-white">

@@ -63,6 +63,7 @@ class WorkTimeStats
     public function hubstaffPerDay(string $start, string $end): ?array
     {
         $out = [];
+        $seen = [];
         $cursor = Carbon::parse($start)->startOfDay();
         $stop = Carbon::parse($end);
         while ($cursor->lte($stop)) {
@@ -80,7 +81,19 @@ class WorkTimeStats
                 if ($uid === '' || !$date) {
                     continue;
                 }
+                // Pagination or a repeated sync can return the same Hubstaff record twice: count it once.
+                if (isset($act['id'])) {
+                    if (isset($seen[$act['id']])) {
+                        continue;
+                    }
+                    $seen[$act['id']] = true;
+                }
                 [$sec, $pct, $basis] = self::activityOf($act);
+                // A row with input time but no activity figure at all is missing data, not 0% activity.
+                if ($basis > 0 && !isset($act['activity']) && !isset($act['overall'])) {
+                    $out[$uid][$date]['missing_activity_sec'] = ($out[$uid][$date]['missing_activity_sec'] ?? 0) + $basis;
+                    $basis = 0;
+                }
                 $out[$uid][$date]['sec'] = ($out[$uid][$date]['sec'] ?? 0) + $sec;
                 $out[$uid][$date]['basis'] = ($out[$uid][$date]['basis'] ?? 0) + $basis;
                 $out[$uid][$date]['weighted'] = ($out[$uid][$date]['weighted'] ?? 0) + $pct * $basis;

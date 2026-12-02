@@ -30,7 +30,7 @@ export default function BadgesSection({ userId }: { userId?: string | number | n
       <header className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h2 id="badges-title" className="text-base font-semibold text-slate-900 dark:text-white">Badges</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">Earned automatically from ESSL and Hubstaff time</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Earned on ESSL and Hubstaff time</p>
         </div>
         <span className="text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">{data.data.length} earned</span>
       </header>

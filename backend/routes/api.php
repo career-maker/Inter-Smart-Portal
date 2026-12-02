@@ -527,6 +527,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('active-recognitions', [\App\Http\Controllers\Api\RecognitionController::class, 'activeRecognitions']);
     Route::get('badges', [\App\Http\Controllers\Api\BadgeController::class, 'index']);
     Route::middleware('role:Super Admin|HR')->get('badges/all', [\App\Http\Controllers\Api\BadgeController::class, 'all']);
+    Route::middleware('role:Super Admin|HR')->get('badges/eligibility', [\App\Http\Controllers\Api\BadgeController::class, 'eligibility']);
+    Route::middleware('role:Super Admin')->post('badges/assign', [\App\Http\Controllers\Api\BadgeController::class, 'assign']);
+
+    // Flash ticker: everyone reads what to show; the Super Admin changes it.
+    Route::get('ticker', [\App\Http\Controllers\Api\TickerController::class, 'show']);
+    Route::middleware('role:Super Admin')->put('ticker', [\App\Http\Controllers\Api\TickerController::class, 'update']);
     // Leaderboard & Top Awardee — accessible by all authenticated users
     Route::get('recognitions/leaderboard', [\App\Http\Controllers\Api\RecognitionController::class, 'leaderboard']);
     Route::get('recognitions/top-awardee', [\App\Http\Controllers\Api\RecognitionController::class, 'topAwardee']);

@@ -6,6 +6,15 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
+## 0000-ZJ. 2 Dec 2026: Star award rules rewritten, admin assigns, ticker controls, ESSL hours table (committed, NOT yet live)
+- Owner's new rules (all platforms): fixed targets, ESSL and Hubstaff never added, leave never changes targets. Time Star = Mon-Fri 40h ESSL AND 40h Hubstaff. Activity Star = 40h Hubstaff AND 65% weighted activity AND time on 5 weekdays. Productivity Star = 192h Hubstaff AND 70%. Performance Star = 192h ESSL AND 192h Hubstaff AND 65%. Code: `BadgeService` (RULES, figures, judge, rank, assign). Activity is cut to one decimal, not rounded.
+- System no longer awards by schedule (`badges:award` and its schedule removed). Super Admin assigns on `/badges` (now "Star Awards"): `GET /api/badges/eligibility`, `POST /api/badges/assign` (override needs a reason, labelled). Statuses: eligible, not_eligible, pending_data, incomplete_data, not_verifiable. Manual recognitions cannot use the four star names.
+- Migration `2026_12_02_090000` adds assigned_by/assigned_at/assignment_type/eligibility_status/note/recheck to `employee_badges`. Old badges stay (type automatic); `php artisan badges:check --recheck` stores how each fares under the new rules, `badges:check week|month [--date=]` prints eligibility.
+- Flash ticker: `/ticker` page (Super Admin), `GET/PUT /api/ticker` (stored in system_settings key ticker_settings): hide for everyone, hide single items, own messages.
+- Attendance Management > All Employees Report: custom range and "ESSL hours" table per month with sort (`EsslHoursTable.tsx`).
+- Tests: `tests/Unit/StarAwardRulesTest.php`, `tests/Feature/BadgeAwardTest.php` pass (throwaway MySQL on port 33307). Old `BadgeRulesTest` deleted.
+- TODO: push to live, run `badges:check month --date=2026-11-15` on the server and compare with the owner's November sheets (files not found locally), run `--recheck`.
+
 ## 0000-ZI. 1 Dec 2026: Hubstaff numbers match Hubstaff, admin Badges page, KPI cards (LIVE)
 - Hubstaff token: the portal now uses a personal access token of a **manager** account (Sunil, Hubstaff user 2490852), stored only in `pm_hubstaff_tokens` id=1 on the server. The old token belonged to a plain "user" member and could not see every project, so worked time was short (Nikhil 30 Nov: 7:20 vs 8:00).
 - Activity %: Hubstaff averages activity over keyboard/mouse-tracked time only (`input_tracked`); meeting/mobile time counts for hours, not for activity. `WorkTimeStats::activityOf()` now returns `[tracked, pct, basis]` and every average (Hubstaff analytics, team daily report, project page, progress report, badges) divides by the summed basis. The raw-slot fallback in `HubstaffService::getDailyActivities` now keeps `overall`/`input_tracked` in seconds.

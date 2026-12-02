@@ -29,6 +29,7 @@ import {
   WhatsAppIcon,
   openWhatsAppReport,
 } from "@/components/employees/MonthlyReportModal";
+import { EsslHoursTable } from "@/components/attendance/EsslHoursTable";
 
 interface AllEmployeesReportModalProps {
   isOpen: boolean;
@@ -47,6 +48,10 @@ export function AllEmployeesReportModal({
     format(endOfMonth(new Date()), "yyyy-MM-dd")
   );
 
+  const [rangeMode, setRangeMode] = useState<"month" | "custom">("month");
+  const [view, setView] = useState<"hours" | "reports">("hours");
+  // The range the shown figures were generated for; the date inputs may have moved on since.
+  const [generatedRange, setGeneratedRange] = useState({ start: "", end: "" });
   const [isGenerating, setIsGenerating] = useState(false);
   const [employeesData, setEmployeesData] = useState<any[]>([]);
   const [hasGenerated, setHasGenerated] = useState(false);
@@ -75,7 +80,7 @@ export function AllEmployeesReportModal({
 
       const res = await api.get(
         `/reports/attendance-summary?start_date=${startDate}&end_date=${endDate}`,
-        { timeout: 60000 }
+        { timeout: 180000 } // a long custom range takes a while on the shared host
       );
 
       const data = res.data;
@@ -84,6 +89,7 @@ export function AllEmployeesReportModal({
       }
 
       setEmployeesData(data.data);
+      setGeneratedRange({ start: startDate, end: endDate });
       setHasGenerated(true);
     } catch (err: any) {
       console.error("Generate all reports error:", err);
@@ -101,7 +107,7 @@ export function AllEmployeesReportModal({
 
   const handleCopyReport = async (emp: any) => {
     try {
-      const text = generateEmployeeReportText(emp, reportMonth);
+      const text = generateEmployeeReportText(emp, generatedRange.start.slice(0, 7));
       await navigator.clipboard.writeText(text);
       setCopiedId(emp.id);
       setTimeout(() => {
@@ -114,7 +120,7 @@ export function AllEmployeesReportModal({
 
   const handleWhatsAppReport = (emp: any) => {
     try {
-      const text = generateEmployeeReportText(emp, reportMonth);
+      const text = generateEmployeeReportText(emp, generatedRange.start.slice(0, 7));
       const phone = emp.phone || emp.contact_number || "";
       openWhatsAppReport(phone, text);
     } catch (err) {
@@ -126,7 +132,7 @@ export function AllEmployeesReportModal({
     try {
       if (filteredEmployees.length === 0) return;
       const combined = filteredEmployees
-        .map((emp) => generateEmployeeReportText(emp, reportMonth))
+        .map((emp) => generateEmployeeReportText(emp, generatedRange.start.slice(0, 7)))
         .join("\n\n==============================\n\n");
       await navigator.clipboard.writeText(combined);
       setCopiedAll(true);
@@ -165,7 +171,7 @@ export function AllEmployeesReportModal({
                 All Employees Attendance Report
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Generate monthly attendance text reports for all active employees in one click.
+                ESSL hours per month and attendance text reports for all active employees, for a month or any date range.
               </DialogDescription>
             </div>
           </div>
@@ -173,46 +179,74 @@ export function AllEmployeesReportModal({
 
         {/* Date Controls & Action Bar */}
         <div className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 space-y-4 shrink-0">
+          <fieldset className="flex flex-wrap items-center gap-4">
+            <legend className="sr-only">Period type</legend>
+            {([["month", "Single month"], ["custom", "Custom range"]] as const).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="radio"
+                  name="report-range-mode"
+                  checked={rangeMode === value}
+                  onChange={() => {
+                    setRangeMode(value);
+                    if (value === "month") handleMonthChange(reportMonth);
+                  }}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {rangeMode === "month" ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="report-month" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Report Month
+                </Label>
+                <Input
+                  id="report-month"
+                  type="month"
+                  value={reportMonth}
+                  onChange={(e) => handleMonthChange(e.target.value)}
+                  className="bg-white dark:bg-slate-800 text-sm"
+                />
+              </div>
+            ) : (
+              <>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Report Month
-              </Label>
-              <Input
-                type="month"
-                value={reportMonth}
-                onChange={(e) => handleMonthChange(e.target.value)}
-                className="bg-white dark:bg-slate-800 text-sm"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <Label htmlFor="report-from" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 From Date
               </Label>
               <Input
+                id="report-from"
                 type="date"
                 value={startDate}
+                max={endDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="bg-white dark:bg-slate-800 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                End Date
+              <Label htmlFor="report-to" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                To Date
               </Label>
               <Input
+                id="report-to"
                 type="date"
                 value={endDate}
+                min={startDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="bg-white dark:bg-slate-800 text-sm"
               />
             </div>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
             <Button
               onClick={handleGenerate}
-              disabled={isGenerating || !startDate || !endDate}
+              disabled={isGenerating || !startDate || !endDate || endDate < startDate}
               className="w-full sm:w-auto bg-[var(--portal-primary-color)] hover:bg-[var(--portal-hover-color)] text-white font-semibold text-sm shadow-sm gap-2"
             >
               {isGenerating ? (
@@ -292,6 +326,22 @@ export function AllEmployeesReportModal({
             </div>
           ) : (
             <>
+              <div className="flex gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 w-fit" role="group" aria-label="Report view">
+                {([["hours", "ESSL hours"], ["reports", "Text reports"]] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={view === value}
+                    onClick={() => setView(value)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                      view === value ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs" : "text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               {/* Search Box */}
               <div className="relative">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -304,7 +354,10 @@ export function AllEmployeesReportModal({
                 />
               </div>
 
-              {/* 2-Column Table */}
+              {view === "hours" ? (
+                <EsslHoursTable employees={filteredEmployees} start={generatedRange.start} end={generatedRange.end} />
+              ) : (
+              /* 2-Column Table */
               <div className="border border-slate-200 dark:border-slate-700/80 rounded-xl overflow-x-auto shadow-xs bg-white dark:bg-slate-900">
                 <table className="w-full text-left text-sm border-collapse min-w-[520px]">
                   <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400">
@@ -401,6 +454,7 @@ export function AllEmployeesReportModal({
                   </tbody>
                 </table>
               </div>
+              )}
             </>
           )}
         </div>

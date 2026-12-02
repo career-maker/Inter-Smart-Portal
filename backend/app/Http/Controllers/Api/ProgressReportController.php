@@ -366,7 +366,7 @@ class ProgressReportController extends Controller
     }
 
     /**
-     * Badges earned against badges that could have been earned: two per finished week (Mon-Sun) and two per
+     * Badges earned against badges that could have been earned: two per finished week (Mon-Fri) and two per
      * finished month lying wholly inside the range. Every badge needs Hubstaff, so without it there is no score.
      */
     private function badgeFigures(User $target, string $start, string $end, string $today, bool $hasHubstaff): array
@@ -386,7 +386,7 @@ class ProgressReportController extends Controller
                     break;
                 }
                 $possible += 2;
-                $ps = $pe->copy()->addDay();
+                $ps = $period === 'week' ? $ps->copy()->addWeek() : $pe->copy()->addDay();
             }
         }
         $count = $earned->count();

@@ -27,10 +27,3 @@ Schedule::call(fn () => \Illuminate\Support\Facades\DB::table('personal_access_t
 
 // Remind Sales once when an AMC is within 30 days of its renewal date (does nothing while the sales module is off)
 Schedule::command('sales:amc-reminders')->dailyAt('08:00')->withoutOverlapping();
-
-// Automatic badges for the week (Mon-Sun) and month just finished. The afternoon run retries if Hubstaff was
-// unreachable in the morning; a badge already given is never given twice.
-foreach (['10:00', '15:00'] as $at) {
-    Schedule::command('badges:award week')->weeklyOn(1, $at)->timezone('Asia/Kolkata')->withoutOverlapping();
-    Schedule::command('badges:award month')->monthlyOn(1, $at)->timezone('Asia/Kolkata')->withoutOverlapping();
-}
