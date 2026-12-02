@@ -16,6 +16,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  GripVertical,
 } from "lucide-react";
 import {
   ProjectTask,
@@ -105,6 +106,8 @@ export function getTaskPriorityClass(priority: TaskPriority | string): string {
   }
 }
 
+const ROW_ORDER_KEY = "pm_task_row_order";
+
 interface TaskTrackerTableProps {
   tasks: ProjectTask[];
   canEdit: boolean;
@@ -112,6 +115,8 @@ interface TaskTrackerTableProps {
   onPriorityChange?: (taskId: number, newPriority: TaskPriority) => Promise<void>;
   onDateChange?: (taskId: number, field: "start_date" | "due_date" | "actual_completion_date", newDate: string | null) => Promise<void>;
   onDuplicateTask?: (task: ProjectTask) => void;
+  /** Save the Updates text edited in the expanded row. */
+  onUpdatesChange?: (taskId: number, text: string) => Promise<void> | void;
   updatingTaskId?: number | null;
   showAssigneesCol?: boolean;
   emptyMessage?: string;
@@ -253,6 +258,7 @@ export function TaskTrackerTable({
   onPriorityChange,
   onDateChange,
   onDuplicateTask,
+  onUpdatesChange,
   updatingTaskId,
   showAssigneesCol = false,
   emptyMessage = "No tasks found in this section.",
@@ -267,6 +273,12 @@ export function TaskTrackerTable({
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggleOpen = (id: number) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [sortField, setSortField] = useState<SortField | null>(null);
+  // Row order is remembered in this browser (task ids); ids not in the list keep server order after the known ones.
+  const [rowOrder, setRowOrder] = useState<number[]>([]);
+  const [dragId, setDragId] = useState<number | null>(null);
+  React.useEffect(() => {
+    try { setRowOrder(JSON.parse(localStorage.getItem(ROW_ORDER_KEY) || "[]")); } catch { /* storage unavailable */ }
+  }, []);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   const handleSort = (field: SortField) => {
@@ -285,7 +297,11 @@ export function TaskTrackerTable({
   };
 
   const sortedTasks = useMemo(() => {
-    if (!sortField) return tasks;
+    if (!sortField) {
+      if (rowOrder.length === 0) return tasks;
+      const rank = new Map(rowOrder.map((id, i) => [id, i]));
+      return [...tasks].sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || 0);
+    }
 
     const getFieldValue = (t: ProjectTask, field: SortField): string | number => {
       switch (field) {
@@ -350,7 +366,21 @@ export function TaskTrackerTable({
     });
 
     return copy;
-  }, [tasks, sortField, sortDirection]);
+  }, [tasks, sortField, sortDirection, rowOrder]);
+
+  const canReorder = canEdit && !sortField;
+  const moveRow = (fromId: number, toId: number) => {
+    if (fromId === toId) return;
+    const ids = sortedTasks.map((t) => t.id);
+    const from = ids.indexOf(fromId);
+    const to = ids.indexOf(toId);
+    if (from < 0 || to < 0) return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    const inTable = new Set(ids);
+    const next = [...ids, ...rowOrder.filter((id) => !inTable.has(id))];
+    setRowOrder(next);
+    try { localStorage.setItem(ROW_ORDER_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
 
   const perPage = pageSize;
   const totalPages = Math.ceil(sortedTasks.length / perPage);
@@ -475,7 +505,9 @@ export function TaskTrackerTable({
               return (
                 <React.Fragment key={task.id}>
                 <tr
-                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group"
+                  className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group ${dragId === task.id ? "opacity-40" : ""}`}
+                  onDragOver={canReorder && dragId !== null ? (e) => e.preventDefault() : undefined}
+                  onDrop={canReorder && dragId !== null ? (e) => { e.preventDefault(); moveRow(dragId, task.id); setDragId(null); } : undefined}
                 >
                   {slim && (
                     <td className="pl-2 w-8">
@@ -504,15 +536,6 @@ export function TaskTrackerTable({
                             <FolderKanban className="w-3 h-3 text-purple-500 shrink-0" />
                             <span className="truncate">{task.project.name}</span>
                           </Link>
-                          {onDuplicateTask && (
-                            <button
-                              onClick={() => onDuplicateTask(task)}
-                              className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-opacity"
-                              title="Duplicate Task"
-                            >
-                              <Copy className="w-2.5 h-2.5 text-slate-400 hover:text-slate-600" />
-                            </button>
-                          )}
                         </div>
                       ) : (
                         <div
@@ -753,6 +776,30 @@ export function TaskTrackerTable({
                 {/* 12. ACTIONS */}
                 {canEdit && (
                   <td className="py-2 px-3 text-right whitespace-nowrap">
+                    {canReorder && (
+                      <span
+                        draggable
+                        onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(task.id)); const tr = e.currentTarget.closest("tr"); if (tr) e.dataTransfer.setDragImage(tr, 0, 0); setDragId(task.id); }}
+                        onDragEnd={() => setDragId(null)}
+                        className="mr-1 inline-flex h-6 w-5 cursor-grab items-center justify-center align-middle text-slate-400 hover:text-slate-700 active:cursor-grabbing"
+                        title="Drag to rearrange"
+                        aria-label={`Drag to rearrange ${task.title}`}
+                      >
+                        <GripVertical className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    {onDuplicateTask && (
+                      <button
+                        type="button"
+                        onClick={() => onDuplicateTask(task)}
+                        className="mr-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700/60 transition-colors cursor-pointer"
+                        title="Duplicate task"
+                        aria-label={`Duplicate ${task.title}`}
+                      >
+                        <Copy className="w-2.5 h-2.5" />
+                        <span>Duplicate</span>
+                      </button>
+                    )}
                     <Link
                       href={`/project-management/tasks/${task.id}`}
                       style={{
@@ -779,7 +826,6 @@ export function TaskTrackerTable({
                         ["Start", formatDateDisplay(task.start_date)],
                         ["Deviation", task.deviation ? `${Number(task.deviation) > 0 ? "+" : ""}${task.deviation}d` : "—"],
                         ["Sprint", task.sprint || "—"],
-                        ["Updates", task.current_updates || task.description || "—"],
                       ] as const).map(([k, v]) => (
                         <div key={k} className="min-w-0">
                           <dt className="text-slate-500">{k}</dt>
@@ -787,6 +833,22 @@ export function TaskTrackerTable({
                         </div>
                       ))}
                     </dl>
+                    <label className="mt-3 block text-xs text-slate-500">
+                      Updates
+                      {canEdit && onUpdatesChange ? (
+                        <textarea
+                          key={`${task.id}:${task.current_updates ?? ""}`}
+                          defaultValue={task.current_updates ?? ""}
+                          placeholder={task.description || "Add an update"}
+                          rows={3}
+                          maxLength={5000}
+                          onBlur={(e) => { if (e.target.value !== (task.current_updates ?? "")) void onUpdatesChange(task.id, e.target.value); }}
+                          className="mt-0.5 block w-full resize-y rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-800 focus:border-[#00806E] focus:outline-none focus:ring-1 focus:ring-[#00806E] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                        />
+                      ) : (
+                        <span className="mt-0.5 block whitespace-pre-wrap break-words font-medium text-slate-800 dark:text-slate-100">{task.current_updates || task.description || "—"}</span>
+                      )}
+                    </label>
                   </td>
                 </tr>
               )}

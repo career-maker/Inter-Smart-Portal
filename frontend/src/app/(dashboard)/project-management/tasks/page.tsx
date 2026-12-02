@@ -292,6 +292,40 @@ export default function AllTasksPage() {
     }
   };
 
+  const handleUpdatesChange = async (taskId: number, text: string) => {
+    setTasksData((prev) => (prev ? { ...prev, data: prev.data.map((t) => (t.id === taskId ? { ...t, current_updates: text } : t)) } : prev));
+    try {
+      await pmApi.updateTask(taskId, { current_updates: text });
+    } catch (err: any) {
+      console.error("Failed to save updates", err);
+      fetchTasks(currentPage, true);
+    }
+  };
+
+  const handleDuplicateTask = async (t: ProjectTask) => {
+    try {
+      await pmApi.createProjectTask(t.project_id, {
+        title: `${t.title} (copy)`,
+        description: t.description,
+        sub_phase_id: t.sub_phase_id,
+        team_id: t.team_id,
+        coordinator_id: t.coordinator_id,
+        priority: t.priority,
+        start_date: t.start_date,
+        due_date: t.due_date,
+        include_saturday: t.include_saturday,
+        include_sunday: t.include_sunday,
+        sprint: t.sprint,
+        sprint_link: t.sprint_link || null,
+        allotted_days: t.allotted_days,
+        assignee_ids: (t.assignees || []).map((a: any) => a.id),
+      });
+      fetchTasks(currentPage, true);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Could not duplicate the task.");
+    }
+  };
+
   const rawList = tasksData?.data || [];
   const totalTasks = tasksData?.total ?? rawList.length;
   const lastPage = tasksData?.last_page || 1;
@@ -848,6 +882,8 @@ export default function AllTasksPage() {
                   onStatusChange={handleQuickStatusChange}
                   onPriorityChange={handleQuickPriorityChange}
                   onDateChange={handleQuickDateChange}
+                  onDuplicateTask={handleDuplicateTask}
+                  onUpdatesChange={handleUpdatesChange}
                   updatingTaskId={updatingTaskId}
                   emptyMessage={`No active tasks assigned to ${group.member.name}. Click "+ New Task" to assign one.`}
                 />
@@ -893,6 +929,8 @@ export default function AllTasksPage() {
                     onStatusChange={handleQuickStatusChange}
                     onPriorityChange={handleQuickPriorityChange}
                     onDateChange={handleQuickDateChange}
+                    onDuplicateTask={handleDuplicateTask}
+                    onUpdatesChange={handleUpdatesChange}
                     updatingTaskId={updatingTaskId}
                   />
                 </div>
@@ -918,6 +956,8 @@ export default function AllTasksPage() {
                 onStatusChange={handleQuickStatusChange}
                 onPriorityChange={handleQuickPriorityChange}
                 onDateChange={handleQuickDateChange}
+                onDuplicateTask={handleDuplicateTask}
+                onUpdatesChange={handleUpdatesChange}
                 updatingTaskId={updatingTaskId}
               />
             </div>
@@ -939,6 +979,8 @@ export default function AllTasksPage() {
             onStatusChange={handleQuickStatusChange}
             onPriorityChange={handleQuickPriorityChange}
             onDateChange={handleQuickDateChange}
+            onDuplicateTask={handleDuplicateTask}
+            onUpdatesChange={handleUpdatesChange}
             updatingTaskId={updatingTaskId}
             showAssigneesCol={true}
           />
