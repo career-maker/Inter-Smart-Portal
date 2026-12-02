@@ -31,7 +31,7 @@ import {
   PaginatedResponse,
   TaskFilterParams,
 } from "@/types/pm";
-import { TaskBoard, TaskDrawer, ArrangeArrows } from "@/components/project-management/TaskBoard";
+import { TaskBoard, TaskDrawer, ArrangeArrows, photoSrc } from "@/components/project-management/TaskBoard";
 import { EmployeeRail, RailItem } from "@/components/project-management/EmployeeRail";
 import { EditTaskModal } from "@/components/project-management/EditTaskModal";
 import { PriorityLegend } from "@/components/project-management/priorityPalette";
@@ -843,9 +843,16 @@ export default function AllTasksPage() {
                 {/* Employee Header Bar */}
                 <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/90 dark:border-slate-800">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#00806E] dark:text-purple-300 font-semibold text-xs flex items-center justify-center border border-purple-200 dark:border-purple-800">
-                      {initial}
-                    </div>
+                    {(() => {
+                      const photo = photoSrc((group.member as any).profile_photo_path || group.tasks.flatMap((t) => t.assignees || []).find((x: any) => x.id === group.member.id)?.profile_photo_path);
+                      return photo ? (
+                        <img src={photo} alt={group.member.name} className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700" referrerPolicy="no-referrer" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#00806E] dark:text-purple-300 font-semibold text-xs flex items-center justify-center border border-purple-200 dark:border-purple-800">
+                          {initial}
+                        </div>
+                      );
+                    })()}
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm text-slate-900 dark:text-white">
