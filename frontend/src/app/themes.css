@@ -857,7 +857,7 @@ html[data-ui-theme="recent"] {
 }
 html[data-ui-theme="recent"] body { background-attachment: fixed; }
 html[data-ui-theme="recent"] #portal-top-header { background: #F7F6F1 !important; }
-html[data-ui-theme="recent"] #portal-top-header img { filter: brightness(0) !important; }
+
 html[data-ui-theme="recent"] #sub-header-tabs-bar {
   background: #F7F6F1 !important;
   -webkit-backdrop-filter: none;
@@ -869,3 +869,17 @@ html[data-ui-theme="recent"] #sub-header-tabs-bar {
 #recent-sidebar a[href="/profile"] span { color: #FFFFFF !important; }
 #recent-sidebar a[href="/profile"] span span:last-child { color: #A9C7B8 !important; }
 #recent-sidebar a[href="/profile"] { flex-shrink: 0; }
+
+/* Plain pure-white canvas (no grid, no glows); avatars keep their colours */
+html[data-ui-theme="recent"] {
+  --t-page-color: #FFFFFF;
+  --t-page-image: none;
+  --portal-header-bg: #FFFFFF !important;
+  --portal-sub-header-bg: #FFFFFF !important;
+  --portal-light-bg: #FFFFFF !important;
+  --background: #FFFFFF !important;
+  --t-card-bg: rgb(255 255 255 / .72);
+}
+html[data-ui-theme="recent"] body { background-color: #FFFFFF !important; background-image: none !important; }
+html[data-ui-theme="recent"] #portal-top-header,
+html[data-ui-theme="recent"] #sub-header-tabs-bar { background: #FFFFFF !important; }
