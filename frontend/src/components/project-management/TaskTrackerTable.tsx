@@ -114,7 +114,17 @@ const ROW_ORDER_KEY = "pm_task_row_order";
 
 const HEADER_COLORS_KEY = "pm_task_header_colors";
 
-/** Header colour of one table (by key), remembered in this browser. */
+/** Soft default header colours; each table gets a stable one from its key, so neighbouring tables differ. */
+const DEFAULT_HEADER_COLORS = ["#bfdbfe", "#bbf7d0", "#fde68a", "#fbcfe8", "#ddd6fe", "#fed7aa", "#a5f3fc", "#fecaca", "#d9f99d", "#e9d5ff"];
+function defaultHeaderColor(key: string): string | null {
+  if (key === "default") return null; // tables without a key keep the theme colour
+  const num = /(\d+)$/.exec(key);
+  let h = num ? Number(num[1]) : 0;
+  if (!num) for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return DEFAULT_HEADER_COLORS[h % DEFAULT_HEADER_COLORS.length];
+}
+
+/** Header colour of one table (by key): the user's pick, else its default. Remembered in this browser. */
 function useHeaderColor(tableKey: string): [string | null, (c: string | null) => void] {
   const [color, setColor] = useState<string | null>(null);
   const read = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(HEADER_COLORS_KEY) || "{}") || {}; } catch { return {}; } };
@@ -125,7 +135,7 @@ function useHeaderColor(tableKey: string): [string | null, (c: string | null) =>
     try { localStorage.setItem(HEADER_COLORS_KEY, JSON.stringify(all)); } catch { /* storage unavailable */ }
     setColor(c);
   };
-  return [color, set];
+  return [color ?? defaultHeaderColor(tableKey), set];
 }
 
 /** Black or white, whichever has the higher contrast ratio on the chosen background. */
@@ -617,7 +627,7 @@ export function TaskTrackerTable({
                         className="h-4 w-4 cursor-pointer rounded border border-slate-300 bg-transparent p-0"
                       />
                     </label>
-                    {headerColor && (
+                    {headerColor && headerColor !== defaultHeaderColor(colorKey) && (
                       <button type="button" onClick={() => setHeaderColor(null)} className="text-[10px] font-normal normal-case underline cursor-pointer" title="Back to the default header colour" aria-label="Reset header colour">Reset</button>
                     )}
                     ACTIONS
