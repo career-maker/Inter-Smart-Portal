@@ -841,3 +841,31 @@ html[data-ui-theme="recent"] main :is(button, a)[class*="bg-primary"]:not([class
   box-shadow: 0 4px 12px rgb(27 107 87 / .25);
 }
 html[data-ui-theme="recent"] main :is(button, a)[class*="bg-primary"]:not([class*="bg-primary/"]):hover { background-color: var(--r-forest) !important; }
+
+/* Forest theme fixes: solid sticky bars, visible sidebar user, dark logo on ivory, glass cards */
+html[data-ui-theme="recent"] {
+  --t-page-image:
+    radial-gradient(900px 500px at 12% -5%, rgb(76 175 133 / .22), transparent 60%),
+    radial-gradient(800px 520px at 95% 8%, rgb(212 167 96 / .16), transparent 60%),
+    radial-gradient(900px 600px at 70% 100%, rgb(27 107 87 / .14), transparent 60%),
+    url("/theme-forest/cream-grid-texture.svg");
+  --t-card-bg: rgb(255 255 255 / .58);
+  --t-card-blur: blur(16px) saturate(1.5);
+  --t-card-border: 1px solid rgb(255 255 255 / .75);
+  --t-card-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 8px 28px rgb(14 59 50 / .09);
+  background-attachment: fixed;
+}
+html[data-ui-theme="recent"] body { background-attachment: fixed; }
+html[data-ui-theme="recent"] #portal-top-header { background: #F7F6F1 !important; }
+html[data-ui-theme="recent"] #portal-top-header img { filter: brightness(0) !important; }
+html[data-ui-theme="recent"] #sub-header-tabs-bar {
+  background: #F7F6F1 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid #E3E8E6 !important;
+}
+#recent-sidebar img { filter: none; }
+#recent-sidebar a[aria-label="Home"] img { filter: brightness(0) invert(1); }
+#recent-sidebar a[href="/profile"] span { color: #FFFFFF !important; }
+#recent-sidebar a[href="/profile"] span span:last-child { color: #A9C7B8 !important; }
+#recent-sidebar a[href="/profile"] { flex-shrink: 0; }
