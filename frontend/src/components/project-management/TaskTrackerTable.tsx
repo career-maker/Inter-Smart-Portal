@@ -859,12 +859,11 @@ export function TaskTrackerTable({
                       <button
                         type="button"
                         onClick={() => onDuplicateTask(task)}
-                        className="mr-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700/60 transition-colors cursor-pointer"
+                        className="mr-1 inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700/60 transition-colors cursor-pointer"
                         title="Duplicate task"
                         aria-label={`Duplicate ${task.title}`}
                       >
-                        <Copy className="w-2.5 h-2.5" />
-                        <span>Duplicate</span>
+                        <Copy className="w-3 h-3" />
                       </button>
                     )}
                     <Link
