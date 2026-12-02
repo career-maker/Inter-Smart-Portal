@@ -579,7 +579,7 @@ export function TaskTrackerTable({
             <tr
               className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 whitespace-nowrap task-table-header"
               data-custom={headerColor ? "" : undefined}
-              style={headerColor ? ({ backgroundColor: headerColor, "--pm-th-fg": readableOn(headerColor) } as React.CSSProperties) : undefined}
+              style={headerColor ? ({ backgroundColor: headerColor, "--pm-th-fg": readableOn(headerColor), "--t-thead-bg": headerColor } as React.CSSProperties) : undefined}
             >
               {slim && <th className="w-8" aria-label="Details" />}
               {renderSortHeader("project", "PROJECT", "left", "px-3")}
