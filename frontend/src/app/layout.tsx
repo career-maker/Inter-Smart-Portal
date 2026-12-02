@@ -6,7 +6,7 @@ import "./themes.css";
 import { Providers } from "@/components/providers";
 
 // Mono face for times, durations and figures (self-hosted by next/font).
-const monoFace = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
+const monoFace = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
