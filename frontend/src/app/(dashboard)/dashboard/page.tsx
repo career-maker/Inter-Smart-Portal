@@ -924,7 +924,7 @@ Upcoming Celebration
                       ) : (
                         <div className="space-y-2.5">
                           {filteredAnni.slice(0, 3).map((a: any, idx: number) => (
-                            <div key={idx} className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800">
+                            <div key={idx} className="dash-item flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800">
                               <div>
                                 <p className="text-[13px] font-medium text-slate-900 dark:text-white">{a.name}</p>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{a.years} Year{a.years !== 1 ? 's' : ''} at Inter Smart</p>

@@ -112,7 +112,7 @@ export function LeaderboardWidget() {
                 return (
                   <div
                     key={entry.user_id}
-                    className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800 transition-colors"
+                    className="dash-item flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className={`w-7 shrink-0 text-center text-sm font-semibold tabular-nums ${rankStyle.text}`}>#{entry.rank}</span>

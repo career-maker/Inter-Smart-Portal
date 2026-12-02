@@ -883,3 +883,15 @@ html[data-ui-theme="recent"] {
 html[data-ui-theme="recent"] body { background-color: #FFFFFF !important; background-image: none !important; }
 html[data-ui-theme="recent"] #portal-top-header,
 html[data-ui-theme="recent"] #sub-header-tabs-bar { background: #FFFFFF !important; }
+
+/* Smooth scrolling: no backdrop blur on every card, no fixed background layer */
+html[data-ui-theme="recent"] { --t-card-blur: none; --t-card-bg: rgb(255 255 255 / .9); background-attachment: scroll; }
+html[data-ui-theme="recent"] body { background-attachment: scroll; }
+html[data-ui-theme="recent"] #sub-header-tabs-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Cards do not react as a whole; each list item inside them does */
+.premium-card:hover, .wave-card:hover { transform: none !important; box-shadow: var(--t-card-shadow, 0 4px 12px rgba(15, 23, 42, 0.04)) !important; }
+.dash-item { transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.dash-item:hover { background-color: #EEF5F1 !important; transform: translateX(3px); box-shadow: 0 4px 12px rgb(14 59 50 / .08); }
+@media (prefers-reduced-motion: reduce) { .dash-item:hover { transform: none; } }
+
