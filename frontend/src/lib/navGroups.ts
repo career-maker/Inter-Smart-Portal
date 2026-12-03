@@ -1,8 +1,10 @@
 import type React from "react";
 import {
   CalendarCheck, Briefcase, UserCircle, Download, Users, ShieldCheck, Wallet, TrendingUp,
-  ClipboardList, Layers, FolderKanban, Clock, Building2, HeartHandshake, HelpCircle, Puzzle, Laptop,
+  ClipboardList, Layers, FolderKanban, Clock, Building2, HeartHandshake, HelpCircle, Puzzle, Laptop, BookOpen,
 } from "lucide-react";
+
+export const KNOWLEDGE_HUB_URL = "https://wp.intersmarthosting.in/PVKH";
 
 export type NavItem = {
   href: string;
@@ -92,6 +94,13 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Download,
     webOnly: true,
     items: [{ href: "/app-downloads", label: "Windows & Android apps" }],
+  },
+  {
+    id: "knowledge-hub",
+    label: "Knowledge Hub",
+    shortLabel: "Knowledge",
+    icon: BookOpen,
+    items: [{ href: KNOWLEDGE_HUB_URL, label: "Knowledge Hub", external: true }],
   },
   {
     id: "ta",

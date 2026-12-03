@@ -33,7 +33,7 @@ import { useCustomization } from "@/context/CustomizationContext";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
-import { NAV_GROUPS, applyMenuLayout, type NavGroup, type NavItem, type MenuLayout } from "@/lib/navGroups";
+import { NAV_GROUPS, KNOWLEDGE_HUB_URL, applyMenuLayout, type NavGroup, type NavItem, type MenuLayout } from "@/lib/navGroups";
 import { playRecentSound, soundForElement } from "@/lib/recentSounds";
 import "@/styles/portal-accent.css";
 
@@ -476,7 +476,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     label: string;
     href: string;
     badge?: string;
+    external?: boolean;
   };
+
+  const knowledgeHubTab: SubTabItem = { label: "Knowledge Hub", href: KNOWLEDGE_HUB_URL, external: true };
 
   const getSubTabs = (): SubTabItem[] => {
     const userRoleStr = (userRole || "").toLowerCase();
@@ -492,6 +495,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { label: "Employee Management", href: "/employees" },
         { label: "Attendance Management", href: "/attendance/management" },
         { label: "Hubstaff", href: "/project-management/hubstaff" },
+        knowledgeHubTab,
       ];
     }
     if (isTeamLead) {
@@ -502,6 +506,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { label: "Tasks", href: "/project-management/tasks" },
         { label: "Attendance", href: "/attendance" },
         { label: "Hubstaff", href: "/project-management/hubstaff" },
+        knowledgeHubTab,
       ];
     }
     // Default for Employees
@@ -512,6 +517,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       { label: "Tasks", href: canViewAllTasks ? "/project-management/tasks" : "/project-management/tasks/my" },
       { label: "Attendance", href: "/attendance" },
       ...(userPermissions.hubstaff_team_view ? [{ label: "Hubstaff", href: "/project-management/hubstaff" }] : []),
+      knowledgeHubTab,
     ];
   };
 
@@ -1337,7 +1343,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             `}</style>
             <div className="px-4 sm:px-8 flex items-center gap-6 sm:gap-8 h-11 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {subTabs.map((tab) => {
-                const active = tab.href === "/dashboard"
+                const active = tab.external
+                  ? false
+                  : tab.href === "/dashboard"
                   ? pathname === "/dashboard"
                   : pathname === tab.href || pathname.startsWith(tab.href + "/");
 
@@ -1345,7 +1353,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <Link
                     key={tab.href}
                     href={tab.href}
-                    prefetch={true}
+                    prefetch={!tab.external}
+                    {...(tab.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     data-subtab={active ? "active" : "inactive"}
                     style={{
                       fontFamily: 'var(--portal-font-family, Inter, sans-serif)',
