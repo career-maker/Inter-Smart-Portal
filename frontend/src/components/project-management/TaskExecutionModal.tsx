@@ -299,7 +299,8 @@ export function TaskExecutionModal({
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Task Status <span className="text-rose-500">*</span>
               </label>
-              <TaskStatusSelect value={formData.status as string} onChange={(v) => handleChange("status", v as TaskStatus)} statuses={TASK_STATUSES} className="w-full" />
+              <TaskStatusSelect value={formData.status as string} disabled={!canManage} onChange={(v) => handleChange("status", v as TaskStatus)} statuses={TASK_STATUSES} className="w-full" />
+              {!canManage && <p className="mt-1 text-[11px] text-slate-500">Only a Team Lead can change the status.</p>}
             </div>
 
             <div>

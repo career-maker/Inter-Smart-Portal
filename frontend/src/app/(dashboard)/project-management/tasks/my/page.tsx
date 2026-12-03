@@ -43,6 +43,9 @@ export default function MyTasksPage() {
     user?.role === "Team Lead" ||
     Boolean(userPermissions.task_cross_team_view);
 
+  // Only Team Lead / Admin / Super Admin may change status (backend enforces too).
+  const canChangeStatus = ["Super Admin", "Admin", "Team Lead"].includes(user?.role ?? "");
+
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -274,7 +277,7 @@ export default function MyTasksPage() {
             tasks={filteredTasks}
             canEdit={true}
             planningLocked
-            onStatusChange={handleStatusChange}
+            onStatusChange={canChangeStatus ? handleStatusChange : undefined}
             onDateChange={handleDateChange}
             updatingTaskId={updatingTaskId}
           />

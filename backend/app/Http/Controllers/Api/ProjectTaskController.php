@@ -375,7 +375,7 @@ class ProjectTaskController extends Controller
         $validated = $request->validated();
         $allowedFields = $canManage
             ? array_merge(ProjectTask::PLANNING_FIELDS, ProjectTask::EXECUTION_FIELDS)
-            : ProjectTask::EXECUTION_FIELDS;
+            : array_diff(ProjectTask::EXECUTION_FIELDS, ['status']); // status is Team Lead / manager only
 
         $data = array_intersect_key($validated, array_flip($allowedFields));
 
@@ -406,8 +406,8 @@ class ProjectTaskController extends Controller
     {
         $user = $request->user();
 
-        if (!$this->auth->canUpdateTaskExecution($user, $task)) {
-            return response()->json(['message' => 'Unauthorized to update this task\'s status.'], 403);
+        if (!$this->auth->canManageTask($user, $task)) {
+            return response()->json(['message' => 'Only a Team Lead can update a task\'s status.'], 403);
         }
 
         $task = $this->tasks->updateTask($task, $request->validated(), $user, $request);
