@@ -267,7 +267,7 @@ export default function RecognitionsPage() {
                       </div>
                     </td>
                     <td className="px-3 py-3">
-                      <div className="text-slate-200">
+                      <div className="text-slate-900 dark:text-slate-100">
                         {format(new Date(rec.start_date), "MMM d, yyyy")}
                       </div>
                       <div className="text-slate-500 dark:text-slate-400 text-xs">
