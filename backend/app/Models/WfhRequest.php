@@ -9,6 +9,20 @@ class WfhRequest extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        // One place covers every approval path (approver, admin override, admin-created). Back-dated entries stay silent.
+        static::saved(function (self $m) {
+            if ($m->status !== 'Approved' || !($m->wasRecentlyCreated || $m->wasChanged('status'))) {
+                return;
+            }
+            if ($m->wasRecentlyCreated && \Carbon\Carbon::parse($m->end_date ?: $m->start_date)->lt(\Carbon\Carbon::today('Asia/Kolkata'))) {
+                return;
+            }
+            \App\Services\Email\EmailService::sendRequestApprovedEmail($m);
+        });
+    }
+
     protected $appends = ['days_count', 'has_attachment'];
 
     protected $hidden = ['attachment_path'];

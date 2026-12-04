@@ -278,6 +278,34 @@ class EmailService
     }
 
     /**
+     * Tell the applicant their leave or WFH request was approved. $request is a LeaveRequest or WfhRequest.
+     */
+    public static function sendRequestApprovedEmail(LeaveRequest|WfhRequest $request): void
+    {
+        try {
+            $user = $request->user;
+            if (!$user || !filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
+                return;
+            }
+            self::applySmtpConfig();
+
+            $start = \Carbon\Carbon::parse($request->start_date);
+            $end = $request->end_date ? \Carbon\Carbon::parse($request->end_date) : $start;
+            $dateText = $start->isSameDay($end)
+                ? $start->format('d M Y')
+                : $start->format('d M Y') . ' to ' . $end->format('d M Y');
+
+            $isLeave = $request instanceof LeaveRequest;
+            $detail = $isLeave ? (string)($request->leaveType?->name ?? '') : (string)($request->duration_type ?? '');
+
+            Mail::to($user->email)->send(new \App\Mail\RequestApprovedMail($isLeave ? 'leave' : 'WFH', (string)$user->first_name, $dateText, $detail));
+            Log::info("✅ Approval email sent to {$user->email} for " . ($isLeave ? 'leave' : 'WFH') . " #{$request->id}");
+        } catch (\Throwable $e) {
+            Log::error('💥 sendRequestApprovedEmail failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Send email notification for a WFH request
      */
     public static function sendWfhRequestEmail(WfhRequest $wfhRequest): void
