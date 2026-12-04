@@ -649,6 +649,7 @@ const THEME_OPTIONS: { id: NonNullable<CustomizationSettings["ui_theme"]>; label
   { id: "neumorphism", label: "Neumorphism", desc: "Soft extruded shapes, same-colour surface", bg: "#E3E8F0", card: { background: "#E3E8F0", borderRadius: "16px", boxShadow: "6px 6px 12px #c3cad6,-6px -6px 12px #fff" } },
   { id: "brutalism", label: "Brutalism", desc: "Thick black borders, hard offset shadows", bg: "#FFF4D6", card: { background: "#fff", border: "3px solid #111", borderRadius: "0", boxShadow: "5px 5px 0 #111" } },
   { id: "clay", label: "Claymorphism", desc: "Puffy rounded pastel clay surfaces", bg: "linear-gradient(135deg,#ffd9e4,#d8e6ff)", card: { background: "#fff", borderRadius: "22px", boxShadow: "7px 7px 14px rgba(120,100,160,.25),inset -3px -3px 6px rgba(120,100,160,.1),inset 3px 3px 6px #fff" } },
+  { id: "modern", label: "Modern", desc: "Indigo accent, Poppins type, pastel tiles, soft rounded cards on a mint page", bg: "linear-gradient(135deg,#e5f2d4,#d2f8e1)", card: { background: "#fff", borderRadius: "20px", boxShadow: "0 4px 24px rgba(30,27,75,.06)" } },
   { id: "minimal", label: "Minimal", desc: "Clean hairline borders, no shadows", bg: "#F6F7F9", card: { background: "#fff", border: "1px solid #e5e7eb", borderRadius: "10px" } },
 ];
 

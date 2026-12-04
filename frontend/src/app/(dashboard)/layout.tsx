@@ -116,7 +116,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern"].includes(customizationSettings?.ui_theme || "recent");
+  const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
   const [currentTab, setCurrentTab] = useState<string | null>(null);
@@ -612,7 +613,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               className="flex-1 overflow-y-auto overflow-x-hidden px-5 pt-4 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               <section className="flex flex-col items-start gap-1 mb-3">
-                {STANDALONE.map(({ href, label }) => {
+                {STANDALONE.map(({ href, label, icon: NavIcon }) => {
                   const active = pathname === href;
                   return (
                     <Link
@@ -623,6 +624,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={active ? "true" : "false"}
                       className="recent-nav-link"
                     >
+                      {isModern && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
                       {label}
                       {active && <span aria-hidden="true" className="recent-nav-dot" />}
                     </Link>
@@ -654,6 +656,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={groupActive ? "true" : "false"}
                       className="recent-nav-group"
                     >
+                      {isModern && <group.icon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
                       <span className="truncate">{group.label}</span>
                       {!isOpen && groupCount > 0 && <span className="recent-nav-count">{groupCount}</span>}
                       <ChevronDown

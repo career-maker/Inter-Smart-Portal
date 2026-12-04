@@ -169,6 +169,14 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
       document.head.appendChild(geist);
     }
 
+    if (themeId === "modern" && !document.getElementById("google-font-poppins")) {
+      const poppins = document.createElement("link");
+      poppins.id = "google-font-poppins";
+      poppins.rel = "stylesheet";
+      poppins.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap";
+      document.head.appendChild(poppins);
+    }
+
     // 8. Card Elevation & Button Style
     const elevationMap = {
       flat: "none",

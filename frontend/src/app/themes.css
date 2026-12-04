@@ -552,6 +552,141 @@ main .bday-card.bday-card-0:hover { transform: translateY(-4px) scale(1.02); box
 main .bday-card.bday-card-1:hover { transform: translateX(6px); box-shadow: 0 10px 22px -8px rgba(16, 185, 129, .45); background-color: rgba(209, 250, 229, .85) !important; }
 main .bday-card.bday-card-2:hover { transform: rotate(-1.2deg) scale(1.03); box-shadow: 0 12px 24px -8px rgba(99, 102, 241, .45); background-color: rgba(224, 231, 255, .85) !important; }
 
+/*
+ * "Modern" theme, from the Dabang dashboard Figma (Thumb.pdf): indigo #5D60EF accent, Poppins, deep navy ink,
+ * white 20px cards with a faint indigo shadow on a pale mint page, pastel stat tiles (pink/peach/green/lilac),
+ * solid indigo pill for the active menu item. Uses the wide-sidebar layout (#recent-sidebar) with nav icons.
+ * Primary colour is fixed to the Figma indigo (!important), so the Customization colour picker does not change it here.
+ */
+html[data-ui-theme="modern"] {
+  --r-ink: #1E1B4B;
+  --r-muted: #7B8094;
+  --r-secondary: #7B8094;
+  --r-faint: #A3A8B8;
+  --r-chip: #F1F2FE;
+  --r-chip-hover: #E6E7FD;
+  --r-line: #EEF0F6;
+  --r-line-strong: #E1E4EE;
+  --r-accent: #5D60EF;
+
+  --portal-font-family: "Poppins", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  --portal-body-size: 14px !important;
+  --portal-desc-size: 13px !important;
+  --portal-primary-color: #5D60EF !important;
+  --portal-hover-color: #4B4ED8 !important;
+  --portal-active-color: #5D60EF !important;
+  --portal-header-bg: #FFFFFF !important;
+  --portal-header-text: #1E1B4B !important;
+  --portal-sidebar-bg: #FFFFFF !important;
+  --portal-sub-header-bg: #FFFFFF !important;
+  --portal-sub-header-active: #5D60EF !important;
+  --portal-light-bg: #FAFAFE !important;
+  --portal-dark-text: #1E1B4B !important;
+  --portal-secondary-text: #7B8094 !important;
+  --portal-muted-text: #7B8094 !important;
+  --portal-radius: 16px !important;
+  --portal-btn-radius: 12px !important;
+  --primary: #5D60EF !important;
+  --ring: #5D60EF !important;
+  --foreground: #1E1B4B !important;
+  --background: #FAFAFE !important;
+  --border: #EEF0F6 !important;
+
+  --t-page-color: #D9F3E2;
+  --t-page-image: linear-gradient(135deg, #E5F2D4 0%, #D8F5E3 55%, #CFF8E3 100%);
+  --t-card-bg: #FFFFFF;
+  --t-card-border: 0 solid transparent;
+  --t-card-radius: 20px;
+  --t-card-shadow: 0 4px 24px rgba(30, 27, 75, 0.05);
+  --t-card-blur: none;
+  --t-tile-bg: #F9FAFC;
+  --t-tile-border: 1px solid #EEF0F6;
+  --t-tile-radius: 16px;
+  --t-tile-shadow: none;
+  --t-input-bg: #F9FAFC;
+  --t-input-border: 1px solid #EEF0F6;
+  --t-input-radius: 12px;
+  --t-input-shadow: none;
+  --t-popup-bg: #FFFFFF;
+  --t-popup-border: 1px solid #EEF0F6;
+  --t-popup-shadow: 0 16px 48px -12px rgba(30, 27, 75, 0.18);
+  --t-popup-blur: none;
+  --t-thead-bg: #FFFFFF;
+  --t-row-hover: #F8F8FF;
+  --t-row-line: #EEF0F6;
+  --t-sidebar: #FFFFFF;
+  --t-btn-image: none;
+  --t-btn-shadow: 0 8px 18px -6px rgba(93, 96, 239, 0.5);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html[data-ui-theme="modern"] body { font-family: var(--portal-font-family) !important; color: var(--r-ink); font-size: 14px; line-height: 1.5; }
+html[data-ui-theme="modern"] main :is(h1, h2, h3, .box-title) { color: var(--r-ink); font-weight: 600 !important; letter-spacing: -.01em; }
+html[data-ui-theme="modern"] main h1:not(#welcome-hero-banner *) { font-size: 24px !important; line-height: 1.3 !important; font-weight: 700 !important; }
+html[data-ui-theme="modern"] main :is(h2, .box-title):not(#welcome-hero-banner *) { font-size: 16px !important; line-height: 1.4 !important; }
+
+/* Primary buttons: indigo, 12px radius, soft glow */
+html[data-ui-theme="modern"] main :is(.bg-primary, button[class*="bg-primary"]) { background-color: #5D60EF !important; color: #fff !important; border-radius: 12px !important; }
+html[data-ui-theme="modern"] main :is(.bg-primary, button[class*="bg-primary"]):hover { background-color: #4B4ED8 !important; }
+
+/* Tables: no header band, grey 12px headers, hairline rows */
+@layer base {
+  html[data-ui-theme="modern"] main table { font-family: var(--portal-font-family) !important; font-size: 13px; }
+  html[data-ui-theme="modern"] main table :is(th, td) { font-family: var(--portal-font-family) !important; padding: 14px 12px !important; border-right: 0 !important; border-bottom: 1px solid var(--r-line) !important; vertical-align: middle !important; }
+  html[data-ui-theme="modern"] main table th { font-size: 12px !important; font-weight: 500 !important; color: var(--r-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+  html[data-ui-theme="modern"] main table tbody tr:last-child td { border-bottom: 0 !important; }
+}
+
+/* Stat tiles: the Figma pastel set */
+html[data-ui-theme="modern"] main .stat-tile { border: 0 !important; border-radius: 16px !important; box-shadow: none !important; }
+html[data-ui-theme="modern"] main .stat-tile.stat-in    { background-color: #DBFAE8 !important; }
+html[data-ui-theme="modern"] main .stat-tile.stat-out   { background-color: #FFE0E5 !important; }
+html[data-ui-theme="modern"] main .stat-tile.stat-break { background-color: #FEF3DD !important; }
+html[data-ui-theme="modern"] main .stat-tile.stat-work  { background-color: #F6E7FC !important; }
+html[data-ui-theme="modern"] main .stat-tile, html[data-ui-theme="modern"] main .stat-tile * { color: var(--r-ink) !important; }
+
+/* Sidebar: white, 56px-ish rows, solid indigo pill for the current item */
+html[data-ui-theme="modern"] #recent-sidebar { background: #FFFFFF; border-right: 0; box-shadow: 8px 0 32px -16px rgba(30, 27, 75, 0.08); color: var(--r-muted); }
+html[data-ui-theme="modern"] #recent-sidebar nav:not([class*="items-center"]) { padding: 8px 18px 16px; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-link,
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-group {
+  min-height: 48px; padding: 10px 16px; gap: 14px; border-radius: 14px;
+  font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--r-muted);
+}
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-group { margin-top: 2px; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-link:hover,
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-group:hover { background: var(--r-chip); color: var(--r-ink); }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-link[data-active="true"],
+html[data-ui-theme="modern"] #recent-sidebar .recent-icon-btn[data-active="true"] {
+  background: #5D60EF; color: #FFFFFF; font-weight: 500; box-shadow: 0 10px 20px -6px rgba(93, 96, 239, 0.5);
+}
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-group[data-active="true"],
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-group[aria-expanded="true"] { color: var(--r-ink); font-weight: 500; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-icon { color: currentColor; stroke-width: 1.6; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-link[data-active="true"] .recent-nav-count { color: #FFFFFF; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-nav-count { color: #5D60EF; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-icon-btn { border-radius: 14px; width: 40px; height: 40px; }
+html[data-ui-theme="modern"] #recent-sidebar .recent-icon-btn:hover { background: var(--r-chip); }
+html[data-ui-theme="modern"] #recent-sidebar .recent-switch[data-on="true"] { background: #5D60EF; }
+html[data-ui-theme="modern"] #recent-sidebar > div:last-child { border-top-color: var(--r-line); }
+
+/* Header: white bar, 12px search field on #F9FAFC, round icon buttons */
+html[data-ui-theme="modern"] #global-fixed-header-container { box-shadow: none !important; }
+html[data-ui-theme="modern"] #portal-top-header { border-bottom: 0 !important; box-shadow: 0 6px 24px -16px rgba(30, 27, 75, 0.1) !important; }
+html[data-ui-theme="modern"] #portal-top-header img.invert { filter: brightness(0) !important; }
+html[data-ui-theme="modern"] #portal-top-header .portal-search-input-btn { background: #F9FAFC !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; padding: 12px 18px !important; font-size: 13.5px; }
+html[data-ui-theme="modern"] #portal-top-header .portal-search-input-btn svg { color: #5D60EF !important; }
+html[data-ui-theme="modern"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover { background-color: var(--r-chip) !important; }
+html[data-ui-theme="modern"] #portal-top-header .header-action-btn[aria-expanded="true"] { background-color: var(--r-chip-hover) !important; }
+
+/* Sub-header tabs: pill chips, indigo when active */
+html[data-ui-theme="modern"] #sub-header-tabs-bar { background: #FFFFFF !important; border-bottom: 0 !important; }
+html[data-ui-theme="modern"] #sub-header-tabs-bar > div { gap: 8px !important; }
+html[data-ui-theme="modern"] #sub-header-tabs-bar a { border-radius: 12px !important; color: var(--r-muted) !important; font-weight: 400 !important; }
+html[data-ui-theme="modern"] #sub-header-tabs-bar a:hover { background: var(--r-chip) !important; color: var(--r-ink) !important; }
+html[data-ui-theme="modern"] #sub-header-tabs-bar a[data-subtab="active"] { background: #5D60EF !important; color: #FFFFFF !important; font-weight: 500 !important; border-bottom: 0 !important; }
+
 /* ── Shared block: applies the variables above for every non-classic theme ── */
 @layer base {
   html[data-ui-theme]:not([data-ui-theme="classic"]) body {
