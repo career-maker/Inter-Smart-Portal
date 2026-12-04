@@ -39,6 +39,7 @@ import {
   ProjectRole
 } from "@/types/pm";
 import { ProjectStatusBadge } from "@/components/project-management/ProjectStatusBadge";
+import { ProjectDashboard } from "@/components/project-management/ProjectDashboard";
 import { EditProjectModal } from "@/components/project-management/EditProjectModal";
 import { AddProjectMemberModal } from "@/components/project-management/AddProjectMemberModal";
 import { CreateTaskModal } from "@/components/project-management/CreateTaskModal";
@@ -313,6 +314,8 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
       </div>
 
       {/* ── Key Metrics Overview Row ── */}
+      <ProjectDashboard projectId={projectId} />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Owning Team */}
         <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-4 shadow-sm">

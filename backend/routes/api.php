@@ -595,6 +595,7 @@ Route::middleware('auth:sanctum')->prefix('projects')->group(function () {
     Route::get('/', [\App\Http\Controllers\Api\ProjectController::class, 'index']);
     Route::post('/', [\App\Http\Controllers\Api\ProjectController::class, 'store']);
     Route::get('{project}', [\App\Http\Controllers\Api\ProjectController::class, 'show']);
+    Route::get('{project}/dashboard', [\App\Http\Controllers\Api\ProjectDashboardController::class, 'show']);
     Route::put('{project}', [\App\Http\Controllers\Api\ProjectController::class, 'update']);
     Route::delete('{project}', [\App\Http\Controllers\Api\ProjectController::class, 'destroy']);
     Route::get('{project}/members', [\App\Http\Controllers\Api\ProjectController::class, 'members']);

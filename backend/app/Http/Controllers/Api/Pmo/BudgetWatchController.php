@@ -58,10 +58,16 @@ class BudgetWatchController extends Controller
         return response()->json(['data' => $rows->values()->concat($others)->whereIn('status', ['Planning', 'Active', 'On Hold', 'Completed'])->values(), 'stages' => ['Planning', 'Active', 'On Hold', 'Completed']]);
     }
 
-    /** One row per project that has a budget: totals and the per-department breakdown. Completed and cancelled projects are left out unless asked for. */
-    private function rows(bool $includeClosed = false): array
+    /** Budget row (total, used, left, percent, departments) for one project, or null when it has no budget. Same maths as the lists above. */
+    public function forProject(Project $project): ?array
     {
-        $alloc = ProjectBudgetAllocation::where('amount', '>', 0)->get()->groupBy('project_id');
+        return $this->rows(true, $project->id)[0] ?? null;
+    }
+
+    /** One row per project that has a budget: totals and the per-department breakdown. Completed and cancelled projects are left out unless asked for. */
+    private function rows(bool $includeClosed = false, ?int $onlyProject = null): array
+    {
+        $alloc = ProjectBudgetAllocation::where('amount', '>', 0)->when($onlyProject, fn ($q) => $q->where('project_id', $onlyProject))->get()->groupBy('project_id');
         // person-days: items of approved sprints plus approved corrections/changes
         $sprints = \DB::table('sprint_items')->join('work_sprints', 'work_sprints.id', '=', 'sprint_items.sprint_id')->whereIn('work_sprints.status', WorkSprint::OPEN_STATUSES)->whereIn('work_sprints.project_id', $alloc->keys())
             ->selectRaw('work_sprints.project_id, work_sprints.team_id, sum(sprint_items.effort_days) as c')->groupBy('work_sprints.project_id', 'work_sprints.team_id')->get();
