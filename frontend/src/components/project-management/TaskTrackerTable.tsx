@@ -138,6 +138,29 @@ function useHeaderColor(tableKey: string): [string | null, (c: string | null) =>
   return [color ?? defaultHeaderColor(tableKey), set];
 }
 
+const COL_WIDTHS_KEY = "pm_task_col_widths";
+const MIN_COL_W = 48;
+/** Starting width (px) of each column; the last column of a table stays flexible and takes the leftover space. */
+const DEFAULT_COL_W: Record<string, number> = {
+  chev: 32, project: 170, priority: 108, task: 210, assignees: 150, pc: 100, status: 160,
+  start_date: 124, due_date: 124, achieved: 124, comments: 170, dev: 64, sprint: 100, actions: 150,
+};
+
+/** Column widths of one table (by key), set by dragging header borders. Remembered in this browser; each table is independent. */
+function useColWidths(tableKey: string) {
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const read = (): Record<string, Record<string, number>> => { try { return JSON.parse(localStorage.getItem(COL_WIDTHS_KEY) || "{}") || {}; } catch { return {}; } };
+  React.useEffect(() => { setWidths(read()[tableKey] ?? {}); }, [tableKey]);
+  const save = (next: Record<string, number>) => {
+    const all = read();
+    if (Object.keys(next).length) all[tableKey] = next; else delete all[tableKey];
+    try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(all)); } catch { /* storage unavailable */ }
+  };
+  const setWidth = (key: string, w: number) => setWidths((cur) => { const next = { ...cur, [key]: w }; save(next); return next; });
+  const resetWidth = (key: string) => setWidths((cur) => { const next = { ...cur }; delete next[key]; save(next); return next; });
+  return { widths, setWidth, resetWidth };
+}
+
 /** Black or white, whichever has the higher contrast ratio on the chosen background. */
 function readableOn(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
@@ -209,7 +232,7 @@ function TaskCellEditor({ task, onSave }: { task: ProjectTask; onSave: (patch: {
     );
   }
   return (
-    <div className="mt-1 w-[230px] space-y-1.5 rounded-lg border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900" onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); void save(); } }}>
+    <div className="mt-1 w-[230px] max-w-full space-y-1.5 rounded-lg border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900" onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); void save(); } }}>
       <input autoFocus value={title} maxLength={255} onChange={(e) => setTitle(e.target.value)} aria-label="Task name" className="w-full rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:border-[#00806E] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
       <select value={phase} onChange={(e) => setPhase(e.target.value)} aria-label="Sub phase" className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#00806E] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
         <option value="">No sub phase</option>
@@ -398,6 +421,27 @@ export function TaskTrackerTable({
   const toggleOpen = (id: number) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [sortField, setSortField] = useState<SortField | null>(null);
   const [headerColor, setHeaderColor] = useHeaderColor(colorKey);
+  const { widths, setWidth, resetWidth } = useColWidths(colorKey);
+  const cols = [
+    slim && "chev", "project", "priority", "task", showAssigneesCol && "assignees", !slim && "pc", "status",
+    "start_date", "due_date", "achieved", !slim && "comments", !slim && "dev", !slim && "sprint", canEdit && "actions",
+  ].filter(Boolean) as string[];
+  const lastCol = cols[cols.length - 1];
+  const colW = (k: string) => widths[k] ?? DEFAULT_COL_W[k];
+  const tableMinWidth = cols.reduce((sum, k) => sum + colW(k), 0);
+  const startResize = (e: React.PointerEvent<HTMLSpanElement>, key: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const handle = e.currentTarget;
+    const startX = e.clientX;
+    const startW = (handle.parentElement as HTMLElement).getBoundingClientRect().width;
+    handle.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => setWidth(key, Math.max(MIN_COL_W, Math.round(startW + ev.clientX - startX)));
+    const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  };
   // Row order is remembered in this browser (task ids); ids not in the list keep server order after the known ones.
   const [rowOrder, setRowOrder] = useState<number[]>([]);
   const [dragId, setDragId] = useState<number | null>(null);
@@ -542,7 +586,7 @@ export function TaskTrackerTable({
           fontSize: "12px",
           lineHeight: "18px",
         }}
-        className={`py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer select-none transition-colors hover:bg-slate-100/90 dark:hover:bg-slate-800/80 group/th task-col-title ${
+        className={`relative py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer select-none transition-colors hover:bg-slate-100/90 dark:hover:bg-slate-800/80 group/th task-col-title ${
           isActive
             ? "text-purple-700 dark:text-purple-300 bg-purple-50/70 dark:bg-purple-950/30 font-bold"
             : "text-slate-800 dark:!text-slate-200"
@@ -577,6 +621,17 @@ export function TaskTrackerTable({
             )}
           </span>
         </div>
+        {field !== lastCol && (
+          <span
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={`Resize ${label} column (double-click to reset)`}
+            onPointerDown={(e) => startResize(e, field)}
+            onClick={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => { e.stopPropagation(); resetWidth(field); }}
+            className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none hover:bg-blue-500/40"
+          />
+        )}
       </th>
     );
   };
@@ -585,7 +640,10 @@ export function TaskTrackerTable({
     <div className="w-full flex flex-col gap-2">
       {!hideLegend && <PriorityLegend />}
       <div className="w-full overflow-x-auto table-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <table className="w-full text-left border-collapse task-tracker-table">
+        <table data-no-cards className="w-full text-left border-collapse task-tracker-table" style={{ tableLayout: "fixed", minWidth: tableMinWidth }}>
+          <colgroup>
+            {cols.map((k) => <col key={k} style={k === lastCol ? undefined : { width: colW(k) }} />)}
+          </colgroup>
           <thead>
             <tr
               className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 whitespace-nowrap task-table-header"
@@ -594,7 +652,7 @@ export function TaskTrackerTable({
             >
               {slim && <th className="w-8" aria-label="Details" />}
               {renderSortHeader("project", "PROJECT", "left", "px-3")}
-              {renderSortHeader("priority", "PTY", "center", "w-[108px] min-w-[108px]")}
+              {renderSortHeader("priority", "PTY", "center")}
               {renderSortHeader("task", "SUB PHASE / TASK", "left", "px-3")}
               {showAssigneesCol && renderSortHeader("assignees", "ASSIGNEES", "left", "px-3")}
               {!slim && renderSortHeader("pc", "PC", "left")}
@@ -661,7 +719,7 @@ export function TaskTrackerTable({
                     </td>
                   )}
                   {/* 1. PROJECT NAME */}
-                  <td className="py-2 px-3 border-r border-slate-200/70 dark:border-slate-800/70 max-w-[140px]">
+                  <td className="py-2 px-3 border-r border-slate-200/70 dark:border-slate-800/70 overflow-hidden">
                     {task.project ? (
                       canEdit ? (
                         <div className="flex items-center justify-between gap-1">
