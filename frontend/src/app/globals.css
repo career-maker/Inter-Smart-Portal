@@ -5442,12 +5442,3 @@ main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, 
 .task-table-header[data-custom] th,
 .task-table-header[data-custom] th * { color: var(--pm-th-fg) !important; font-weight: 600 !important; }
 .task-table-header[data-custom] th svg { opacity: 0.85; }
-
-/* Task table: spreadsheet-style grid, one 1px line of the same colour between every row and column.
-   Selector is long on purpose: the UI themes (themes.css) also colour tbody cell borders with !important. */
-html body main table.task-tracker-table.task-tracker-table > thead > tr > th,
-html body main table.task-tracker-table.task-tracker-table > tbody > tr > td { border: 1px solid #cbd5e1 !important; }
-html.dark body main table.task-tracker-table.task-tracker-table > thead > tr > th,
-html.dark body main table.task-tracker-table.task-tracker-table > tbody > tr > td { border-color: #334155 !important; }
-html body main table.task-tracker-table.task-tracker-table > thead > tr,
-html body main table.task-tracker-table.task-tracker-table > tbody > tr { border: 0 !important; }
