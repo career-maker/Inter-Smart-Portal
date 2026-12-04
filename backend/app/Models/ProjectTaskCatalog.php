@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -42,6 +43,12 @@ class ProjectTaskCatalog extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /** Teams allowed to use this template; empty = every team. */
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(Team::class, 'pm_task_catalog_teams', 'catalog_id', 'team_id');
     }
 
     public function tasks(): HasMany

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import api from "@/services/api";
 import { X, Loader2, BookOpen, AlertCircle, Check } from "lucide-react";
 import pmApi from "@/services/pm";
 import { ProjectTaskCatalog, StoreProjectTaskCatalogPayload } from "@/types/pm";
@@ -10,6 +11,8 @@ interface TaskCatalogModalProps {
   isOpen: boolean;
   onClose: () => void;
   catalogItem?: ProjectTaskCatalog | null;
+  /** Team Lead mode: no team picker, template is saved for the lead's own team. */
+  teamLeadMode?: boolean;
   onSuccess: () => void;
 }
 
@@ -29,6 +32,7 @@ export function TaskCatalogModal({
   isOpen,
   onClose,
   catalogItem,
+  teamLeadMode = false,
   onSuccess,
 }: TaskCatalogModalProps) {
   const isEditing = !!catalogItem;
@@ -49,6 +53,8 @@ export function TaskCatalogModal({
     };
   }, [isOpen]);
 
+  const [teams, setTeams] = useState<{ id: number; name: string }[]>([]);
+  const [teamIds, setTeamIds] = useState<number[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,13 +74,23 @@ export function TaskCatalogModal({
         is_active: true,
       });
     }
+    setTeamIds(catalogItem?.teams?.map((t) => t.id) ?? []);
     setError(null);
   }, [catalogItem, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || teamLeadMode || teams.length) return;
+    api.get("/teams").then((res) => {
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      setTeams(list.map((t: any) => ({ id: t.id, name: t.name })));
+    }).catch(() => {});
+  }, [isOpen, teamLeadMode, teams.length]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // portal events bubble to a parent form (CreateTaskModal)
     if (!formData.name.trim()) {
       setError("Template name is required.");
       return;
@@ -89,6 +105,7 @@ export function TaskCatalogModal({
         category: formData.category?.trim() || null,
         description: formData.description?.trim() || null,
         is_active: formData.is_active,
+        ...(teamLeadMode ? {} : { team_ids: teamIds }),
       };
 
       if (isEditing && catalogItem) {
@@ -209,7 +226,36 @@ export function TaskCatalogModal({
                 />
               </div>
 
+              {teamLeadMode ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  This template will be visible only to your team and Super Admin.
+                </p>
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Available to teams
+                  </label>
+                  <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 p-2 space-y-1">
+                    {teams.map((t) => (
+                      <label key={t.id} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={teamIds.includes(t.id)}
+                          onChange={(e) =>
+                            setTeamIds((prev) => (e.target.checked ? [...prev, t.id] : prev.filter((id) => id !== t.id)))
+                          }
+                          className="rounded border-slate-300 text-blue-600 w-4 h-4"
+                        />
+                        <span>{t.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1">Leave all unticked to make it available to every team.</p>
+                </div>
+              )}
+
               {/* Active Status Checkbox */}
+              {!teamLeadMode && (
               <div className="pt-2">
                 <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                   <input
@@ -224,6 +270,7 @@ export function TaskCatalogModal({
                   Deactivating a template hides it from new task dropdowns without affecting existing tasks.
                 </p>
               </div>
+              )}
             </div>
 
             {/* Modal Footer */}

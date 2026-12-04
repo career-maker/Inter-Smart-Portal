@@ -23,6 +23,8 @@ class StoreProjectTaskCatalogRequest extends FormRequest
             ],
             'category' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'team_ids' => ['sometimes', 'nullable', 'array'],
+            'team_ids.*' => ['integer', 'exists:teams,id'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

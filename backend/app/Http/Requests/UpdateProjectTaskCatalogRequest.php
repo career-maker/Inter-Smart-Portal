@@ -27,6 +27,8 @@ class UpdateProjectTaskCatalogRequest extends FormRequest
             ],
             'category' => ['sometimes', 'nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'team_ids' => ['sometimes', 'nullable', 'array'],
+            'team_ids.*' => ['integer', 'exists:teams,id'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

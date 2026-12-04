@@ -163,6 +163,8 @@ export interface ProjectTaskCatalog {
   category?: string | null;
   description?: string | null;
   is_active: boolean;
+  /** Teams allowed to use it; empty = every team. */
+  teams?: { id: number; name: string }[];
   created_by?: number | null;
   updated_by?: number | null;
   created_at: string;
@@ -417,6 +419,8 @@ export interface StoreProjectTaskCatalogPayload {
   category?: string | null;
   description?: string | null;
   is_active?: boolean;
+  /** Super Admin only; Team Leads' templates always go to their own team. */
+  team_ids?: number[];
 }
 
 export type UpdateProjectTaskCatalogPayload = Partial<StoreProjectTaskCatalogPayload>;

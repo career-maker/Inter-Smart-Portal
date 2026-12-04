@@ -9,6 +9,7 @@ import { TaskPrioritySelect, TaskStatusSelect } from "@/components/project-manag
 import pmApi from "@/services/pm";
 import { SearchableProjectSelect } from "@/components/project-management/SearchableProjectSelect";
 import { Portal } from "@/components/ui/portal";
+import { TaskCatalogModal } from "@/components/project-management/TaskCatalogModal";
 import {
   Project,
   ProjectTask,
@@ -69,6 +70,16 @@ export function CreateTaskModal({
   >(() => cachedTeamMembers || []);
   const [teamNameLabel, setTeamNameLabel] = useState<string>(() => cachedTeamNameLabel);
   const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
+
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const isTeamLead = user?.role === "Team Lead";
+
+  const reloadCatalogs = async () => {
+    const raw = await pmApi.getTaskCatalog({ is_active: true, all: true });
+    const list = Array.isArray(raw) ? raw : (raw as any)?.data || [];
+    cachedCatalogs = Array.isArray(list) ? list : [];
+    setCatalogs(cachedCatalogs);
+  };
 
   const [loadingData, setLoadingData] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -309,6 +320,21 @@ export function CreateTaskModal({
             <span className="text-xs text-blue-700/80 dark:text-blue-400 block">
               Selecting a template pre-fills task specifications while leaving the title independently editable.
             </span>
+            {isTeamLead && (
+              <button
+                type="button"
+                onClick={() => setShowTemplateModal(true)}
+                className="text-xs font-semibold text-blue-700 dark:text-blue-300 hover:underline cursor-pointer"
+              >
+                + Create custom template for my team
+              </button>
+            )}
+            <TaskCatalogModal
+              isOpen={showTemplateModal}
+              teamLeadMode
+              onClose={() => setShowTemplateModal(false)}
+              onSuccess={() => reloadCatalogs().catch(() => {})}
+            />
           </div>
 
           {/* Task Title / Name */}

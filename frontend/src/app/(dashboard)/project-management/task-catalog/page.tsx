@@ -307,6 +307,7 @@ export default function TaskCatalogPage() {
                 <tr className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/30 text-slate-500 dark:text-slate-400 font-semibold text-xs">
                   <th className="py-3.5 px-5">Template Name</th>
                   <th className="py-3.5 px-4">Category</th>
+                  <th className="py-3.5 px-4">Teams</th>
                   <th className="py-3.5 px-4">Scope Description</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4">Created Date</th>
@@ -331,6 +332,10 @@ export default function TaskCatalogPage() {
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
                         {item.category || "General"}
                       </span>
+                    </td>
+
+                    <td className="py-4 px-4 text-xs text-slate-600 dark:text-slate-300">
+                      {item.teams?.length ? item.teams.map((t) => t.name).join(", ") : "All teams"}
                     </td>
 
                     {/* Description */}
