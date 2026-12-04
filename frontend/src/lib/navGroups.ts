@@ -174,6 +174,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/sales/projects", label: "Sales projects" },
       { href: "/sales/completed", label: "Completed and AMC" },
       { href: "/sales/out-of-scope", label: "Out-of-scope requests" },
+      { href: "/sales/existing-projects", label: "Existing projects" },
     ],
   },
   {
@@ -245,6 +246,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/accounts",         label: "Projects & Payments" },
       { href: "/accounts/targets", label: "Sales Targets" },
       { href: "/accounts/amc",     label: "AMC List" },
+      { href: "/accounts/existing-projects", label: "Existing projects" },
     ],
   },
   {

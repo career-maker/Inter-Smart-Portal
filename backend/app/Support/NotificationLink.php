@@ -30,6 +30,7 @@ class NotificationLink
             in_array($event, ['out_of_scope_requested', 'out_of_scope_sales_reply'], true) => '/pmo/approvals',
             in_array($event, ['out_of_scope_approved', 'out_of_scope_rejected'], true) => $salesOnly ? '/sales/out-of-scope' : '/pmo/approvals',
             $event === 'payment_requested' => '/accounts',
+            $event === 'legacy_sales_approved' => '/accounts/existing-projects',
             $event === 'server_requested' => '/work/go-live',
             $event === 'qa_ready' => '/work/qa',
             str_starts_with($event, 'qa_'), str_starts_with($event, 'sprint_'), str_starts_with($event, 'item_'), str_starts_with($event, 'page_'),

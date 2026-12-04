@@ -269,6 +269,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Accounts module (Phase 1): hidden (404) until module.accounts.enabled is switched on.
     Route::prefix('accounts')->middleware(['feature:accounts', 'accounts.access'])->group(function () {
+        Route::get('existing-projects', [\App\Http\Controllers\Api\ExistingProjectApprovalController::class, 'accountsIndex']);
+        Route::post('existing-projects/approve', [\App\Http\Controllers\Api\ExistingProjectApprovalController::class, 'accountsApprove']);
         $projects = \App\Http\Controllers\Api\Accounts\AccountsProjectController::class;
         Route::get('projects', [$projects, 'index']);
         Route::get('projects/{project}', [$projects, 'show']);
@@ -297,6 +299,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('project-custom-fields', [\App\Http\Controllers\Api\Sales\ProjectCustomFieldController::class, 'store']);
     Route::delete('project-custom-fields/{id}', [\App\Http\Controllers\Api\Sales\ProjectCustomFieldController::class, 'destroy']);
     Route::prefix('sales')->middleware(['feature:sales', 'sales.access'])->group(function () {
+        Route::get('existing-projects', [\App\Http\Controllers\Api\ExistingProjectApprovalController::class, 'salesIndex']);
+        Route::post('existing-projects/approve', [\App\Http\Controllers\Api\ExistingProjectApprovalController::class, 'salesApprove']);
         Route::get('dashboard', [\App\Http\Controllers\Api\Sales\SalesDashboardController::class, 'index']);
 
         $leads = \App\Http\Controllers\Api\Sales\LeadController::class;
