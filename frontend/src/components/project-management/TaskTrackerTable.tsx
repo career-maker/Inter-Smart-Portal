@@ -629,7 +629,7 @@ export function TaskTrackerTable({
             onPointerDown={(e) => startResize(e, field)}
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => { e.stopPropagation(); resetWidth(field); }}
-            className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none hover:bg-blue-500/40"
+            className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none"
           />
         )}
       </th>
