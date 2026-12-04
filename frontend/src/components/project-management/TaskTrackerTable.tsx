@@ -623,13 +623,11 @@ export function TaskTrackerTable({
         </div>
         {field !== lastCol && (
           <span
-            role="separator"
-            aria-orientation="vertical"
             aria-label={`Resize ${label} column (double-click to reset)`}
             onPointerDown={(e) => startResize(e, field)}
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => { e.stopPropagation(); resetWidth(field); }}
-            className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none"
+            className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none bg-transparent"
           />
         )}
       </th>
