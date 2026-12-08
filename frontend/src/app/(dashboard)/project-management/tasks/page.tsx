@@ -106,11 +106,11 @@ export default function AllTasksPage() {
     try { localStorage.setItem("pm_employee_order", JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
   const [viewMode, setViewMode] = useState<"grouped" | "flat" | "board" | "project">("grouped");
-  // Users who see every team start on the project-wise view (once; their own pick wins after)
+  // Users who see every team, and Team Leads, start on the project-wise view (once; their own pick wins after)
   const [defaultedView, setDefaultedView] = useState(false);
   useEffect(() => {
-    if (canViewCrossTeam && !defaultedView) { setViewMode("project"); setDefaultedView(true); }
-  }, [canViewCrossTeam, defaultedView]);
+    if ((canViewCrossTeam || isTeamLead) && !defaultedView) { setViewMode("project"); setDefaultedView(true); }
+  }, [canViewCrossTeam, isTeamLead, defaultedView]);
   // Height of the fixed header + menu tabs, so the team tabs can stick right under it
   const [headerH, setHeaderH] = useState(104);
   useEffect(() => {
@@ -539,7 +539,7 @@ export default function AllTasksPage() {
           {/* View Mode Toggle (Grouped by Employee vs Flat List) */}
           {canEditTasks && (
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-              {canViewCrossTeam && (
+              {(
                 <button
                   type="button"
                   onClick={() => setViewMode("project")}
@@ -887,7 +887,7 @@ export default function AllTasksPage() {
             >
               <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/90 dark:border-slate-800">
                 <span className="font-semibold text-sm text-slate-900 dark:text-white">
-                  {teamList.find((t) => t.id === selectedTeamId)?.name ?? "All teams"}
+                  {teamList.find((t) => t.id === selectedTeamId)?.name ?? (isTeamLead && !canViewCrossTeam ? ((user as any)?.team?.name ?? "My team") : "All teams")}
                 </span>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   {projectGroups.length} {projectGroups.length === 1 ? "Project" : "Projects"} · {projectTasks.length} {projectTasks.length === 1 ? "Task" : "Tasks"}
