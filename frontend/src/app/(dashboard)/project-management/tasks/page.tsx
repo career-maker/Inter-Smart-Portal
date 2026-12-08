@@ -111,6 +111,17 @@ export default function AllTasksPage() {
   useEffect(() => {
     if (canViewCrossTeam && !defaultedView) { setViewMode("project"); setDefaultedView(true); }
   }, [canViewCrossTeam, defaultedView]);
+  // Height of the fixed header + menu tabs, so the team tabs can stick right under it
+  const [headerH, setHeaderH] = useState(104);
+  useEffect(() => {
+    const el = document.getElementById("global-fixed-header-container");
+    if (!el) return;
+    const measure = () => setHeaderH(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [teamList, setTeamList] = useState<Array<{ id: number; name: string }>>([]);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -657,15 +668,18 @@ export default function AllTasksPage() {
       </div>
 
       {canViewCrossTeam && (
-        <TeamTabs
-          selectedTeamId={selectedTeamId}
-          onSelectTeam={setSelectedTeamId}
-          onLoaded={(ts) => {
-            setTeamList(ts);
-            // Start on the first team (the view shows one team's tasks at a time)
-            setSelectedTeamId((cur) => (cur === "all" && ts.length ? ts[0].id : cur));
-          }}
-        />
+        // Pinned just under the fixed top header + menu tabs while the page scrolls
+        <div style={{ top: headerH }} className="sticky z-40 -mx-1 px-1 py-2 bg-[#F8FAFC] dark:bg-slate-950">
+          <TeamTabs
+            selectedTeamId={selectedTeamId}
+            onSelectTeam={setSelectedTeamId}
+            onLoaded={(ts) => {
+              setTeamList(ts);
+              // Start on the first team (the view shows one team's tasks at a time)
+              setSelectedTeamId((cur) => (cur === "all" && ts.length ? ts[0].id : cur));
+            }}
+          />
+        </div>
       )}
 
       {/* ── Filters & Search Header ── */}
