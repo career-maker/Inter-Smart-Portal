@@ -901,6 +901,7 @@ export default function AllTasksPage() {
                 slim={!allCols}
                 hideLegend
                 pageSize={500}
+                projectRowColors
                 onOpenTask={(t) => setOpenTaskId(t.id)}
                 tasks={projectTasks}
                 canEdit={canEditTasks}

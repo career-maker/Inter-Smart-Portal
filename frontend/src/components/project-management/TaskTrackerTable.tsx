@@ -271,6 +271,8 @@ interface TaskTrackerTableProps {
   hideLegend?: boolean;
   /** Identifies this table so its header colour is remembered on its own. */
   colorKey?: string;
+  /** Tint each row by its project (same project, same light colour). */
+  projectRowColors?: boolean;
   /** Open the task in the side panel instead of the full page. */
   onOpenTask?: (task: ProjectTask) => void;
 }
@@ -413,6 +415,7 @@ export function TaskTrackerTable({
   slim = false,
   hideLegend = false,
   colorKey = "default",
+  projectRowColors = false,
   onOpenTask,
 }: TaskTrackerTableProps) {
   const [activeCommentPopover, setActiveCommentPopover] = useState<number | null>(null);
@@ -550,6 +553,17 @@ export function TaskTrackerTable({
     setRowOrder(next);
     try { localStorage.setItem(ROW_ORDER_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
+
+  // Light tint per project, in order of first appearance; alpha keeps it readable in light and dark mode.
+  const projectTint = useMemo(() => {
+    const m = new Map<string, string>();
+    if (!projectRowColors) return m;
+    sortedTasks.forEach((t) => {
+      const k = String(t.project?.id ?? t.project?.name ?? `t${t.id}`);
+      if (!m.has(k)) m.set(k, `hsl(${(m.size * 47) % 360} 75% 55% / 0.13)`);
+    });
+    return m;
+  }, [sortedTasks, projectRowColors]);
 
   const perPage = pageSize;
   const totalPages = Math.ceil(sortedTasks.length / perPage);
@@ -705,7 +719,8 @@ export function TaskTrackerTable({
               return (
                 <React.Fragment key={task.id}>
                 <tr
-                  className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group ${dragId === task.id ? "opacity-40" : ""}`}
+                  style={projectRowColors ? { backgroundColor: projectTint.get(String(task.project?.id ?? task.project?.name ?? `t${task.id}`)) } : undefined}
+                  className={`${projectRowColors ? "hover:brightness-95" : "hover:bg-slate-50/70 dark:hover:bg-slate-800/40"} transition-colors group ${dragId === task.id ? "opacity-40" : ""}`}
                   onDragOver={canReorder && dragId !== null ? (e) => e.preventDefault() : undefined}
                   onDrop={canReorder && dragId !== null ? (e) => { e.preventDefault(); moveRow(dragId, task.id); setDragId(null); } : undefined}
                 >
