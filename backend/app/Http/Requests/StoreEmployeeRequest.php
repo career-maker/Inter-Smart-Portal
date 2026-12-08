@@ -25,7 +25,7 @@ class StoreEmployeeRequest extends FormRequest
 
     public function rules(): array
     {
-        $employeeCodeRule = ['nullable', 'string', 'max:50'];
+        $employeeCodeRule = ['required', 'string', 'max:50'];
 
         // Only add unique rule if employee_code is provided and not empty
         if ($this->filled('employee_code')) {

@@ -31,7 +31,7 @@ class UpdateEmployeeRequest extends FormRequest
         $userId = $this->route('employee');
 
         return [
-            'employee_code'              => ['sometimes', 'nullable', 'string', 'max:50', Rule::unique('users', 'employee_code')->ignore($userId)],
+            'employee_code'              => ['sometimes', 'required', 'string', 'max:50', Rule::unique('users', 'employee_code')->ignore($userId)],
             'first_name'                 => ['sometimes', 'nullable', 'string', 'max:100'],
             'last_name'                  => ['sometimes', 'nullable', 'string', 'max:100'],
             'email'                      => ['sometimes', 'nullable', 'email', Rule::unique('users')->ignore($userId)],
