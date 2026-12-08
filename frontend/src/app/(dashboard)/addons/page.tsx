@@ -342,7 +342,7 @@ export default function PmAddonsPage() {
                           lineHeight: "20px",
                           fontWeight: 600,
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color, #00806E)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
                       >
                         <Settings2 className="w-4 h-4 !text-white" />
                         <span className="!text-white">Configure Policy Management</span>
@@ -371,7 +371,7 @@ export default function PmAddonsPage() {
                           lineHeight: "20px",
                           fontWeight: 600,
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color, #00806E)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
                       >
                         <Settings2 className="w-4 h-4 !text-white" />
                         <span className="!text-white">Configure Email Management</span>
@@ -416,7 +416,7 @@ export default function PmAddonsPage() {
                           lineHeight: "20px",
                           fontWeight: 600,
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color, #00806E)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color)] hover:opacity-90 !text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
                       >
                         <Settings2 className="w-4 h-4 !text-white" />
                         <span className="!text-white">Configure Permissions</span>
@@ -522,7 +522,7 @@ export default function PmAddonsPage() {
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Content Cleanup</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Find and delete anything users created: one item, many items, or everything from a user or department.</p>
               <div className="flex justify-end">
-                <Link href="/addons/content-cleanup" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color, #00806E)] hover:opacity-90 text-white text-[13px] font-semibold">
+                <Link href="/addons/content-cleanup" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color)] hover:opacity-90 text-white text-[13px] font-semibold">
                   <Settings2 className="w-4 h-4 text-white" /><span>Open Content Cleanup</span>
                 </Link>
               </div>
@@ -561,7 +561,7 @@ export default function PmAddonsPage() {
               <div className="flex justify-end pt-1">
                 <Link
                   href="/addons/storage"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color, #00806E)] hover:opacity-90 text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--portal-primary-color)] hover:opacity-90 text-white text-[13px] leading-[20px] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <Settings2 className="w-4 h-4 text-white" />
                   <span>Configure Storage & Retention</span>
