@@ -37,7 +37,7 @@ import { EditTaskModal } from "@/components/project-management/EditTaskModal";
 import { PriorityLegend } from "@/components/project-management/priorityPalette";
 import { getTaskOverdueInfo } from "@/utils/taskOverdue";
 import { TaskTrackerTable } from "@/components/project-management/TaskTrackerTable";
-import { TeamFilterSelector } from "@/components/project-management/TeamFilterSelector";
+import { TeamTabs, teamColor } from "@/components/project-management/TeamTabs";
 import { CreateTaskModal } from "@/components/project-management/CreateTaskModal";
 import { DailyReportModal } from "@/components/project-management/DailyReportModal";
 import { ImportTasksModal } from "@/components/project-management/ImportTasksModal";
@@ -105,7 +105,13 @@ export default function AllTasksPage() {
     setEmpOrder(next);
     try { localStorage.setItem("pm_employee_order", JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
-  const [viewMode, setViewMode] = useState<"grouped" | "flat" | "board">("grouped");
+  const [viewMode, setViewMode] = useState<"grouped" | "flat" | "board" | "project">("grouped");
+  // Users who see every team start on the project-wise view (once; their own pick wins after)
+  const [defaultedView, setDefaultedView] = useState(false);
+  useEffect(() => {
+    if (canViewCrossTeam && !defaultedView) { setViewMode("project"); setDefaultedView(true); }
+  }, [canViewCrossTeam, defaultedView]);
+  const [teamList, setTeamList] = useState<Array<{ id: number; name: string }>>([]);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -357,6 +363,21 @@ export default function AllTasksPage() {
     });
   }, [rawList, selectedTeamId]);
 
+  // Project-wise grouping (tasksList is already limited to the selected team tab)
+  const tabColor = useMemo(() => {
+    const i = teamList.findIndex((t) => t.id === selectedTeamId);
+    return i >= 0 ? teamColor(i) : "#64748b";
+  }, [teamList, selectedTeamId]);
+  const projectGroups = useMemo(() => {
+    const m = new Map<string, { key: string; name: string; tasks: ProjectTask[] }>();
+    tasksList.forEach((t) => {
+      const key = t.project?.id ? String(t.project.id) : "none";
+      if (!m.has(key)) m.set(key, { key, name: t.project?.name || "No project", tasks: [] });
+      m.get(key)!.tasks.push(t);
+    });
+    return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [tasksList]);
+
   // Group tasks by team member for Team Leads
   const { employeeGroups, unassignedTasks, oldEmployeeGroups } = useMemo(() => {
     // Resigned / Terminated people, and names from the old tracker that have no account here
@@ -500,16 +521,24 @@ export default function AllTasksPage() {
         {/* Action Controls */}
         <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
           {/* Team selector for Super Admin or users with Cross-Team Permission */}
-          {canViewCrossTeam && (
-            <TeamFilterSelector
-              selectedTeamId={selectedTeamId}
-              onSelectTeam={setSelectedTeamId}
-            />
-          )}
 
           {/* View Mode Toggle (Grouped by Employee vs Flat List) */}
           {canEditTasks && (
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+              {canViewCrossTeam && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("project")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 max-sm:min-h-11 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    viewMode === "project"
+                      ? "bg-white dark:bg-slate-900 text-[#00806E] dark:text-purple-300 shadow-sm"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>By Project</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setViewMode("grouped")}
@@ -549,7 +578,7 @@ export default function AllTasksPage() {
             </div>
           )}
 
-          {canEditTasks && viewMode !== "flat" && (
+          {canEditTasks && viewMode !== "flat" && viewMode !== "project" && (
             <button
               type="button"
               onClick={() => setArrange((v) => !v)}
@@ -626,6 +655,18 @@ export default function AllTasksPage() {
           )}
         </div>
       </div>
+
+      {canViewCrossTeam && (
+        <TeamTabs
+          selectedTeamId={selectedTeamId}
+          onSelectTeam={setSelectedTeamId}
+          onLoaded={(ts) => {
+            setTeamList(ts);
+            // Start on the first team (the view shows one team's tasks at a time)
+            setSelectedTeamId((cur) => (cur === "all" && ts.length ? ts[0].id : cur));
+          }}
+        />
+      )}
 
       {/* ── Filters & Search Header ── */}
       <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm space-y-4 relative z-30">
@@ -810,6 +851,49 @@ export default function AllTasksPage() {
           onPriority={(t, p) => handleQuickPriorityChange(t.id, p)}
           onUpdated={(u) => setTasksData((prev) => (prev ? { ...prev, data: prev.data.map((x) => (x.id === u.id ? { ...x, ...u } : x)) } : prev))}
         />
+        </div>
+      ) : viewMode === "project" && canEditTasks ? (
+        /* ══════════════════════════════════════════════════════════════════
+           PROJECT-WISE VIEW: one table per project for the selected team tab
+           ══════════════════════════════════════════════════════════════════ */
+        <div className="space-y-6 min-w-0">
+          <PriorityLegend />
+          {projectGroups.length === 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              No tasks match the selected team and filters.
+            </div>
+          )}
+          {projectGroups.map((g) => (
+            <div
+              key={g.key}
+              style={{ borderTopColor: tabColor, borderTopWidth: 4 }}
+              className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/90 dark:border-slate-800">
+                <span className="font-semibold text-sm text-slate-900 dark:text-white">{g.name}</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {g.tasks.length} {g.tasks.length === 1 ? "Task" : "Tasks"}
+                </span>
+              </div>
+              <TaskTrackerTable
+                colorKey={`p${g.key}`}
+                slim={!allCols}
+                hideLegend
+                onOpenTask={(t) => setOpenTaskId(t.id)}
+                tasks={g.tasks}
+                canEdit={canEditTasks}
+                onStatusChange={handleQuickStatusChange}
+                onPriorityChange={handleQuickPriorityChange}
+                onDateChange={handleQuickDateChange}
+                onDuplicateTask={handleDuplicateTask}
+                onDeleteTask={handleDeleteTask}
+                onUpdatesChange={handleUpdatesChange}
+                onTaskEdit={handleTaskEdit}
+                updatingTaskId={updatingTaskId}
+                showAssigneesCol={true}
+              />
+            </div>
+          ))}
         </div>
       ) : viewMode === "grouped" && canEditTasks ? (
         /* ══════════════════════════════════════════════════════════════════
