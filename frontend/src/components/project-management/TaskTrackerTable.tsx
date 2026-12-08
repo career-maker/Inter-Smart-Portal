@@ -1052,7 +1052,7 @@ export function TaskTrackerTable({
               {slim && open.has(task.id) && (
                 <tr className="bg-slate-50/70 dark:bg-slate-800/30">
                   <td />
-                  <td colSpan={13} className="px-3 py-3">
+                  <td colSpan={cols.length - 1} className="px-3 py-3">
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-3 xl:grid-cols-6">
                       {([
                         ["Coordinator", pcName],
