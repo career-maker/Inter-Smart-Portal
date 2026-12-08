@@ -259,6 +259,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/profile-requests", label: "Profile Approvals" },
       { href: "/reports",        label: "Reports" },
       { href: "/audit-logs",     label: "Audit Logs" },
+      { href: "/biometric-unmatched", label: "Unmatched eSSL Codes" },
       { href: "/settings",       label: "Settings" },
     ],
   },

@@ -200,6 +200,17 @@ class EmployeeController extends Controller
         return true;
     }
 
+    /** eSSL codes that punched but belong to no portal employee (Super Admin only, route-guarded). */
+    public function biometricUnmatched()
+    {
+        $known = User::whereNotNull('employee_code')->pluck('employee_code')->all();
+        $rows = \DB::table('biometric_events')
+            ->select('employee_code', \DB::raw('count(*) as punches'), \DB::raw('min(local_punch_time) as first_punch'), \DB::raw('max(local_punch_time) as last_punch'))
+            ->whereNotIn('employee_code', $known)
+            ->groupBy('employee_code')->orderByDesc('last_punch')->get();
+        return response()->json(['data' => $rows]);
+    }
+
     public function index(Request $request)
     {
         $query = User::with(['team', 'roles']);

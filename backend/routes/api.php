@@ -93,6 +93,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::get('settings', [\App\Http\Controllers\Api\SystemSettingController::class, 'index']);
         Route::post('settings', [\App\Http\Controllers\Api\SystemSettingController::class, 'store']);
         Route::get('audit-logs', [\App\Http\Controllers\Api\AuditLogController::class, 'index']);
+        Route::get('biometric-unmatched', [\App\Http\Controllers\Api\EmployeeController::class, 'biometricUnmatched']);
         Route::get('access-settings', [\App\Http\Controllers\Api\AccessSettingsController::class, 'show']);
         Route::post('access-settings', [\App\Http\Controllers\Api\AccessSettingsController::class, 'update']);
         Route::post('access-settings/reset', [\App\Http\Controllers\Api\AccessSettingsController::class, 'reset']);
