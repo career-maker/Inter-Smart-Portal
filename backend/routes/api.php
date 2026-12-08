@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\AuthController;
 
 Route::get('ping', [\App\Http\Controllers\Api\MaintenanceController::class, 'ping']);
 
+// Public: scanned from the QR code on an exported daily-report image (unguessable id, read-only)
+Route::get('public/daily-reports/{publicId}', [\App\Http\Controllers\Api\DailyReportShareController::class, 'show'])->middleware('throttle:60,1');
+
 Route::get('photos/{path}', [\App\Http\Controllers\Api\EmployeeController::class, 'showPhoto'])->where('path', '.*');
 Route::get('storage/{path}', [\App\Http\Controllers\Api\EmployeeController::class, 'showStorageFile'])->where('path', '.*');
 Route::get('hr-policies/{hrPolicy}/download', [\App\Http\Controllers\Api\HrPolicyController::class, 'download']);
@@ -617,6 +620,7 @@ Route::middleware('auth:sanctum')->prefix('project-tasks')->group(function () {
     Route::post('import', [\App\Http\Controllers\Api\ProjectTaskController::class, 'importCSV']);
     Route::post('delete-all', [\App\Http\Controllers\Api\ProjectTaskController::class, 'destroyAll']);
     Route::get('daily-report', [\App\Http\Controllers\Api\ProjectTaskController::class, 'dailyReport']);
+    Route::post('daily-report/share', [\App\Http\Controllers\Api\DailyReportShareController::class, 'store']);
     Route::get('team-members', [\App\Http\Controllers\Api\ProjectTaskController::class, 'getTeamMembers']);
     Route::get('/', [\App\Http\Controllers\Api\ProjectTaskController::class, 'index']);
     Route::get('my', [\App\Http\Controllers\Api\ProjectTaskController::class, 'my']);

@@ -26,6 +26,10 @@ import {
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { Portal } from "@/components/ui/portal";
+import { QRCodeSVG } from "qrcode.react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const REPORT_BASE_URL = "https://www.workplace.intersmart.in/tracker-report";
 
 export interface DailyReportModalProps {
   isOpen: boolean;
@@ -65,6 +69,7 @@ export function DailyReportModal({
   const [imageGenerating, setImageGenerating] = useState<boolean>(false);
   const [imageCopied, setImageCopied] = useState<boolean>(false);
 
+  const [shareError, setShareError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Set default report type based on role whenever modal opens or role is detected
@@ -274,482 +279,312 @@ export function DailyReportModal({
     return text;
   };
 
-  // Generate Image Report Canvas (High Resolution 2x - Clean Light Theme Enterprise Table)
-  const generateImageReport = () => {
+  const reportTitleText = (): string =>
+      reportType === "my_tomorrow" ? "Tomorrow's Work Schedule"
+      : reportType === "tomorrow_team" ? "Team Tomorrow's Schedule"
+      : reportType === "full_tracker" ? "Team Full Task Tracker"
+      : reportType === "individual_member"
+        ? isToday ? "Individual Member Today's Report" : isFutureDate ? "Individual Member Work Schedule" : "Individual Member Daily Report"
+      : isSingleMemberScope
+        ? isToday ? "Today's Work Report" : isFutureDate ? "Work Schedule for the Day" : "Daily Work Report"
+      : isToday ? "Team Today's Work Report" : isFutureDate ? "Team Work Schedule for the Day" : "Team Daily Work Report";
+
+  // Generate Image Report (canvas, 3x). Editorial layout: hairline rows, no emoji, tracked caps labels.
+  const generateImageReport = async () => {
     if (!reportData) return;
     setImageGenerating(true);
+    setShareError(null);
 
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
+    // Server builds + stores the report and returns a unique id; the image is drawn from that exact copy so QR page == image.
+    let rd: any, publicId: string;
+    try {
+      const res = await api.post("/project-tasks/daily-report/share", {
+        date: selectedDate,
+        report_type: reportType,
+        include_time_tracking: includeTimeTracking ? 1 : 0,
+        title: reportTitleText(),
+        ...(selectedTeamId && !isEmployee ? { team_id: selectedTeamId } : {}),
+        ...(reportType === "individual_member" && !isEmployee && selectedUserId ? { user_id: selectedUserId } : {}),
+      });
+      rd = res.data.data;
+      publicId = res.data.public_id;
+    } catch (e) {
+      console.error("Report share failed", e);
+      setShareError("Could not create the verified report image. Please try again.");
       setImageGenerating(false);
       return;
     }
+    const verifyUrl = `${REPORT_BASE_URL}/${publicId}`;
 
-    const scale = 2; // High-res retina scale
-    const width = 880;
-    const marginX = 36;
-    const tableWidth = width - marginX * 2; // 808px
+    // Make sure the web font is ready before measuring/drawing, else canvas silently falls back.
+    try {
+      await Promise.all(["400", "500", "600", "700"].map((w) => document.fonts.load(`${w} 12px Inter`)));
+    } catch { /* fall back to system stack */ }
 
-    // Column widths: # (40px), Task (356px), Priority (68px), Schedule (162px), Status (182px)
-    const colWidths = [40, 356, 68, 162, 182];
-    const colX = [
-      marginX,
-      marginX + colWidths[0],
-      marginX + colWidths[0] + colWidths[1],
-      marginX + colWidths[0] + colWidths[1] + colWidths[2],
-      marginX + colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3],
-    ];
+    const FONT = `Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif`;
+    const f = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
+    const INK = "#0b1220", TEXT = "#334155", MUTED = "#64748b", FAINT = "#94a3b8";
+    const LINE = "#e5e9f0", HAIR = "#eef1f6", BRAND = "#00806E", BRAND_TINT = "#e6f3f1";
 
-    const memberReports = reportData.member_reports || [];
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { setImageGenerating(false); return; }
 
-    // Calculate dynamic canvas height
-    let estimatedHeight = 180; // Header & metrics
-    if (includeTimeTracking) estimatedHeight += 48;
+    const scale = 3;
+    const width = 1000;
+    const mx = 48;
+    const tw = width - mx * 2; // 904
+    const colWidths = [40, 366, 96, 200, 202];
+    const colX: number[] = [];
+    colWidths.reduce((acc, w) => { colX.push(acc); return acc + w; }, mx);
 
+    const memberReports = rd.member_reports || [];
+    const ROW_H = 68, TH_H = 34, BANNER_H = 52, MEMBER_GAP = 30, TT_H = 36;
+
+    // ── height ──
+    let H = 132 + 84 + 28; // header + KPI strip + gap
     if (isSingleMemberScope) {
-      const tasks = memberReports[0]?.tasks || reportData.tasks || [];
-      const rowH = 58;
-      estimatedHeight += 38; // Table header
-      estimatedHeight += Math.max(1, tasks.length) * rowH;
-      estimatedHeight += 60; // Bottom footer
+      const n = Math.max(1, (memberReports[0]?.tasks || rd.tasks || []).length);
+      if (includeTimeTracking) H += TT_H + 14;
+      H += TH_H + n * ROW_H;
     } else {
       memberReports.forEach((m: any) => {
-        estimatedHeight += 38; // Member banner
-        estimatedHeight += 32; // Table header
-        const tCount = m.tasks?.length || 1;
-        estimatedHeight += tCount * 56;
-        if (includeTimeTracking) estimatedHeight += 24;
-        estimatedHeight += 16; // Member bottom spacing
+        H += BANNER_H + TH_H + Math.max(1, m.tasks?.length || 0) * ROW_H + MEMBER_GAP;
+        if (includeTimeTracking) H += TT_H;
       });
-      estimatedHeight += 60; // Bottom footer
     }
+    H += 150; // footer with QR
 
     canvas.width = width * scale;
-    canvas.height = estimatedHeight * scale;
+    canvas.height = Math.ceil(H * scale);
     ctx.scale(scale, scale);
+    ctx.textBaseline = "alphabetic";
+    ctx.imageSmoothingQuality = "high";
 
-    // 1. Crisp White Background
+    // ── helpers ──
+    const setTrack = (px: number) => { if ("letterSpacing" in ctx) (ctx as any).letterSpacing = `${px}px`; };
+    const rr = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+    const hline = (y: number, color = LINE, x1 = mx, x2 = mx + tw) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x1, Math.round(y) + 0.5); ctx.lineTo(x2, Math.round(y) + 0.5); ctx.stroke();
+    };
+    const dot = (x: number, y: number, r: number, color: string) => {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    };
+    const text = (s: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = "left", track = 0) => {
+      ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; setTrack(track);
+      ctx.fillText(s, x, y); setTrack(0); ctx.textAlign = "left";
+    };
+    const fit = (s: string, maxW: number, font: string) => {
+      ctx.font = font; setTrack(0);
+      if (ctx.measureText(s).width <= maxW) return s;
+      let out = s;
+      while (out.length > 1 && ctx.measureText(out + "…").width > maxW) out = out.slice(0, -1);
+      return out.trimEnd() + "…";
+    };
+
+    // ── background + brand bar ──
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, width, estimatedHeight);
+    ctx.fillRect(0, 0, width, H);
+    ctx.fillStyle = BRAND;
+    ctx.fillRect(0, 0, width, 6);
 
-    // Top Brand Accent Bar (Corporate Royal Purple)
-    ctx.fillStyle = "#00806E";
-    ctx.fillRect(0, 0, width, 5);
+    // ── header ──
+    text("INTER SMART WORKPLACE", mx, 46, f(700, 11), BRAND, "left", 1.6);
 
-    // 2. Header Section
-    // Brand Tag
-    ctx.fillStyle = "#00806E";
-    ctx.font = "bold 11px Inter, sans-serif";
-    ctx.fillText("INTER SMART WORKPLACE", marginX, 30);
+    const reportTitle = reportTitleText();
+    text(reportTitle, mx, 80, f(700, 28), INK);
 
-    // Report Title — adapts to selected date: today vs future vs past
-    const reportTitle =
-      reportType === "my_tomorrow"
-        ? "TOMORROW'S WORK SCHEDULE"
-        : reportType === "tomorrow_team"
-        ? "TEAM TOMORROW'S SCHEDULE"
-        : reportType === "full_tracker"
-        ? "TEAM FULL TASK TRACKER"
-        : reportType === "individual_member"
-        ? isToday
-          ? "INDIVIDUAL MEMBER TODAY'S REPORT"
-          : isFutureDate
-          ? "INDIVIDUAL MEMBER WORK SCHEDULE"
-          : "INDIVIDUAL MEMBER DAILY REPORT"
-        : isSingleMemberScope
-        ? isToday
-          ? "TODAY'S WORK REPORT"
-          : isFutureDate
-          ? "WORK SCHEDULE FOR THE DAY"
-          : "DAILY WORK REPORT"
-        : isToday
-        ? "TEAM TODAY'S WORK REPORT"
-        : isFutureDate
-        ? "TEAM WORK SCHEDULE FOR THE DAY"
-        : "TEAM DAILY WORK REPORT";
-
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 20px Inter, sans-serif";
-    ctx.fillText(reportTitle, marginX, 54);
-
-    // Subtitle / Date & Scope
-    ctx.fillStyle = "#64748b";
-    ctx.font = "12px Inter, sans-serif";
-    const dateFormatted = format(parseISO(reportData.date || selectedDate), "EEEE, dd MMMM yyyy");
+    const dateObj = parseISO(rd.date || selectedDate);
     const entityName = isSingleMemberScope
-      ? `${reportData.member_reports?.[0]?.name || loggedInUserName}  •  ${reportData.team?.name || "Inter Smart"}`
-      : `${reportData.team?.name || "Department"}  •  Inter Smart Portal`;
-    ctx.fillText(`${dateFormatted}   |   ${entityName}`, marginX, 74);
+      ? `${rd.member_reports?.[0]?.name || loggedInUserName}  ·  ${rd.team?.name || "Inter Smart"}`
+      : `${rd.team?.name || "Department"}  ·  Inter Smart Portal`;
+    text(entityName, mx, 104, f(500, 13), MUTED);
 
-    // Right Side Confidential / Official Stamp
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.fillStyle = "#f8fafc";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(width - marginX - 140, 24, 140, 48);
-    ctx.fillRect(width - marginX - 140, 24, 140, 48);
+    // right: big date
+    text(format(dateObj, "dd MMM yyyy"), width - mx, 76, f(700, 22), INK, "right");
+    text(format(dateObj, "EEEE").toUpperCase(), width - mx, 98, f(600, 11), MUTED, "right", 1.6);
 
-    ctx.fillStyle = "#00806E";
-    ctx.font = "bold 9px Inter, sans-serif";
-    ctx.fillText("OFFICIAL REPORT", width - marginX - 128, 42);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "9px Inter, sans-serif";
-    ctx.fillText("VERIFIED ACCURACY", width - marginX - 128, 58);
+    hline(122, LINE);
 
-    // 3. Summary Metric Grid (Clean rectangular data boxes, NO pill shapes)
-    const summary = reportData.summary || {};
-    const kpiY = 92;
-    const kpiH = 50;
-    const kpiGap = 10;
-    const kpiW = (tableWidth - kpiGap * 4) / 5; // ~153.6px
-
+    // ── KPI strip ──
+    const summary = rd.summary || {};
+    const kpiY = 144, kpiH = 76;
     const metrics = [
-      { label: "TOTAL TASKS", val: summary.total_tasks || 0, topColor: "#64748b", valColor: "#0f172a" },
-      { label: "COMPLETED", val: summary.completed || 0, topColor: "#059669", valColor: "#059669" },
-      { label: "IN PROGRESS", val: summary.in_progress || 0, topColor: "#2563eb", valColor: "#2563eb" },
-      { label: "PENDING", val: summary.pending || 0, topColor: "#7c3aed", valColor: "#7c3aed" },
-      { label: "OVERDUE", val: summary.overdue || 0, topColor: "#dc2626", valColor: "#dc2626" },
+      { label: "TOTAL TASKS", val: summary.total_tasks || 0, color: INK, dot: "#475569" },
+      { label: "COMPLETED", val: summary.completed || 0, color: "#047857", dot: "#10b981" },
+      { label: "IN PROGRESS", val: summary.in_progress || 0, color: "#1d4ed8", dot: "#3b82f6" },
+      { label: "PENDING", val: summary.pending || 0, color: "#6d28d9", dot: "#8b5cf6" },
+      { label: "OVERDUE", val: summary.overdue || 0, color: "#b91c1c", dot: "#ef4444" },
     ];
-
-    metrics.forEach((m, idx) => {
-      const kx = marginX + idx * (kpiW + kpiGap);
-
-      // Box background & border
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(kx, kpiY, kpiW, kpiH);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(kx, kpiY, kpiW, kpiH);
-
-      // Top colored indicator line
-      ctx.fillStyle = m.topColor;
-      ctx.fillRect(kx, kpiY, kpiW, 3);
-
-      // Metric Label
-      ctx.fillStyle = "#64748b";
-      ctx.font = "bold 9px Inter, sans-serif";
-      ctx.fillText(m.label, kx + 10, kpiY + 18);
-
-      // Metric Value
-      ctx.fillStyle = m.valColor;
-      ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText(String(m.val), kx + 10, kpiY + 41);
+    ctx.fillStyle = "#f7f9fc"; rr(mx, kpiY, tw, kpiH, 12); ctx.fill();
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; rr(mx + 0.5, kpiY + 0.5, tw - 1, kpiH - 1, 12); ctx.stroke();
+    const kw = tw / metrics.length;
+    metrics.forEach((m, i) => {
+      const kx = mx + i * kw;
+      if (i > 0) { ctx.strokeStyle = LINE; ctx.beginPath(); ctx.moveTo(Math.round(kx) + 0.5, kpiY + 16); ctx.lineTo(Math.round(kx) + 0.5, kpiY + kpiH - 16); ctx.stroke(); }
+      dot(kx + 26, kpiY + 24, 3.5, m.dot);
+      text(m.label, kx + 36, kpiY + 28, f(600, 10), MUTED, "left", 1.2);
+      text(String(m.val), kx + 24, kpiY + 60, f(700, 28), m.color);
     });
 
-    let currentY = 158;
+    let y = kpiY + kpiH + 28;
 
-    // Helper: Draw Table Header with Column Borders
-    const drawTableHeader = (y: number, h = 32) => {
-      // Header background
-      ctx.fillStyle = "#f1f5f9";
-      ctx.fillRect(marginX, y, tableWidth, h);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(marginX, y, tableWidth, h);
-
-      // Vertical Column Dividers
-      for (let i = 1; i < colX.length; i++) {
-        ctx.beginPath();
-        ctx.moveTo(colX[i], y);
-        ctx.lineTo(colX[i], y + h);
-        ctx.stroke();
-      }
-
-      // Column Header Labels
-      ctx.fillStyle = "#334155";
-      ctx.font = "bold 10px Inter, sans-serif";
-
-      // Col 1: #
-      ctx.textAlign = "center";
-      ctx.fillText("#", colX[0] + colWidths[0] / 2, y + 20);
-
-      // Col 2: TASK & DELIVERABLE
-      ctx.textAlign = "left";
-      ctx.fillText("TASK & DELIVERABLE", colX[1] + 10, y + 20);
-
-      // Col 3: PRIORITY
-      ctx.textAlign = "center";
-      ctx.fillText("PRIORITY", colX[2] + colWidths[2] / 2, y + 20);
-
-      // Col 4: SCHEDULE
-      ctx.textAlign = "left";
-      ctx.fillText("SCHEDULE / TIMELINE", colX[3] + 10, y + 20);
-
-      // Col 5: STATUS & REMARKS
-      ctx.fillText("STATUS & REMARKS", colX[4] + 10, y + 20);
-      ctx.textAlign = "left";
+    // ── table pieces ──
+    const drawTableHeader = (yy: number) => {
+      const base = yy + 22;
+      text("#", colX[0] + colWidths[0] / 2, base, f(600, 10), FAINT, "center", 1);
+      text("TASK / DELIVERABLE", colX[1], base, f(600, 10), FAINT, "left", 1.2);
+      text("PRIORITY", colX[2], base, f(600, 10), FAINT, "left", 1.2);
+      text("TIMELINE", colX[3], base, f(600, 10), FAINT, "left", 1.2);
+      text("STATUS", colX[4], base, f(600, 10), FAINT, "left", 1.2);
+      hline(yy + TH_H, LINE);
     };
 
-    // Helper: Draw Single Table Row with Column Borders
-    const drawTableRow = (t: any, index: number, y: number, h = 58) => {
-      const isEven = index % 2 === 0;
-      ctx.fillStyle = isEven ? "#ffffff" : "#f8fafc";
-      ctx.fillRect(marginX, y, tableWidth, h);
+    const drawRow = (t: any, index: number, yy: number) => {
+      const top = yy, mid = yy + ROW_H / 2;
+      if (index % 2 === 1) { ctx.fillStyle = "#fafbfd"; ctx.fillRect(mx, top, tw, ROW_H); }
 
-      // Outer row box
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(marginX, y, tableWidth, h);
+      // #
+      text(String(index + 1), colX[0] + colWidths[0] / 2, mid + 4, f(600, 12), FAINT, "center");
 
-      // Vertical Column Grid Lines
-      for (let i = 1; i < colX.length; i++) {
-        ctx.beginPath();
-        ctx.moveTo(colX[i], y);
-        ctx.lineTo(colX[i], y + h);
-        ctx.stroke();
-      }
+      // task: project (brand caps), title, note
+      const taskW = colWidths[1] - 24;
+      text(fit(String(t.project_name || "Project").toUpperCase(), taskW, f(600, 10)), colX[1], top + 23, f(600, 10), BRAND, "left", 0.6);
+      text(fit(t.title || "Task", taskW, f(600, 14)), colX[1], top + 42, f(600, 14), INK);
+      const note = t.current_updates || t.description;
+      text(fit(note ? String(note).replace(/\s+/g, " ") : `Task ID  #${t.id || "—"}`, taskW, f(400, 11)), colX[1], top + 58, f(400, 11), note ? MUTED : FAINT);
 
-      // Col 1: Index Number
-      ctx.fillStyle = "#64748b";
-      ctx.font = "bold 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(String(index + 1), colX[0] + colWidths[0] / 2, y + 32);
-      ctx.textAlign = "left";
+      // priority: dot + label
+      const pty = String(t.priority || "Medium");
+      const pc = pty === "Critical" ? "#dc2626" : pty === "High" ? "#ea580c" : pty === "Medium" ? "#d97706" : "#16a34a";
+      dot(colX[2] + 4, mid, 4, pc);
+      text(pty, colX[2] + 16, mid + 4, f(600, 12), TEXT);
 
-      // Col 2: Project Tag & Task Title
-      const projTag = `[${t.project_name || "Project"}] `;
-      ctx.fillStyle = "#00806E";
-      ctx.font = "bold 11px Inter, sans-serif";
-      ctx.fillText(projTag, colX[1] + 10, y + 22);
+      // timeline: label + value rows
+      const rows: [string, string, string][] = [["Start", formatShortDate(t.start_date), TEXT], ["Due", formatShortDate(t.due_date), INK]];
+      if (t.actual_completion_date) rows.push(["Done", formatShortDate(t.actual_completion_date), "#047857"]);
+      const gap = 16, ty0 = mid - ((rows.length - 1) * gap) / 2 + 4;
+      rows.forEach(([lab, val, col], i) => {
+        text(lab.toUpperCase(), colX[3], ty0 + i * gap, f(600, 9), FAINT, "left", 0.8);
+        text(val, colX[3] + 44, ty0 + i * gap, f(lab === "Due" ? 600 : 500, 12), col);
+      });
 
-      const tagWidth = ctx.measureText(projTag).width;
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 11px Inter, sans-serif";
-
-      // Truncate task title if too wide for column
-      let titleStr = t.title || "Task";
-      const maxTitleW = colWidths[1] - tagWidth - 20;
-      if (ctx.measureText(titleStr).width > maxTitleW) {
-        while (ctx.measureText(titleStr + "...").width > maxTitleW && titleStr.length > 5) {
-          titleStr = titleStr.substring(0, titleStr.length - 1);
-        }
-        titleStr += "...";
-      }
-      ctx.fillText(titleStr, colX[1] + 10 + tagWidth, y + 22);
-
-      // Secondary note or update (if any)
-      if (t.current_updates || t.description) {
-        const noteStr = t.current_updates || t.description;
-        ctx.fillStyle = "#64748b";
-        ctx.font = "10px Inter, sans-serif";
-        let subNote = `↳ Updates: ${noteStr}`;
-        if (ctx.measureText(subNote).width > colWidths[1] - 20) {
-          subNote = subNote.substring(0, 48) + "...";
-        }
-        ctx.fillText(subNote, colX[1] + 10, y + 42);
-      } else {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px Inter, sans-serif";
-        ctx.fillText(`ID: #${t.id || "—"}`, colX[1] + 10, y + 42);
-      }
-
-      // Col 3: Priority (Square badge with clean border)
-      const pty = t.priority || "Medium";
-      const isHigh = pty === "High" || pty === "Critical";
-      const isMed = pty === "Medium";
-      const ptyBg = isHigh ? "#fef2f2" : isMed ? "#fffbeb" : "#f8fafc";
-      const ptyBorder = isHigh ? "#fca5a5" : isMed ? "#fde68a" : "#cbd5e1";
-      const ptyColor = isHigh ? "#b91c1c" : isMed ? "#b45309" : "#475569";
-
-      const ptyBoxW = 46;
-      const ptyBoxH = 20;
-      const ptyBoxX = colX[2] + (colWidths[2] - ptyBoxW) / 2;
-      const ptyBoxY = y + 19;
-
-      ctx.fillStyle = ptyBg;
-      ctx.fillRect(ptyBoxX, ptyBoxY, ptyBoxW, ptyBoxH);
-      ctx.strokeStyle = ptyBorder;
-      ctx.strokeRect(ptyBoxX, ptyBoxY, ptyBoxW, ptyBoxH);
-
-      ctx.fillStyle = ptyColor;
-      ctx.font = "bold 9px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(pty.toUpperCase(), ptyBoxX + ptyBoxW / 2, ptyBoxY + 14);
-      ctx.textAlign = "left";
-
-      // Col 4: Schedule / Timeline
-      ctx.fillStyle = "#475569";
-      ctx.font = "10px Inter, sans-serif";
-      ctx.fillText(`Start: ${formatShortDate(t.start_date)}`, colX[3] + 10, y + 21);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 10px Inter, sans-serif";
-      ctx.fillText(`Due:   ${formatShortDate(t.due_date)}`, colX[3] + 10, y + 36);
-
-      if (t.actual_completion_date) {
-        ctx.fillStyle = "#059669";
-        ctx.font = "10px Inter, sans-serif";
-        ctx.fillText(`Achieved: ${formatShortDate(t.actual_completion_date)}`, colX[3] + 10, y + 50);
-      }
-
-      // Col 5: Status & Deviation Remarks (Square badge)
+      // status pill + remark
       const isComp = t.status === "Completed";
-      const isOvd = t.is_overdue;
-      const statBg = isComp ? "#ecfdf5" : isOvd ? "#fef2f2" : t.status === "In Progress" ? "#eff6ff" : "#f5f3ff";
-      const statBorder = isComp ? "#a7f3d0" : isOvd ? "#fecaca" : t.status === "In Progress" ? "#bfdbfe" : "#ddd6fe";
-      const statColor = isComp ? "#047857" : isOvd ? "#b91c1c" : t.status === "In Progress" ? "#1d4ed8" : "#6d28d9";
-      const statLabel = isComp ? (t.is_completed_overdue ? `COMPLETED WITH OVERDUE (${t.delay_days}d)` : "COMPLETED") : isOvd ? `OVERDUE (${t.delay_days}d)` : t.status.toUpperCase();
+      const isOvd = !!t.is_overdue;
+      const sc = isComp ? { bg: "#e7f6ef", fg: "#047857", dot: "#10b981" }
+        : isOvd ? { bg: "#fdecec", fg: "#b91c1c", dot: "#ef4444" }
+        : t.status === "In Progress" ? { bg: "#e8f0fe", fg: "#1d4ed8", dot: "#3b82f6" }
+        : t.status === "On Hold" ? { bg: "#fdecec", fg: "#b91c1c", dot: "#ef4444" }
+        : { bg: "#f1f3f7", fg: "#475569", dot: "#94a3b8" };
+      const label = String(isComp ? "Completed" : isOvd ? "Overdue" : t.status || "").toUpperCase();
+      ctx.font = f(700, 10); setTrack(0.8);
+      const lw = ctx.measureText(label).width; setTrack(0);
+      const pw = lw + 34, ph = 24, py = top + 15;
+      ctx.fillStyle = sc.bg; rr(colX[4], py, pw, ph, 12); ctx.fill();
+      dot(colX[4] + 13, py + ph / 2, 3, sc.dot);
+      text(label, colX[4] + 23, py + 16, f(700, 10), sc.fg, "left", 0.8);
 
-      ctx.font = "bold 9px Inter, sans-serif";
-      const statW = ctx.measureText(statLabel).width + 16;
-      const statBoxY = y + 14;
+      let remark = "", rc = MUTED;
+      if (t.is_completed_overdue) { remark = `Completed late  ·  +${t.delay_days}d`; rc = "#b91c1c"; }
+      else if (isOvd) { remark = `${t.delay_days}d past due`; rc = "#b91c1c"; }
+      else if (t.deviation) { remark = String(t.deviation); rc = "#b45309"; }
+      else if (isComp) { remark = "Delivered on time"; rc = "#047857"; }
+      if (remark) text(fit(remark, colWidths[4] - 8, f(500, 11)), colX[4], top + 56, f(500, 11), rc);
 
-      ctx.fillStyle = statBg;
-      ctx.fillRect(colX[4] + 10, statBoxY, statW, 20);
-      ctx.strokeStyle = statBorder;
-      ctx.strokeRect(colX[4] + 10, statBoxY, statW, 20);
-
-      ctx.fillStyle = statColor;
-      ctx.fillText(statLabel, colX[4] + 18, statBoxY + 14);
-
-      // Line 2 Remarks
-      if (t.is_overdue || t.is_completed_overdue) {
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 9px Inter, sans-serif";
-        ctx.fillText(`⚠️ Deviated (+${t.delay_days}d delay)`, colX[4] + 10, y + 48);
-      } else if (t.deviation) {
-        ctx.fillStyle = "#d97706";
-        ctx.font = "bold 9px Inter, sans-serif";
-        ctx.fillText(`⚠️ ${t.deviation}`, colX[4] + 10, y + 48);
-      } else if (isComp) {
-        ctx.fillStyle = "#059669";
-        ctx.font = "9px Inter, sans-serif";
-        ctx.fillText("⚡ On-Time Completion", colX[4] + 10, y + 48);
-      }
+      hline(top + ROW_H, HAIR);
     };
 
-    // Body content: Single Member Scope vs Multi-Member Scope
+    const drawEmpty = (yy: number, msg: string) => {
+      text(msg, mx + tw / 2, yy + ROW_H / 2 + 4, f(500, 12), FAINT, "center");
+      hline(yy + ROW_H, HAIR);
+    };
+
+    const drawTimeBar = (yy: number, tt: any) => {
+      ctx.fillStyle = "#f7f9fc"; rr(mx, yy, tw, TT_H, 8); ctx.fill();
+      text("WORKING TIME", mx + 16, yy + 22, f(700, 10), BRAND, "left", 1.2);
+      text(`In ${tt.check_in}   ·   Out ${tt.check_out}   ·   ${tt.working_hours}  (effective ${tt.effective_hours})`, mx + 128, yy + 22, f(500, 12), TEXT);
+    };
+
+    // ── body ──
     if (isSingleMemberScope) {
       const member = memberReports[0] || {};
-      const tasks = member.tasks || reportData.tasks || [];
-      const targetUserIdForTime = member.user_id || user?.id || 0;
-
-      // Time tracking bar if enabled
-      if (includeTimeTracking && reportData.time_tracking?.[targetUserIdForTime]) {
-        const tt = reportData.time_tracking[targetUserIdForTime];
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(marginX, currentY, tableWidth, 34);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.strokeRect(marginX, currentY, tableWidth, 34);
-
-        ctx.fillStyle = "#00806E";
-        ctx.font = "bold 10px Inter, sans-serif";
-        ctx.fillText("⏱️ TIME TRACKING:", marginX + 12, currentY + 21);
-
-        ctx.fillStyle = "#334155";
-        ctx.font = "10px Inter, sans-serif";
-        ctx.fillText(`Check-in: ${tt.check_in}   |   Check-out: ${tt.check_out}   |   Total Working Hours: ${tt.working_hours} (Effective: ${tt.effective_hours})`, marginX + 130, currentY + 21);
-
-        currentY += 44;
-      }
-
-      // Draw Main Table Header
-      drawTableHeader(currentY, 32);
-      currentY += 32;
-
-      if (tasks.length === 0) {
-        // Empty row with full border
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(marginX, currentY, tableWidth, 48);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.strokeRect(marginX, currentY, tableWidth, 48);
-
-        ctx.fillStyle = "#64748b";
-        ctx.font = "italic 11px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("• No tasks recorded for this date •", marginX + tableWidth / 2, currentY + 28);
-        ctx.textAlign = "left";
-        currentY += 48;
-      } else {
-        tasks.forEach((t: any, idx: number) => {
-          drawTableRow(t, idx, currentY, 58);
-          currentY += 58;
-        });
-      }
+      const tasks = member.tasks || rd.tasks || [];
+      const uid = member.user_id || user?.id || 0;
+      if (includeTimeTracking && rd.time_tracking?.[uid]) { drawTimeBar(y, rd.time_tracking[uid]); y += TT_H + 14; }
+      drawTableHeader(y); y += TH_H;
+      if (tasks.length === 0) { drawEmpty(y, "No tasks recorded for this date"); y += ROW_H; }
+      else tasks.forEach((t: any, i: number) => { drawRow(t, i, y); y += ROW_H; });
     } else {
-      // Team report: Member by member structured tables
       memberReports.forEach((m: any) => {
-        // Member Banner (Clean rectangular box)
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(marginX, currentY, tableWidth, 32);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.strokeRect(marginX, currentY, tableWidth, 32);
+        // member banner: avatar + name + inline stats
+        const initial = String(m.name || "U").trim().charAt(0).toUpperCase();
+        dot(mx + 18, y + 22, 18, BRAND_TINT);
+        text(initial, mx + 18, y + 27, f(700, 14), BRAND, "center");
+        text(String(m.name || ""), mx + 46, y + 20, f(700, 15), INK);
+        text(m.designation || "Member", mx + 46, y + 38, f(500, 11.5), MUTED);
 
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 11px Inter, sans-serif";
-        ctx.fillText(`👤 ${m.name}   (${m.designation || "Member"})`, marginX + 12, currentY + 20);
+        const stats: [string, string, number][] = [
+          [`${m.completed_count} completed`, "#10b981", m.completed_count],
+          [`${m.in_progress_count} in progress`, "#3b82f6", m.in_progress_count],
+          [`${m.overdue_count} overdue`, "#ef4444", m.overdue_count],
+        ];
+        let sx = mx + tw;
+        for (let i = stats.length - 1; i >= 0; i--) {
+          const [lab, col] = stats[i];
+          ctx.font = f(500, 12); setTrack(0);
+          const w = ctx.measureText(lab).width;
+          text(lab, sx, y + 27, f(500, 12), TEXT, "right");
+          dot(sx - w - 10, y + 23, 3.5, col);
+          sx -= w + 34;
+        }
+        text(`${m.total_tasks} ${m.total_tasks === 1 ? "TASK" : "TASKS"}`, sx + 8, y + 27, f(700, 10), MUTED, "right", 1.2);
+        y += BANNER_H;
 
-        ctx.fillStyle = "#475569";
-        ctx.font = "bold 10px Inter, sans-serif";
-        const mSummary = `Tasks: ${m.total_tasks}   |   ✅ ${m.completed_count}   |   🔄 ${m.in_progress_count}   |   ⚠️ ${m.overdue_count}`;
-        ctx.textAlign = "right";
-        ctx.fillText(mSummary, width - marginX - 12, currentY + 20);
-        ctx.textAlign = "left";
-
-        currentY += 32;
-
-        // Time tracking under member banner if active
-        if (includeTimeTracking && reportData.time_tracking?.[m.user_id]) {
-          const tt = reportData.time_tracking[m.user_id];
-          ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(marginX, currentY, tableWidth, 24);
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.strokeRect(marginX, currentY, tableWidth, 24);
-
-          ctx.fillStyle = "#64748b";
-          ctx.font = "10px Inter, sans-serif";
-          ctx.fillText(`⏱️ Working Time: ${tt.working_hours}  (In: ${tt.check_in} | Out: ${tt.check_out})`, marginX + 12, currentY + 16);
-          currentY += 24;
+        if (includeTimeTracking && rd.time_tracking?.[m.user_id]) {
+          drawTimeBar(y, rd.time_tracking[m.user_id]); y += TT_H;
         }
 
-        // Draw Table Header
-        drawTableHeader(currentY, 28);
-        currentY += 28;
-
+        drawTableHeader(y); y += TH_H;
         const mTasks = m.tasks || [];
-        if (mTasks.length === 0) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(marginX, currentY, tableWidth, 40);
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.strokeRect(marginX, currentY, tableWidth, 40);
-
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "italic 11px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("No tasks assigned for this date", marginX + tableWidth / 2, currentY + 24);
-          ctx.textAlign = "left";
-          currentY += 40;
-        } else {
-          mTasks.forEach((t: any, idx: number) => {
-            drawTableRow(t, idx, currentY, 56);
-            currentY += 56;
-          });
-        }
-
-        currentY += 16; // Spacing between members
+        if (mTasks.length === 0) { drawEmpty(y, "No tasks assigned for this date"); y += ROW_H; }
+        else mTasks.forEach((t: any, i: number) => { drawRow(t, i, y); y += ROW_H; });
+        y += MEMBER_GAP;
       });
     }
 
-    // 4. Footer Section
-    currentY += 12;
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(marginX, currentY);
-    ctx.lineTo(width - marginX, currentY);
-    ctx.stroke();
+    // ── footer: verification block + QR ──
+    y += 4;
+    hline(y, LINE);
+    const qrSize = 96, qy = y + 22;
+    try {
+      const svg = renderToStaticMarkup(<QRCodeSVG value={verifyUrl} size={512} level="M" marginSize={0} bgColor="#ffffff" fgColor="#0b1220" />);
+      const img = new window.Image();
+      await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error("qr")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+      ctx.fillStyle = "#ffffff"; rr(mx + tw - qrSize - 16, qy - 8, qrSize + 16, qrSize + 16, 8); ctx.fill();
+      ctx.strokeStyle = LINE; rr(mx + tw - qrSize - 15.5, qy - 7.5, qrSize + 15, qrSize + 15, 8); ctx.stroke();
+      ctx.drawImage(img, mx + tw - qrSize - 8, qy, qrSize, qrSize);
+    } catch {
+      setShareError("QR code could not be drawn. Please try again.");
+      setImageGenerating(false);
+      return;
+    }
+    text("VERIFIED BY WORKPLACE", mx, qy + 8, f(700, 10), BRAND, "left", 1.4);
+    text("Scan the QR code to open the saved record of this table on", mx, qy + 30, f(500, 12), TEXT);
+    text("Inter Smart Workplace and confirm that it is genuine.", mx, qy + 47, f(500, 12), TEXT);
+    text(`Report ID  ${publicId}`, mx, qy + 72, f(600, 11), MUTED);
+    text(`Exported ${format(new Date(), "dd MMM yyyy, hh:mm a")}  ·  workplace.intersmart.in`, mx, qy + 90, f(500, 11), FAINT);
 
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px Inter, sans-serif";
-    ctx.fillText("Generated from Inter Smart Workplace Portal", marginX, currentY + 20);
-
-    const timeStampStr = format(new Date(), "dd MMM yyyy, hh:mm a");
-    ctx.textAlign = "right";
-    ctx.fillText(`Exported on ${timeStampStr}`, width - marginX, currentY + 20);
-    ctx.textAlign = "left";
-
-    const dataUrl = canvas.toDataURL("image/png");
-    setGeneratedImageUrl(dataUrl);
+    setGeneratedImageUrl(canvas.toDataURL("image/png"));
     setImageModalOpen(true);
     setImageGenerating(false);
   };
@@ -1005,6 +840,8 @@ export function DailyReportModal({
               </button>
             </div>
           </div>
+
+          {shareError && <p role="alert" className="px-6 py-2 text-xs font-semibold text-rose-700 bg-rose-50 border-b border-rose-200">{shareError}</p>}
 
           {/* Report Preview Body */}
           <div className="flex-1 p-6 overflow-y-auto space-y-6">
