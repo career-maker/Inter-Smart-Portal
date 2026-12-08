@@ -47,6 +47,7 @@ export interface PolicyEmployee {
   custom_monthly_cl: number | null;
   custom_monthly_sl: number | null;
   custom_probation_months: number | null;
+  auto_leave_exempt?: boolean;
   effective_monthly_cl: number;
   effective_monthly_sl: number;
   has_custom_allocation: boolean;
@@ -100,6 +101,7 @@ export const leavePolicyApi = {
     custom_monthly_cl?: number | null;
     custom_monthly_sl?: number | null;
     custom_probation_months?: number | null;
+    auto_leave_exempt?: boolean;
     probation_cleared_manually?: boolean;
     notes?: string;
   }): Promise<{ message: string; policy: any }> => {

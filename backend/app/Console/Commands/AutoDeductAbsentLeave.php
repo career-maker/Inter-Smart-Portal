@@ -54,6 +54,7 @@ class AutoDeductAbsentLeave extends Command
 
         $users = User::where('status', 'Active')
             ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'Super Admin'))
+            ->whereDoesntHave('employeeLeavePolicy', fn ($q) => $q->where('auto_leave_exempt', true))
             ->where(fn ($q) => $q->whereNull('joining_date')->orWhereDate('joining_date', '<=', $d))
             ->get();
 

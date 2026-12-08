@@ -140,6 +140,7 @@ class LeavePolicyController extends Controller
                 'probation_end_date'         => $emp->probationEndDate(),
                 'is_in_probation'            => $emp->isInProbation(),
                 'probation_cleared_manually' => (bool) ($policy?->probation_cleared_manually || $balance?->probation_cleared_manually),
+                'auto_leave_exempt'          => (bool) ($policy?->auto_leave_exempt),
                 'eligibility_status'         => $eligibility['status'],
                 'eligibility_reason'         => $eligibility['reason'],
                 'days_remaining'             => $eligibility['days_remaining'] ?? 0,
@@ -192,6 +193,7 @@ class LeavePolicyController extends Controller
             'custom_monthly_sl'          => 'nullable|numeric|min:0|max:10',
             'custom_probation_months'    => 'nullable|integer|min:1|max:36',
             'probation_cleared_manually' => 'nullable|boolean',
+            'auto_leave_exempt'          => 'nullable|boolean',
             'notes'                      => 'nullable|string|max:500',
         ]);
 
@@ -210,6 +212,10 @@ class LeavePolicyController extends Controller
             }
         }
         
+        if ($request->has('auto_leave_exempt')) {
+            $policy->auto_leave_exempt = (bool) $request->auto_leave_exempt;
+        }
+
         if ($request->has('notes')) {
             $policy->notes = $request->notes;
         }

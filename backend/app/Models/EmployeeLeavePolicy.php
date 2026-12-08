@@ -16,6 +16,7 @@ class EmployeeLeavePolicy extends Model
         'custom_monthly_sl'          => 'float',
         'custom_probation_months'    => 'integer',
         'probation_cleared_manually' => 'boolean',
+        'auto_leave_exempt'          => 'boolean',
         'probation_cleared_at'       => 'datetime',
     ];
 

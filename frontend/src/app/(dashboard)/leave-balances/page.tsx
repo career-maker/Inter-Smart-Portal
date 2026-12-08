@@ -63,6 +63,7 @@ export default function LeaveBalancesPage() {
   const [customCL, setCustomCL] = useState<string>("");
   const [customSL, setCustomSL] = useState<string>("");
   const [customProbation, setCustomProbation] = useState<string>("");
+  const [autoExempt, setAutoExempt] = useState(false);
   const [customNotes, setCustomNotes] = useState<string>("");
   const [savingConfig, setSavingConfig] = useState(false);
 
@@ -150,6 +151,7 @@ export default function LeaveBalancesPage() {
     setCustomCL(emp.custom_monthly_cl !== null ? String(emp.custom_monthly_cl) : "");
     setCustomSL(emp.custom_monthly_sl !== null ? String(emp.custom_monthly_sl) : "");
     setCustomProbation(emp.custom_probation_months !== null ? String(emp.custom_probation_months) : "");
+    setAutoExempt(!!emp.auto_leave_exempt);
     setCustomNotes("");
   };
 
@@ -164,6 +166,7 @@ export default function LeaveBalancesPage() {
         custom_monthly_cl: customCL === "" ? null : Number(customCL),
         custom_monthly_sl: customSL === "" ? null : Number(customSL),
         custom_probation_months: customProbation === "" ? null : Number(customProbation),
+        auto_leave_exempt: autoExempt,
         notes: customNotes || undefined,
       });
 
@@ -712,6 +715,19 @@ export default function LeaveBalancesPage() {
                   />
                   <p className="text-xs text-slate-400">Leave blank to use the common company probation period.</p>
                 </div>
+
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={autoExempt}
+                    onChange={(e) => setAutoExempt(e.target.checked)}
+                    className="mt-1 h-4 w-4"
+                  />
+                  <span>
+                    <span className="block font-semibold text-slate-700 dark:text-slate-300">Exempt from auto leave deduction</span>
+                    <span className="block text-xs text-slate-400">If on, no CL/LOP is auto-deducted when this employee is absent without applying.</span>
+                  </span>
+                </label>
 
                 <div className="space-y-1.5">
                   <label className="block font-semibold text-slate-700 dark:text-slate-300">
