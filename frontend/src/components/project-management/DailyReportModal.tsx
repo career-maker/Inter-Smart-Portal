@@ -27,7 +27,8 @@ import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { Portal } from "@/components/ui/portal";
 import { QRCodeSVG } from "qrcode.react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 
 const REPORT_BASE_URL = "https://www.workplace.intersmart.in/tracker-report";
 
@@ -567,13 +568,23 @@ export function DailyReportModal({
     hline(y, LINE);
     const qrSize = 96, qy = y + 22;
     try {
-      const svg = renderToStaticMarkup(<QRCodeSVG value={verifyUrl} size={512} level="M" marginSize={0} bgColor="#ffffff" fgColor="#0b1220" />);
-      const img = new window.Image();
-      await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error("qr")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+      // Render the QR off-screen, then paint its modules as a vector path (no SVG-image decode, stays crisp at 3x).
+      const host = document.createElement("div");
+      const root = createRoot(host);
+      flushSync(() => root.render(<QRCodeSVG value={verifyUrl} size={512} level="M" marginSize={0} bgColor="#ffffff" fgColor="#0b1220" />));
+      const svgEl = host.querySelector("svg");
+      const paths = host.querySelectorAll("path");
+      const cells = Number((svgEl?.getAttribute("viewBox") || "0 0 0 0").split(/\s+/)[2]);
+      const d = paths[paths.length - 1]?.getAttribute("d");
+      root.unmount();
+      if (!d || !cells) throw new Error("qr-empty");
+      const qx = mx + tw - qrSize - 8;
       ctx.fillStyle = "#ffffff"; rr(mx + tw - qrSize - 16, qy - 8, qrSize + 16, qrSize + 16, 8); ctx.fill();
       ctx.strokeStyle = LINE; rr(mx + tw - qrSize - 15.5, qy - 7.5, qrSize + 15, qrSize + 15, 8); ctx.stroke();
-      ctx.drawImage(img, mx + tw - qrSize - 8, qy, qrSize, qrSize);
-    } catch {
+      ctx.save(); ctx.translate(qx, qy); ctx.scale(qrSize / cells, qrSize / cells);
+      ctx.fillStyle = "#0b1220"; ctx.fill(new Path2D(d)); ctx.restore();
+    } catch (e) {
+      console.error("QR draw failed", e);
       setShareError("QR code could not be drawn. Please try again.");
       setImageGenerating(false);
       return;
