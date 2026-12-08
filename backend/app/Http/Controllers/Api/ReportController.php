@@ -582,6 +582,7 @@ class ReportController extends Controller
                 $dayStats = ['absent' => 0, 'wfh' => 0, 'half_day' => 0, 'late' => 0, 'present' => 0, 'present_count' => 0, 'late_count' => 0, 'holidays' => 0];
                 $esslDaysCount = 0;
                 $wfhDayTotal = 0;
+                $clDays = $slDays = $lopDays = 0; // leave DAYS on working days in range (a request can span many days)
                 $todayStr = Carbon::today('Asia/Kolkata')->toDateString();
 
                 foreach ($dateList as $dInfo) {
@@ -593,6 +594,13 @@ class ReportController extends Controller
                     $attendance = $attendanceMap[$emp->id][$dateStr] ?? null;
 
                     $dayStatus = $this->calculateDayStatus($emp->id, $dateStr, $leave, $wfh, $attendance, $lateThresholdTimeStr, $isWorking);
+
+                    if ($leave && $isWorking) {
+                        $lv = ($leave->duration_type && strpos($leave->duration_type, 'Half') !== false) ? 0.5 : 1;
+                        if ($leave->is_unpaid) $lopDays += $lv;
+                        elseif ($leave->leaveType && str_contains($leave->leaveType->name ?? '', 'Casual')) $clDays += $lv;
+                        elseif ($leave->leaveType && str_contains($leave->leaveType->name ?? '', 'Sick')) $slDays += $lv;
+                    }
 
                     $hasEssl = false;
                     $checkInTime = null;
@@ -704,6 +712,10 @@ class ReportController extends Controller
                 $empData['essl_days_count'] = $esslDaysCount;
                 $empData['summary'] = $dayStats;
                 $empData['wfh_count'] = round($wfhDayTotal, 1);
+                $clCount = $clDays; $slCount = $slDays; $lopCount = $lopDays;
+                $empData['cl_count'] = round($clCount, 1);
+                $empData['sl_count'] = round($slCount, 1);
+                $empData['lop_count'] = round($lopCount, 1);
                 $empData['p_count'] = $dayStats['present_count'];
                 $empData['l_count'] = $dayStats['late_count'];
                 $empData['total_leaves'] = round($clCount + $slCount + $lopCount, 1);
