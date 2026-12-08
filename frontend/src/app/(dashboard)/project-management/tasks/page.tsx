@@ -364,16 +364,19 @@ export default function AllTasksPage() {
   const lastPage = tasksData?.last_page || 1;
 
   // Filter tasks by Team if Super Admin selects one
+  // A Team Lead (no cross-team access) is always limited to their own team
+  const scopeTeamId: number | "all" =
+    selectedTeamId !== "all" ? selectedTeamId : isTeamLead && !canViewCrossTeam && user?.team_id ? Number(user.team_id) : "all";
   const tasksList = useMemo(() => {
-    if (selectedTeamId === "all") return rawList;
+    if (scopeTeamId === "all") return rawList;
     return rawList.filter((t) => {
       // A task belongs to the tabs of the people doing it. Only tasks nobody is assigned to
       // fall back to the task's own team, then the project's team.
       const assignees = t.assignees || [];
-      if (assignees.length > 0) return assignees.some((a: any) => a.team_id === selectedTeamId);
-      return (t.team_id ?? t.project?.team_id) === selectedTeamId;
+      if (assignees.length > 0) return assignees.some((a: any) => a.team_id === scopeTeamId);
+      return (t.team_id ?? t.project?.team_id) === scopeTeamId;
     });
-  }, [rawList, selectedTeamId]);
+  }, [rawList, scopeTeamId]);
 
   // Project-wise grouping (tasksList is already limited to the selected team tab)
   const tabColor = useMemo(() => {
