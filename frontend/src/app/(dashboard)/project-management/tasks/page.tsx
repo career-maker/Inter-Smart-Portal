@@ -367,10 +367,11 @@ export default function AllTasksPage() {
   const tasksList = useMemo(() => {
     if (selectedTeamId === "all") return rawList;
     return rawList.filter((t) => {
-      const matchTaskTeam = t.team_id === selectedTeamId;
-      const matchProjTeam = t.project?.team_id === selectedTeamId;
-      const matchAssigneeTeam = (t.assignees || []).some((a: any) => a.team_id === selectedTeamId);
-      return matchTaskTeam || matchProjTeam || matchAssigneeTeam;
+      // A task belongs to the tabs of the people doing it. Only tasks nobody is assigned to
+      // fall back to the task's own team, then the project's team.
+      const assignees = t.assignees || [];
+      if (assignees.length > 0) return assignees.some((a: any) => a.team_id === selectedTeamId);
+      return (t.team_id ?? t.project?.team_id) === selectedTeamId;
     });
   }, [rawList, selectedTeamId]);
 
