@@ -6,6 +6,11 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
+## 0000-ZK. 8 Dec 2026: Daily report image redesign + verifiable QR page (LIVE)
+- Daily report PNG (`DailyReportModal.tsx`) redrawn at 3x, no emoji. Each export first calls `POST /api/project-tasks/daily-report/share` (server rebuilds the report, stores a frozen snapshot in `daily_report_shares`, returns a random 14-char `public_id`); the image is drawn from that copy and carries a QR to `https://www.workplace.intersmart.in/tracker-report/{public_id}`.
+- Public read: `GET /api/public/daily-reports/{id}` (no login, throttle 60/min, returns snapshot + sha256 check `verified`); page `frontend/src/app/tracker-report/[id]/page.tsx` shows the genuineness statement, KPI strip and per-member tables.
+- Not yet checked: an end-to-end export from a logged-in browser (owner to scan one QR). Snapshots are never deleted.
+
 ## 0000-ZJ. 2 Dec 2026: Star award rules rewritten, admin assigns, ticker controls, ESSL hours table (committed, NOT yet live)
 - Owner's new rules (all platforms): fixed targets, ESSL and Hubstaff never added, leave never changes targets. Time Star = Mon-Fri 40h ESSL AND 40h Hubstaff. Activity Star = 40h Hubstaff AND 65% weighted activity AND time on 5 weekdays. Productivity Star = 192h Hubstaff AND 70%. Performance Star = 192h ESSL AND 192h Hubstaff AND 65%. Code: `BadgeService` (RULES, figures, judge, rank, assign). Activity is cut to one decimal, not rounded.
 - System no longer awards by schedule (`badges:award` and its schedule removed). Super Admin assigns on `/badges` (now "Star Awards"): `GET /api/badges/eligibility`, `POST /api/badges/assign` (override needs a reason, labelled). Statuses: eligible, not_eligible, pending_data, incomplete_data, not_verifiable. Manual recognitions cannot use the four star names.
