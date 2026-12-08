@@ -389,6 +389,8 @@ export default function AllTasksPage() {
     });
     return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [tasksList]);
+  // One table per team: tasks listed project by project
+  const projectTasks = useMemo(() => projectGroups.flatMap((g) => g.tasks), [projectGroups]);
 
   // Group tasks by team member for Team Leads
   const { employeeGroups, unassignedTasks, oldEmployeeGroups } = useMemo(() => {
@@ -878,24 +880,26 @@ export default function AllTasksPage() {
               No tasks match the selected team and filters.
             </div>
           )}
-          {projectGroups.map((g) => (
+          {projectGroups.length > 0 && (
             <div
-              key={g.key}
               style={{ borderTopColor: tabColor, borderTopWidth: 4 }}
               className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden"
             >
               <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/90 dark:border-slate-800">
-                <span className="font-semibold text-sm text-slate-900 dark:text-white">{g.name}</span>
+                <span className="font-semibold text-sm text-slate-900 dark:text-white">
+                  {teamList.find((t) => t.id === selectedTeamId)?.name ?? "All teams"}
+                </span>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {g.tasks.length} {g.tasks.length === 1 ? "Task" : "Tasks"}
+                  {projectGroups.length} {projectGroups.length === 1 ? "Project" : "Projects"} · {projectTasks.length} {projectTasks.length === 1 ? "Task" : "Tasks"}
                 </span>
               </div>
               <TaskTrackerTable
-                colorKey={`p${g.key}`}
+                colorKey={`team${selectedTeamId}`}
                 slim={!allCols}
                 hideLegend
+                pageSize={500}
                 onOpenTask={(t) => setOpenTaskId(t.id)}
-                tasks={g.tasks}
+                tasks={projectTasks}
                 canEdit={canEditTasks}
                 onStatusChange={handleQuickStatusChange}
                 onPriorityChange={handleQuickPriorityChange}
@@ -908,7 +912,7 @@ export default function AllTasksPage() {
                 showAssigneesCol={true}
               />
             </div>
-          ))}
+          )}
         </div>
       ) : viewMode === "grouped" && canEditTasks ? (
         /* ══════════════════════════════════════════════════════════════════
