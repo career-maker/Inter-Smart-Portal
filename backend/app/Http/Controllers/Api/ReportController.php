@@ -581,6 +581,7 @@ class ReportController extends Controller
 
                 $dayStats = ['absent' => 0, 'wfh' => 0, 'half_day' => 0, 'late' => 0, 'present' => 0, 'present_count' => 0, 'late_count' => 0, 'holidays' => 0];
                 $esslDaysCount = 0;
+                $wfhDayTotal = 0;
                 $todayStr = Carbon::today('Asia/Kolkata')->toDateString();
 
                 foreach ($dateList as $dInfo) {
@@ -683,7 +684,11 @@ class ReportController extends Controller
                     // Update daily stats
                     if ($dayStatus['status'] === 'A') $dayStats['absent']++;
                     elseif ($dayStatus['status'] === 'OFF') $dayStats['holidays']++;
-                    elseif ($dayStatus['status'] === 'W') $dayStats['wfh']++;
+                    elseif ($dayStatus['status'] === 'W') {
+                        $dayStats['wfh']++;
+                        // wfh_count = WFH days in range (a request can span many days)
+                        $wfhDayTotal += ($wfh && $wfh->duration_type && strpos($wfh->duration_type, 'Half') !== false) ? 0.5 : 1;
+                    }
                     elseif ($dayStatus['status'] === 'H') $dayStats['half_day']++;
                     elseif ($dayStatus['status'] === 'P') {
                         $dayStats['present']++;
@@ -698,6 +703,7 @@ class ReportController extends Controller
                 $empData['working_days'] = $totalWorkingDaysInRange;
                 $empData['essl_days_count'] = $esslDaysCount;
                 $empData['summary'] = $dayStats;
+                $empData['wfh_count'] = round($wfhDayTotal, 1);
                 $empData['p_count'] = $dayStats['present_count'];
                 $empData['l_count'] = $dayStats['late_count'];
                 $empData['total_leaves'] = round($clCount + $slCount + $lopCount, 1);
