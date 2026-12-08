@@ -204,13 +204,13 @@ export function SearchableProjectSelect({
                   setIsOpen(false);
                 }}
                 style={{
-                  backgroundColor: !value || value === "" ? "var(--portal-primary-color, #0F766E)" : undefined,
-                  color: !value || value === "" ? "#ffffff" : undefined,
+                  backgroundColor: !value || value === "" ? "color-mix(in srgb, var(--portal-primary-color, #0F766E) 14%, transparent)" : undefined,
+                  color: !value || value === "" ? "var(--portal-primary-color, #0F766E)" : undefined,
                   fontFamily: 'Inter, sans-serif',
                 }}
                 className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors duration-150 ${
                   !value || value === ""
-                    ? "bg-teal-700 !text-white shadow-xs font-semibold"
+                    ? "shadow-xs font-semibold"
                     : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200"
                 }`}
               >
@@ -218,17 +218,17 @@ export function SearchableProjectSelect({
                   <div
                     className={`p-1 rounded-lg shrink-0 ${
                       !value || value === ""
-                        ? "bg-white/20 text-white"
+                        ? "bg-white/60 text-current"
                         : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5 text-current" />
                   </div>
-                  <span className={`font-semibold ${!value || value === "" ? "!text-white text-white" : ""}`}>
+                  <span className={`font-semibold `}>
                     {allOptionLabel}
                   </span>
                 </div>
-                {(!value || value === "") && <Check className="w-4 h-4 text-white shrink-0" />}
+                {(!value || value === "") && <Check className="w-4 h-4 text-current shrink-0" />}
               </div>
             )}
 
@@ -248,13 +248,13 @@ export function SearchableProjectSelect({
                       setIsOpen(false);
                     }}
                     style={{
-                      backgroundColor: isSelected ? "var(--portal-primary-color, #0F766E)" : undefined,
-                      color: isSelected ? "#ffffff" : undefined,
+                      backgroundColor: isSelected ? "color-mix(in srgb, var(--portal-primary-color, #0F766E) 14%, transparent)" : undefined,
+                      color: isSelected ? "var(--portal-primary-color, #0F766E)" : undefined,
                       fontFamily: 'Inter, sans-serif',
                     }}
                     className={`px-3 py-2 rounded-[5px] cursor-pointer flex items-center justify-between gap-3 text-xs transition duration-300 ${
                       isSelected
-                        ? "bg-teal-700 !text-white shadow-xs font-semibold"
+                        ? "shadow-xs font-semibold"
                         : "hover:bg-[var(--portal-primary-color,#0F766E)]/10 hover:text-[var(--portal-primary-color,#0F766E)] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200"
                     }`}
                   >
@@ -262,7 +262,7 @@ export function SearchableProjectSelect({
                       <div
                         className={`p-1 rounded-lg shrink-0 ${
                           isSelected
-                            ? "bg-white/20 text-white"
+                            ? "bg-white/60 text-current"
                             : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                         }`}
                       >
@@ -270,14 +270,14 @@ export function SearchableProjectSelect({
                       </div>
                       <div className="truncate text-left">
                         <div className="truncate font-semibold flex items-center gap-1.5">
-                          <span className={isSelected ? "!text-white text-white" : "text-slate-900 dark:text-white"}>
+                          <span className={isSelected ? "text-current" : "text-slate-900 dark:text-white"}>
                             {p.name}
                           </span>
                           {p.hubstaff_project_id && (
                             <span title="Linked to Hubstaff">
                               <Link2
                                 className={`w-3 h-3 shrink-0 ${
-                                  isSelected ? "text-white" : "text-sky-500"
+                                  isSelected ? "text-current" : "text-sky-500"
                                 }`}
                               />
                             </span>
@@ -287,7 +287,7 @@ export function SearchableProjectSelect({
                           {p.team?.name && (
                             <span
                               className={`truncate ${
-                                isSelected ? "!text-purple-100 text-purple-100" : "text-slate-500 dark:text-slate-400"
+                                isSelected ? "text-current opacity-80" : "text-slate-500 dark:text-slate-400"
                               }`}
                             >
                               • {p.team.name}
@@ -296,7 +296,7 @@ export function SearchableProjectSelect({
                           {p.category && (
                             <span
                               className={`truncate ${
-                                isSelected ? "!text-purple-200 text-purple-200" : "text-slate-400 dark:text-slate-500"
+                                isSelected ? "text-current opacity-70" : "text-slate-400 dark:text-slate-500"
                               }`}
                             >
                               ({p.category})
@@ -306,7 +306,7 @@ export function SearchableProjectSelect({
                       </div>
                     </div>
 
-                    {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
+                    {isSelected && <Check className="w-4 h-4 text-current shrink-0" />}
                   </div>
                 );
               })
