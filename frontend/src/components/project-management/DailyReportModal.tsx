@@ -149,32 +149,38 @@ export function DailyReportModal({
 
     const dateShort = format(parseISO(reportData.date || selectedDate), "dd MMM yyyy");
     const summary = reportData.summary || {};
+    const RULE = "━━━━━━━━━━━━━━━━━━";
 
-    const ptyIcon: Record<string, string> = { Critical: "🔴", High: "🟠", Medium: "🟡", Low: "🟢" };
-    const dayMonth = (d?: string | null) => {
-      if (!d) return "";
-      const dt = parseISO(d.split("T")[0]);
-      return isNaN(dt.getTime()) ? "" : format(dt, "dd MMM");
+    const ymd = (d?: string | null) => {
+      const dt = d ? parseISO(d.split("T")[0]) : null;
+      return dt && !isNaN(dt.getTime()) ? dt : null;
     };
-    const dayOnly = (d: string) => format(parseISO(d.split("T")[0]), "dd");
-    const taskLines = (t: any, n: number | string, indent: string): string => {
-      const icon = t.status === "Completed" ? "✅" : t.status === "Yet to Start" ? "⏳" : "🔄";
-      let s = `${n}. *${t.project_name ? `${t.project_name} – ` : ""}${t.title}*\n`;
-      s += `${indent}${icon} ${t.status} | ${ptyIcon[t.priority] || "🟡"} ${t.priority}\n`;
-      const start = dayMonth(t.start_date);
-      const due = dayMonth(t.due_date);
+    // Plain-label lines, no leading spaces or icons: WhatsApp renders these consistently.
+    const taskBlock = (t: any, n: number | string): string => {
+      const start = ymd(t.start_date);
+      const due = ymd(t.due_date);
+      let s = `*${n}. ${t.project_name ? `${t.project_name} – ` : ""}${t.title}*\n`;
+      s += `Status: ${t.status}${t.is_completed_overdue ? " (completed late)" : ""}\n`;
+      s += `Priority: ${t.priority}\n`;
       if (start || due) {
-        let range = start && due ? `${start === due ? start : `${dayOnly(t.start_date)}–${due}`}` : start || due;
-        // same-month ranges collapse to "07–10 Dec"; different months show both
-        if (start && due && start.slice(3) !== due.slice(3)) range = `${start} – ${due}`;
-        const days = start && due ? differenceInDays(parseISO(t.due_date.split("T")[0]), parseISO(t.start_date.split("T")[0])) : 0;
-        s += `${indent}📅 ${range}${days > 0 ? ` (${days} Day${days === 1 ? "" : "s"})` : ""}\n`;
+        let range = "";
+        if (start && due) {
+          range = format(start, "MMM yyyy") === format(due, "MMM yyyy") && start.getDate() !== due.getDate()
+            ? `${format(start, "dd")}–${format(due, "dd MMM")}`
+            : start.getTime() === due.getTime() ? format(due, "dd MMM") : `${format(start, "dd MMM")} – ${format(due, "dd MMM")}`;
+        } else range = format((start || due)!, "dd MMM");
+        const days = start && due ? differenceInDays(due, start) : 0;
+        s += `Timeline: ${range}${days > 0 ? ` (${days} Day${days === 1 ? "" : "s"})` : ""}\n`;
       }
-      if (t.is_overdue || t.is_completed_overdue) s += `${indent}⚠️ +${t.delay_days}d overdue\n`;
+      if (t.is_overdue || t.is_completed_overdue) s += `Delay: +${t.delay_days} day(s)\n`;
       return s + "\n";
     };
-    const summaryLine = (total: number, done: number, active: number, pending: number) =>
-      `*Summary:* ${total} Task${total === 1 ? "" : "s"} | ✅ ${done} Done | 🔄 ${active} Active | ⏳ ${pending} Pending\n`;
+    const counts = (total: number, done: number, active: number, pending: number) =>
+      `Tasks: ${total} | Completed: ${done} | In Progress: ${active} | Pending: ${pending}\n`;
+    const timeLine = (id: number) => {
+      const tt = includeTimeTracking ? reportData.time_tracking?.[id] : null;
+      return tt ? `Attendance: ${tt.check_in} – ${tt.check_out} | Hours: ${tt.working_hours}\n` : "";
+    };
 
     let text = "";
 
@@ -182,50 +188,35 @@ export function DailyReportModal({
       const member = reportData.member_reports?.[0] || {};
       const title =
         reportType === "my_tomorrow" || isFutureDate ? "WORK SCHEDULE" : isToday ? "TODAY'S WORK REPORT" : "DAILY WORK REPORT";
-      text += `📊 *${title} – ${dateShort}*\n\n`;
-      text += `👤 *${member.name || loggedInUserName}* | ${member.designation || user?.designation || "Team Member"}\n\n`;
-      text += summaryLine(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
-
-      const targetUserIdForTime = member.user_id || user?.id || 0;
-      if (includeTimeTracking && reportData.time_tracking?.[targetUserIdForTime]) {
-        const tt = reportData.time_tracking[targetUserIdForTime];
-        text += `⏱️ ${tt.check_in} – ${tt.check_out} | ${tt.working_hours}\n`;
-      }
-
-      text += `\n*Tasks*\n`;
+      text += `📊 *${title}*\n${dateShort}\n${RULE}\n\n`;
+      text += `*${member.name || loggedInUserName}*\n${member.designation || user?.designation || "Team Member"}\n\n`;
+      text += counts(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
+      text += timeLine(member.user_id || user?.id || 0);
+      text += `${RULE}\n\n`;
       const tasks = member.tasks || reportData.tasks || [];
-      if (tasks.length === 0) {
-        text += `No tasks for this date\n`;
-      } else {
-        tasks.forEach((t: any, idx: number) => {
-          text += taskLines(t, idx + 1, "");
-        });
-      }
+      if (tasks.length === 0) text += `No tasks for this date\n`;
+      else tasks.forEach((t: any, i: number) => { text += taskBlock(t, i + 1); });
     } else {
       const title =
         reportType === "tomorrow_team" || isFutureDate ? "TEAM WORK SCHEDULE"
         : reportType === "full_tracker" ? "TEAM TASK TRACKER"
         : isToday ? "TEAM TODAY'S WORK REPORT" : "TEAM DAILY WORK REPORT";
-      text += `📊 *${title} – ${dateShort}*\n\n`;
-      text += `👥 *${reportData.team?.name || "Team"}* | ${summary.total_members || 0} Members\n\n`;
-      text += summaryLine(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
+      text += `📊 *${title}*\n${dateShort}\n${RULE}\n\n`;
+      text += `*Team:* ${reportData.team?.name || "Team"} (${summary.total_members || 0} Members)\n`;
+      text += counts(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
+      text += `${RULE}\n\n`;
 
       const members = reportData.member_reports || [];
-      if (members.length === 0) {
-        text += `\nNo member data available\n`;
-      } else {
-        members.forEach((m: any, mi: number) => {
-          text += `\n──────────────\n*${mi + 1}. ${m.name}* – ${m.designation || "Member"}\n`;
-          text += summaryLine(m.total_tasks || 0, m.completed_count || 0, m.in_progress_count || 0, Math.max(0, (m.total_tasks || 0) - (m.completed_count || 0) - (m.in_progress_count || 0)));
-          if (includeTimeTracking && reportData.time_tracking?.[m.user_id]) {
-            const tt = reportData.time_tracking[m.user_id];
-            text += `⏱️ ${tt.check_in} – ${tt.check_out} | ${tt.working_hours}\n`;
-          }
-          (m.tasks || []).forEach((t: any, idx: number) => {
-            text += taskLines(t, `${mi + 1}.${idx + 1}`, "");
-          });
-        });
-      }
+      if (members.length === 0) text += `No member data available\n`;
+      members.forEach((m: any, mi: number) => {
+        const pending = Math.max(0, (m.total_tasks || 0) - (m.completed_count || 0) - (m.in_progress_count || 0));
+        text += `*${mi + 1}. ${m.name}* – ${m.designation || "Member"}\n`;
+        text += counts(m.total_tasks || 0, m.completed_count || 0, m.in_progress_count || 0, pending);
+        text += timeLine(m.user_id);
+        text += "\n";
+        (m.tasks || []).forEach((t: any, i: number) => { text += taskBlock(t, `${mi + 1}.${i + 1}`); });
+        text += `${RULE}\n\n`;
+      });
     }
 
     return text.trimEnd();
