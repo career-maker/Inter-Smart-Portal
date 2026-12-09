@@ -5538,3 +5538,25 @@ html[data-season="christmas"] .season-snow {
   .season-snow, html[data-season="christmas"] .season-snow { display: none; }
   .season-garland i, .season-garland i:hover { animation: none; }
 }
+
+/* ── Season Celebration: Christmas red and white on the "recent" layout (its sidebar and header use their own tokens) ── */
+html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar {
+  --r-ink: #FFFFFF;
+  --r-muted: rgba(255, 255, 255, 0.82);
+  --r-secondary: rgba(255, 255, 255, 0.82);
+  --r-faint: rgba(255, 255, 255, 0.68);
+  --r-chip: rgba(255, 255, 255, 0.14);
+  --r-chip-hover: rgba(255, 255, 255, 0.24);
+  --r-line: rgba(255, 255, 255, 0.22);
+  --r-line-strong: rgba(255, 255, 255, 0.32);
+  --r-accent: #FFFFFF;
+  background: #B3122A !important;
+  color: #FFFFFF !important;
+}
+html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar :where(span, a, button, p, label, svg, h2, h3) { color: inherit; }
+html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar img[alt="Logo"] { filter: brightness(0) invert(1); }
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header { border-bottom: 1px solid #8F0A1E !important; }
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header img.invert { filter: brightness(0) invert(1) !important; }
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover,
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .header-action-btn[aria-expanded="true"] { background-color: rgba(255, 255, 255, 0.2) !important; }
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .portal-search-input-btn { border-color: #FFFFFF !important; }
