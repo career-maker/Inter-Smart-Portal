@@ -11,7 +11,11 @@ const FLAKES = Array.from({ length: 24 }, (_, i) => ({
 export function SeasonDecor() {
   return (
     <>
-      <div className="season-garland" aria-hidden="true" />
+      <div className="season-garland" aria-hidden="true">
+        {Array.from({ length: 150 }, (_, i) => (
+          <i key={i} style={{ ["--d" as string]: `${(i % 7) * 0.3}s` }} />
+        ))}
+      </div>
       <div className="season-snow" aria-hidden="true">
         {FLAKES.map((f, i) => (
           <i key={i} style={{ left: f.left, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }} />

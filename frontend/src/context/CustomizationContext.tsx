@@ -33,6 +33,24 @@ const GOOGLE_FONTS_MAP: Record<string, string> = {
   "DM Sans": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap",
 };
 
+// Season Celebration: Christmas red and white palette, overrides the saved colours while active
+const CHRISTMAS_PALETTE: Partial<CustomizationSettings> = {
+  header_bg_color: "#C8102E",
+  header_text_color: "#FFFFFF",
+  sidebar_bg_color: "#B3122A",
+  sidebar_hover_color: "#D42A41",
+  sidebar_active_color: "#8F0A1E",
+  primary_color: "#C8102E",
+  hover_color: "#A50E27",
+  active_color: "#D91E3A",
+  dark_text_color: "#3B0A10",
+  light_bg_color: "#FFF7F7",
+  card_bg_color: "#FFFFFF",
+  border_color: "#F5C6CC",
+  sub_header_bg: "#FFFFFF",
+  sub_header_active_color: "#C8102E",
+};
+
 const LOCAL_STORAGE_KEY = "intersmart_portal_customization";
 
 export function CustomizationProvider({ children }: { children: React.ReactNode }) {
@@ -54,9 +72,13 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
   const [loading, setLoading] = useState(true);
 
   // Apply CSS Variables & Fonts to document root
-  const applyStyles = useCallback((conf: CustomizationSettings) => {
+  const applyStyles = useCallback((savedConf: CustomizationSettings) => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
+    const christmas = savedConf.season_celebration === "christmas";
+    const conf = christmas ? { ...savedConf, ...CHRISTMAS_PALETTE } : savedConf;
+    if (christmas) root.style.setProperty("--portal-secondary", CHRISTMAS_PALETTE.primary_color as string);
+    else root.style.removeProperty("--portal-secondary");
 
     // 1. Font Family & Google Font Link injection
     const fontName = conf.font_family || "Inter";
