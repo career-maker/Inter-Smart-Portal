@@ -5539,24 +5539,43 @@ html[data-season="christmas"] .season-snow {
   .season-garland i, .season-garland i:hover { animation: none; }
 }
 
-/* ── Season Celebration: Christmas red and white on the "recent" layout (its sidebar and header use their own tokens) ── */
+/* ── Season Celebration: Christmas red and white on the "recent" layout (skins read their own --k-* tokens) ── */
+html[data-season="christmas"][data-ui-theme="recent"] {
+  --k-primary: #C8102E;
+  --k-primary-hover: #A50E27;
+  --k-tab: #C8102E;
+  --k-active-text: #C8102E;
+  --k-active-bg: #FFE9EC;
+  --k-bg: #FFFBFB;
+  --k-line: #F3CDD3;
+  --k-line-strong: #E8A9B2;
+  --k-hover: #FFF1F2;
+  --portal-header-text: #FFFFFF !important;
+  --portal-header-bg: #C8102E !important;
+}
 html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar {
+  --k-side: #B3122A;
+  --k-text: #FFFFFF;
+  --k-sub: rgba(255, 255, 255, 0.9);
+  --k-faint: rgba(255, 255, 255, 0.72);
+  --k-line: rgba(255, 255, 255, 0.22);
+  --k-line-strong: rgba(255, 255, 255, 0.32);
+  --k-hover: rgba(255, 255, 255, 0.16);
+  --k-active-bg: #FFFFFF;
+  --k-active-text: #B3122A;
+  --k-primary: #FFFFFF;
   --r-ink: #FFFFFF;
-  --r-muted: rgba(255, 255, 255, 0.82);
-  --r-secondary: rgba(255, 255, 255, 0.82);
-  --r-faint: rgba(255, 255, 255, 0.68);
-  --r-chip: rgba(255, 255, 255, 0.14);
-  --r-chip-hover: rgba(255, 255, 255, 0.24);
+  --r-muted: rgba(255, 255, 255, 0.9);
+  --r-faint: rgba(255, 255, 255, 0.72);
+  --r-chip: rgba(255, 255, 255, 0.16);
+  --r-chip-hover: rgba(255, 255, 255, 0.26);
   --r-line: rgba(255, 255, 255, 0.22);
-  --r-line-strong: rgba(255, 255, 255, 0.32);
   --r-accent: #FFFFFF;
   background: #B3122A !important;
-  color: #FFFFFF !important;
+  color: #FFFFFF;
 }
-html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar :where(span, a, button, p, label, svg, h2, h3) { color: inherit; }
 html[data-season="christmas"][data-ui-theme="recent"] #recent-sidebar img[alt="Logo"] { filter: brightness(0) invert(1); }
-html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header { border-bottom: 1px solid #8F0A1E !important; }
+html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header { background: #C8102E !important; border-bottom: 1px solid #8F0A1E !important; }
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header img.invert { filter: brightness(0) invert(1) !important; }
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover,
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .header-action-btn[aria-expanded="true"] { background-color: rgba(255, 255, 255, 0.2) !important; }
-html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .portal-search-input-btn { border-color: #FFFFFF !important; }
