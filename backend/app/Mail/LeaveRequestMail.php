@@ -31,9 +31,10 @@ class LeaveRequestMail extends Mailable
     public function envelope(): Envelope
     {
         $isSingleDay = $this->emailData['is_single_day'];
+        $fmt = fn ($d) => \Carbon\Carbon::parse($d)->format('d-m-Y');
         $dateStr = $isSingleDay
-            ? $this->emailData['start_date']
-            : "{$this->emailData['start_date']} - {$this->emailData['end_date']}";
+            ? $fmt($this->emailData['start_date'])
+            : $fmt($this->emailData['start_date']) . ' - ' . $fmt($this->emailData['end_date']);
 
         $subject = "Leave Request | {$this->emailData['employee_name']} | {$this->emailData['leave_type']} | {$dateStr}";
 
