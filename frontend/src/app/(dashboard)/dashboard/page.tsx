@@ -89,8 +89,9 @@ function WelcomeRolePill({ role }: { role?: string }) {
 
 export default function DashboardPage() {
   const { settings: customizationSettings } = useCustomization();
-  const welcomeBannerMedia = resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
-  const isBannerVideo = customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
+  const isChristmas = customizationSettings?.season_celebration === "christmas";
+  const welcomeBannerMedia = isChristmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
+  const isBannerVideo = isChristmas || customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
   const user = useAuthStore((state) => state.user);
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -1383,8 +1384,9 @@ function PhotoAvatar({ src, name, className = "", textClass = "" }: { src?: stri
 
 function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLeaveSummaryVisible }: any) {
   const { settings: customizationSettings } = useCustomization();
-  const welcomeBannerMedia = resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
-  const isBannerVideo = customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
+  const isChristmas = customizationSettings?.season_celebration === "christmas";
+  const welcomeBannerMedia = isChristmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
+  const isBannerVideo = isChristmas || customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
   const { profile, admin_data, widgets } = data;
   const { kpis, activity_feed } = admin_data;
   const [leaveModalData, setLeaveModalData] = useState<{title: string, list: any[]} | null>(null);
