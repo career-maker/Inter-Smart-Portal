@@ -2,7 +2,7 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { format, parseISO } from "date-fns";
+import { differenceInDays, format, parseISO } from "date-fns";
 import {
   FileText,
   Calendar,
@@ -143,141 +143,92 @@ export function DailyReportModal({
     }
   };
 
-  // Generate plain text report
+  // Generate plain text report (WhatsApp-friendly, simple format)
   const generateTextReport = (): string => {
     if (!reportData) return "";
 
-    const dateFormatted = format(parseISO(reportData.date || selectedDate), "dd MMMM yyyy");
+    const dateShort = format(parseISO(reportData.date || selectedDate), "dd MMM yyyy");
     const summary = reportData.summary || {};
-    const teamName = reportData.team?.name || "Team";
+
+    const ptyIcon: Record<string, string> = { Critical: "🔴", High: "🟠", Medium: "🟡", Low: "🟢" };
+    const dayMonth = (d?: string | null) => {
+      if (!d) return "";
+      const dt = parseISO(d.split("T")[0]);
+      return isNaN(dt.getTime()) ? "" : format(dt, "dd MMM");
+    };
+    const dayOnly = (d: string) => format(parseISO(d.split("T")[0]), "dd");
+    const taskLines = (t: any, n: number | string, indent: string): string => {
+      const icon = t.status === "Completed" ? "✅" : t.status === "Yet to Start" ? "⏳" : "🔄";
+      let s = `${n}. *${t.project_name ? `${t.project_name} – ` : ""}${t.title}*\n`;
+      s += `${indent}${icon} ${t.status} | ${ptyIcon[t.priority] || "🟡"} ${t.priority}\n`;
+      const start = dayMonth(t.start_date);
+      const due = dayMonth(t.due_date);
+      if (start || due) {
+        let range = start && due ? `${start === due ? start : `${dayOnly(t.start_date)}–${due}`}` : start || due;
+        // same-month ranges collapse to "07–10 Dec"; different months show both
+        if (start && due && start.slice(3) !== due.slice(3)) range = `${start} – ${due}`;
+        const days = start && due ? differenceInDays(parseISO(t.due_date.split("T")[0]), parseISO(t.start_date.split("T")[0])) : 0;
+        s += `${indent}📅 ${range}${days > 0 ? ` (${days} Day${days === 1 ? "" : "s"})` : ""}\n`;
+      }
+      if (t.is_overdue || t.is_completed_overdue) s += `${indent}⚠️ +${t.delay_days}d overdue\n`;
+      return s;
+    };
+    const summaryLine = (total: number, done: number, active: number, pending: number) =>
+      `*Summary:* ${total} Task${total === 1 ? "" : "s"} | ✅ ${done} Done | 🔄 ${active} Active | ⏳ ${pending} Pending\n`;
 
     let text = "";
 
     if (isSingleMemberScope) {
       const member = reportData.member_reports?.[0] || {};
       const title =
-        reportType === "my_tomorrow"
-          ? "TOMORROW'S WORK SCHEDULE"
-          : reportType === "individual_member"
-          ? isToday
-            ? "INDIVIDUAL MEMBER TODAY'S REPORT"
-            : isFutureDate
-            ? "INDIVIDUAL MEMBER WORK SCHEDULE"
-            : "INDIVIDUAL MEMBER DAILY REPORT"
-          : isToday
-          ? "TODAY'S WORK REPORT"
-          : isFutureDate
-          ? "WORK SCHEDULE FOR THE DAY"
-          : "DAILY WORK REPORT";
-      text += `📊 ${title}\n`;
-      text += `📅 ${dateFormatted}\n`;
-      text += `👤 ${member.name || loggedInUserName} (${member.designation || user?.designation || "Team Member"})\n`;
-      if (reportData.team?.name) {
-        text += `🏢 ${reportData.team.name}\n`;
-      }
-      text += `━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `📈 SUMMARY\n`;
-      text += `📋 Total Tasks: ${summary.total_tasks || 0}\n`;
-      text += `✅ Completed: ${summary.completed || 0}\n`;
-      text += `🔄 In Progress: ${summary.in_progress || 0}\n`;
-      text += `⏳ Pending: ${summary.pending || 0}\n`;
-      if (summary.overdue > 0) {
-        text += `⚠️ Overdue: ${summary.overdue}\n`;
-      }
+        reportType === "my_tomorrow" || isFutureDate ? "WORK SCHEDULE" : isToday ? "TODAY'S WORK REPORT" : "DAILY WORK REPORT";
+      text += `📊 *${title} – ${dateShort}*\n\n`;
+      text += `👤 *${member.name || loggedInUserName}* | ${member.designation || user?.designation || "Team Member"}\n\n`;
+      text += summaryLine(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
 
       const targetUserIdForTime = member.user_id || user?.id || 0;
       if (includeTimeTracking && reportData.time_tracking?.[targetUserIdForTime]) {
         const tt = reportData.time_tracking[targetUserIdForTime];
-        text += `\n⏱️ TIME TRACKING\n`;
-        text += `⏰ Check-in: ${tt.check_in} | Check-out: ${tt.check_out}\n`;
-        text += `⏳ Working Hours: ${tt.working_hours} (Effective: ${tt.effective_hours})\n`;
+        text += `⏱️ ${tt.check_in} – ${tt.check_out} | ${tt.working_hours}\n`;
       }
 
-      text += `━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `📋 TASKS BREAKDOWN\n━━━━━━━━━━━━━━━━━━━━━\n`;
-
+      text += `\n*Tasks*\n`;
       const tasks = member.tasks || reportData.tasks || [];
       if (tasks.length === 0) {
-        text += `(No tasks assigned for this date)\n`;
+        text += `No tasks for this date\n`;
       } else {
         tasks.forEach((t: any, idx: number) => {
-          const statusIcon = t.status === "Completed" ? "✅" : t.is_overdue ? "⚠️" : t.status === "Yet to Start" ? "⏳" : "🔄";
-          text += `\n${idx + 1}. [${t.project_name}] ${t.title}\n`;
-          text += `   • Status: ${statusIcon} ${t.status}${t.is_completed_overdue ? " with overdue" : ""} [Pty: ${t.priority}]\n`;
-          text += `   • Timeline: Start: ${formatShortDate(t.start_date)} | Due: ${formatShortDate(t.due_date)}${t.actual_completion_date ? ` | Achieved: ${formatShortDate(t.actual_completion_date)}` : ""}\n`;
-          if (t.is_overdue || t.is_completed_overdue) {
-            text += `   • ⚠️ Deviation: Deviated by +${t.delay_days}d (${t.is_completed_overdue ? "Completed with overdue" : "Overdue"})\n`;
-          } else if (t.deviation) {
-            text += `   • ⚠️ Deviation: ${t.deviation}\n`;
-          }
-          if (t.current_updates || t.description) {
-            text += `   • Notes: ${t.current_updates || t.description}\n`;
-          }
+          text += taskLines(t, idx + 1, "   ");
         });
       }
     } else {
-      // Team report
       const title =
-        reportType === "tomorrow_team"
-          ? "TEAM TOMORROW'S SCHEDULE"
-          : reportType === "full_tracker"
-          ? "TEAM FULL TASK TRACKER"
-          : isToday
-          ? "TEAM TODAY'S WORK REPORT"
-          : isFutureDate
-          ? "TEAM WORK SCHEDULE FOR THE DAY"
-          : "TEAM DAILY WORK REPORT";
-      text += `📊 ${title}\n`;
-      text += `📅 ${dateFormatted}\n`;
-      text += `👥 ${teamName}\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `📈 TEAM SUMMARY\n`;
-      text += `👥 Members: ${summary.total_members || 0}\n`;
-      text += `📋 Total Tasks: ${summary.total_tasks || 0}\n`;
-      text += `✅ Completed: ${summary.completed || 0}\n`;
-      text += `🔄 In Progress: ${summary.in_progress || 0}\n`;
-      text += `⏳ Pending: ${summary.pending || 0}\n`;
-      text += `⚠️ Overdue: ${summary.overdue || 0}\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `👤 TEAM MEMBER DETAILS\n━━━━━━━━━━━━━━━━━━━━━\n`;
+        reportType === "tomorrow_team" || isFutureDate ? "TEAM WORK SCHEDULE"
+        : reportType === "full_tracker" ? "TEAM TASK TRACKER"
+        : isToday ? "TEAM TODAY'S WORK REPORT" : "TEAM DAILY WORK REPORT";
+      text += `📊 *${title} – ${dateShort}*\n\n`;
+      text += `👥 *${reportData.team?.name || "Team"}* | ${summary.total_members || 0} Members\n\n`;
+      text += summaryLine(summary.total_tasks || 0, summary.completed || 0, summary.in_progress || 0, summary.pending || 0);
 
       const members = reportData.member_reports || [];
       if (members.length === 0) {
-        text += `(No member data available)\n`;
+        text += `\nNo member data available\n`;
       } else {
         members.forEach((m: any) => {
-          text += `\n👤 ${m.name} (${m.designation || "Member"})\n`;
-          text += `📊 Tasks: ${m.total_tasks} | ✅ ${m.completed_count} | 🔄 ${m.in_progress_count} | ⚠️ ${m.overdue_count}\n`;
-
+          text += `\n👤 *${m.name}* | ${m.designation || "Member"}\n`;
+          text += summaryLine(m.total_tasks || 0, m.completed_count || 0, m.in_progress_count || 0, Math.max(0, (m.total_tasks || 0) - (m.completed_count || 0) - (m.in_progress_count || 0)));
           if (includeTimeTracking && reportData.time_tracking?.[m.user_id]) {
             const tt = reportData.time_tracking[m.user_id];
-            text += `⏱️ Time: ${tt.working_hours} (In: ${tt.check_in} | Out: ${tt.check_out})\n`;
+            text += `⏱️ ${tt.check_in} – ${tt.check_out} | ${tt.working_hours}\n`;
           }
-
-          const mTasks = m.tasks || [];
-          if (mTasks.length === 0) {
-            text += `  • (No tasks scheduled)\n`;
-          } else {
-            mTasks.forEach((t: any) => {
-              const statusIcon = t.status === "Completed" ? "✅" : t.is_overdue ? "⚠️" : t.status === "Yet to Start" ? "⏳" : "🔄";
-              text += `  • [${t.project_name}] ${t.title} [Pty: ${t.priority}] — ${statusIcon} ${t.status}${t.is_completed_overdue ? " with overdue" : ""}\n`;
-              text += `    📅 Start: ${formatShortDate(t.start_date)} | Due: ${formatShortDate(t.due_date)}${t.actual_completion_date ? ` | Achieved: ${formatShortDate(t.actual_completion_date)}` : ""}\n`;
-              if (t.is_overdue || t.is_completed_overdue) {
-                text += `    ⚠️ Deviation: Deviated by +${t.delay_days}d (${t.is_completed_overdue ? "Completed with overdue" : "Overdue"})\n`;
-              } else if (t.deviation) {
-                text += `    ⚠️ Deviation: ${t.deviation}\n`;
-              }
-              if (t.current_updates) {
-                text += `    ↳ Updates: ${t.current_updates}\n`;
-              }
-            });
-          }
+          (m.tasks || []).forEach((t: any, idx: number) => {
+            text += taskLines(t, idx + 1, "   ");
+          });
         });
       }
     }
 
-    text += `\n━━━━━━━━━━━━━━━━━━━━━\nGenerated via Inter Smart Workplace Portal`;
-    return text;
+    return text.trimEnd();
   };
 
   const reportTitleText = (): string =>
