@@ -762,6 +762,26 @@ class ProjectTaskController extends Controller
             }
         }
 
+        // Members offered in the "Select Member" dropdown: the whole team, not only the one report target.
+        $selectableMembers = $members;
+        if ($reportType === 'individual_member' && !$isEmployee) {
+            if ($isTeamLead && !$isSuperAdmin && !$isAdmin) {
+                $pickTeamIds = Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
+                if ($user->team_id) {
+                    $pickTeamIds[] = $user->team_id;
+                }
+            } else {
+                $pickTeamId = (int) $request->input('team_id') ?: ($selectedTeam?->id);
+                $pickTeamIds = $pickTeamId ? [$pickTeamId] : [];
+            }
+            if ($pickTeamIds) {
+                $pickList = User::whereIn('team_id', array_unique($pickTeamIds))->where('status', 'Active')->orderBy('first_name')->get();
+                if ($pickList->isNotEmpty()) {
+                    $selectableMembers = $pickList;
+                }
+            }
+        }
+
         $memberIds = $members->pluck('id')->toArray();
 
         // Query Tasks
@@ -941,7 +961,7 @@ class ProjectTaskController extends Controller
             'date' => $targetDate,
             'team' => $selectedTeam ? ['id' => $selectedTeam->id, 'name' => $selectedTeam->name, 'code' => $selectedTeam->code] : null,
             'available_teams' => $availableTeams,
-            'team_members' => $members->map(fn ($m) => [
+            'team_members' => $selectableMembers->map(fn ($m) => [
                 'id' => $m->id,
                 'name' => trim("{$m->first_name} {$m->last_name}"),
                 'designation' => $m->designation ?? $m->role,
