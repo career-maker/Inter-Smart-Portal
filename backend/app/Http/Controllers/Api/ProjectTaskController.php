@@ -931,14 +931,37 @@ class ProjectTaskController extends Controller
                 ->get()
                 ->keyBy('user_id');
 
+            $timeline = app(\App\Services\BiometricTimelineService::class);
+            $ist = fn ($c) => $c ? \Carbon\Carbon::parse($c)->setTimezone('Asia/Kolkata')->format('h:i A') : '—';
+            $hm = fn ($min) => $min === null ? '—' : intdiv((int) $min, 60) . 'h ' . ((int) $min % 60) . 'm';
+
             foreach ($members as $m) {
                 $att = $attendances->get($m->id);
+                $firstIn = $att?->check_in_time;
+                $lastOut = $att?->check_out_time;
+                $minutes = $att?->total_working_minutes;
+
+                // Same source as the attendance punch panel: biometric events, stored in UTC.
+                $events = \App\Models\BiometricEvent::where('user_id', $m->id)
+                    ->whereDate('local_punch_time', $targetDate)
+                    ->orderBy('local_punch_time', 'asc')
+                    ->get();
+                if ($events->isNotEmpty()) {
+                    $build = $timeline->buildTimeline($events);
+                    if ($build['ok'] && !empty($build['timeline'])) {
+                        $interp = $timeline->interpretTimeline($build['timeline'], $targetDate);
+                        $firstIn = $interp['first_in'] ?: $firstIn;
+                        $lastOut = $interp['is_currently_working'] ? null : ($interp['last_out'] ?: $lastOut);
+                        $minutes = $interp['total_working_minutes'] ?? $minutes;
+                    }
+                }
+
                 $timeTrackingData[$m->id] = [
-                    'working_hours' => $att?->total_working_hours ?? '—',
-                    'effective_hours' => $att?->effective_working_hours ?? '—',
+                    'working_hours' => $hm($minutes),
+                    'effective_hours' => $hm($minutes),
                     'status' => $att?->status ?? '—',
-                    'check_in' => $att?->check_in_time ? \Carbon\Carbon::parse($att->check_in_time)->format('h:i A') : '—',
-                    'check_out' => $att?->check_out_time ? \Carbon\Carbon::parse($att->check_out_time)->format('h:i A') : '—',
+                    'check_in' => $ist($firstIn),
+                    'check_out' => $ist($lastOut),
                 ];
             }
         }
