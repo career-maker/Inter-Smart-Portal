@@ -162,6 +162,16 @@ const GAMES: GameDef[] = [
   }
 ];
 
+// Solid, dark button fills so white label text stays readable whatever the portal theme remaps.
+const BUTTON_BG: Record<string, string> = {
+  neongalaxy: "#075985",
+  cybermatrix: "#065f46",
+  bugsmart: "#0c4a6e",
+  battleroyale: "#9f1239",
+  imposter: "#9a3412",
+  runner: "#5b21b6",
+};
+
 const GAME_IFRAME_MAP: Record<
   "neongalaxy" | "cybermatrix" | "bugsmart" | "battleroyale" | "imposter",
   { src: string; title: string; bg: string; accentColor: string }
@@ -422,30 +432,30 @@ export default function GamePage() {
   return (
     <div className="w-full py-4 sm:py-8 px-3 sm:px-6 space-y-6 sm:space-y-8">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-indigo-900 text-white p-6 sm:p-8 shadow-xl border border-indigo-500/20">
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 shadow-xl" style={{ background: "linear-gradient(135deg,#14213d 0%,#1b2a52 100%)", color: "#ffffff", border: "1px solid #2f3f6b" }}>
         <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-indigo-300 border border-white/10">
-            <Gamepad2 className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(255,255,255,0.12)", color: "#c7d2fe", border: "1px solid rgba(255,255,255,0.2)" }}>
+            <Gamepad2 className="w-3.5 h-3.5" style={{ color: "#a5b4fc" }} />
             <span>InterSmart Arcade & Training Games</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight" style={{ color: "#ffffff" }}>
             Play, Learn & Compete
           </h1>
-          <p className="text-sm text-indigo-200/85 leading-relaxed">
+          <p className="text-sm leading-relaxed" style={{ color: "#dbe4ff" }}>
             Take a quick mental reset during work hours. Enjoy retro-futuristic arcade action, cyberpunk terminal puzzles, defect-hunting investigation arenas, and office leaderboard sprints.
           </p>
 
           {/* Quick Highlight Metrics */}
           <div className="pt-2 flex flex-wrap gap-4 text-xs">
-            <div className="flex items-center gap-1.5 text-indigo-200">
+            <div className="flex items-center gap-1.5" style={{ color: "#dbe4ff" }}>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span><strong>6</strong> Unique Games</span>
             </div>
-            <div className="flex items-center gap-1.5 text-indigo-200">
+            <div className="flex items-center gap-1.5" style={{ color: "#dbe4ff" }}>
               <span className="w-2 h-2 rounded-full bg-sky-400" />
               <span>Full-Screen Immersive</span>
             </div>
-            <div className="flex items-center gap-1.5 text-indigo-200">
+            <div className="flex items-center gap-1.5" style={{ color: "#dbe4ff" }}>
               <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span>Web Audio Synthesizer</span>
             </div>
@@ -525,41 +535,56 @@ export default function GamePage() {
             className="flex flex-col justify-between rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 shadow-md hover:shadow-xl transition duration-300 overflow-hidden group hover:-translate-y-1"
           >
             {/* Card Preview Header with Generated Cover Art */}
-            <div className="relative h-48 sm:h-52 overflow-hidden border-b border-slate-200 dark:border-slate-700 group/header bg-slate-950">
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={`Play ${game.title}`}
+              onClick={() => setActiveGame(game.id)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveGame(game.id); } }}
+              className="relative h-48 sm:h-52 overflow-hidden border-b border-slate-200 dark:border-slate-700 group/header bg-slate-950 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
               {/* Background Cover Image */}
               <img
                 src={game.image}
                 alt={game.title}
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover/header:scale-105"
                 loading="lazy"
               />
 
               {/* Multi-layered Cinematic Gradient Scrim for Contrast & Legibility */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050b14] via-[#050b14]/50 to-black/35 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050b14] via-[#050b14]/60 to-black/40 pointer-events-none" />
+
+              {/* Hover play cue */}
+              <div className="absolute inset-0 z-[5] flex items-center justify-center opacity-0 group-hover/header:opacity-100 transition-opacity pointer-events-none">
+                <span className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold" style={{ background: "rgba(0,0,0,0.72)", color: "#ffffff", border: "1px solid rgba(255,255,255,0.35)" }}>
+                  <Play className="w-4 h-4" style={{ color: "#ffffff", fill: "#ffffff" }} /> Play
+                </span>
+              </div>
 
               {/* Top Badges */}
               <div className="relative z-10 p-4 flex items-center justify-between">
                 <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-xs font-semibold border border-white/15 shadow-sm"
-                  style={{ color: game.accentColor }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold shadow-sm"
+                  style={{ color: game.accentColor, background: "rgba(0,0,0,0.78)", border: "1px solid rgba(255,255,255,0.2)" }}
                 >
                   {game.tag}
                 </span>
-                <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-md border ${game.badgeColor}`}>
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md"
+                  style={{ color: game.accentColor, background: "rgba(0,0,0,0.78)", border: `1px solid ${game.accentColor}66` }}>
                   {game.badge}
                 </span>
               </div>
 
               {/* Bottom Title & Icon Overlay */}
               <div className="absolute bottom-3.5 left-4 right-4 z-10 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-xl shadow-lg shrink-0 transition-transform">
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shadow-lg shrink-0 transition-transform" style={{ background: "rgba(0,0,0,0.78)", border: "1px solid rgba(255,255,255,0.25)" }}>
                   {game.icon}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-semibold text-white leading-tight drop-shadow-md truncate">
+                  <h2 className="text-lg sm:text-xl font-semibold leading-tight truncate" style={{ color: "#ffffff", textShadow: "0 1px 6px rgba(0,0,0,0.9)" }}>
                     {game.title}
                   </h2>
-                  <p className="text-xs text-slate-300 font-medium drop-shadow-xs truncate">
+                  <p className="text-xs font-medium truncate" style={{ color: "#e2e8f0", textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}>
                     {game.subtitle}
                   </p>
                 </div>
@@ -575,8 +600,8 @@ export default function GamePage() {
               <div className="grid grid-cols-3 gap-2 py-2 border-y border-slate-100 dark:border-slate-700/60 text-center">
                 {game.stats.map(([lbl, val], idx) => (
                   <div key={idx} className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-                    <div className="text-xs text-slate-400 font-semibold">{lbl}</div>
-                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5" style={idx === 1 ? { color: game.accentColor } : {}}>
+                    <div className="text-xs text-slate-500 font-semibold">{lbl}</div>
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
                       {val}
                     </div>
                   </div>
@@ -593,7 +618,8 @@ export default function GamePage() {
 
               <button
                 onClick={() => setActiveGame(game.id)}
-                className={`w-full py-3 px-4 rounded-xl ${game.buttonGradient} font-semibold text-sm border flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition cursor-pointer`}
+                style={{ background: BUTTON_BG[game.id || ""] || "#1e293b", color: "#ffffff", borderColor: game.accentColor }}
+                className="w-full py-3 px-4 rounded-xl font-semibold text-sm border flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:brightness-110 transition cursor-pointer"
               >
                 <Maximize2 className="w-4 h-4" />
                 <span>{game.launchText}</span>
