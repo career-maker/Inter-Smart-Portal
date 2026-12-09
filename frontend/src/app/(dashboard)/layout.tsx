@@ -413,7 +413,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return <PageLoader fullScreen={true} />;
   }
 
-  if (!isAuthenticated || user?.role === "Candidate") return null;
+  // Show the loader (not a blank page) while the redirect to /login or /candidate runs
+  if (!isAuthenticated || user?.role === "Candidate") return <PageLoader fullScreen={true} />;
 
   const userRole = user?.role ?? "";
 

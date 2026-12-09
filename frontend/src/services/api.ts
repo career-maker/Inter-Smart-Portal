@@ -120,16 +120,26 @@ api.interceptors.response.use(
           currentPath.startsWith('/reset-password');
         const isLoginRequest = error.config?.url?.includes('/login');
 
+        // A request sent with an older token (user just signed in again, maybe in another tab) must not wipe the new login
+        const sentToken = String(error.config?.headers?.Authorization || '').replace(/^Bearer\s+/i, '');
+        const storedToken = localStorage.getItem('token');
+        const isStaleRequest = !!sentToken && !!storedToken && sentToken !== storedToken;
+
         // Never force-reload if we are already on an auth page or it is a login request
-        if (!isAuthPage && !isLoginRequest) {
-          apiCache.clearAll();
-          localStorage.removeItem('token');
-          localStorage.removeItem('auth-storage');
-          try {
-            const isSecure = window.location.protocol === 'https:';
-            document.cookie = `token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${isSecure ? '; secure' : ''}`;
-          } catch {}
-          window.location.href = '/login';
+        if (!isAuthPage && !isLoginRequest && !isStaleRequest) {
+          // Some endpoints answer 401 for reasons other than a dead token. Only sign out if /me confirms the token is rejected.
+          axios.get(`${api.defaults.baseURL}/me`, { headers: { Authorization: `Bearer ${storedToken || sentToken}`, Accept: 'application/json' } })
+            .catch((e) => {
+              if (e?.response?.status !== 401) return; // network/server hiccup: keep the login
+              apiCache.clearAll();
+              localStorage.removeItem('token');
+              localStorage.removeItem('auth-storage');
+              try {
+                const isSecure = window.location.protocol === 'https:';
+                document.cookie = `token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${isSecure ? '; secure' : ''}`;
+              } catch {}
+              window.location.href = '/login';
+            });
         }
       }
     }
