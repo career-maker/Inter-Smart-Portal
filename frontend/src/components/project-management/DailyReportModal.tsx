@@ -171,7 +171,7 @@ export function DailyReportModal({
         s += `${indent}📅 ${range}${days > 0 ? ` (${days} Day${days === 1 ? "" : "s"})` : ""}\n`;
       }
       if (t.is_overdue || t.is_completed_overdue) s += `${indent}⚠️ +${t.delay_days}d overdue\n`;
-      return s;
+      return s + "\n";
     };
     const summaryLine = (total: number, done: number, active: number, pending: number) =>
       `*Summary:* ${total} Task${total === 1 ? "" : "s"} | ✅ ${done} Done | 🔄 ${active} Active | ⏳ ${pending} Pending\n`;
@@ -198,7 +198,7 @@ export function DailyReportModal({
         text += `No tasks for this date\n`;
       } else {
         tasks.forEach((t: any, idx: number) => {
-          text += taskLines(t, idx + 1, "   ");
+          text += taskLines(t, idx + 1, "");
         });
       }
     } else {
@@ -214,15 +214,15 @@ export function DailyReportModal({
       if (members.length === 0) {
         text += `\nNo member data available\n`;
       } else {
-        members.forEach((m: any) => {
-          text += `\n👤 *${m.name}* | ${m.designation || "Member"}\n`;
+        members.forEach((m: any, mi: number) => {
+          text += `\n──────────────\n*${mi + 1}. ${m.name}* – ${m.designation || "Member"}\n`;
           text += summaryLine(m.total_tasks || 0, m.completed_count || 0, m.in_progress_count || 0, Math.max(0, (m.total_tasks || 0) - (m.completed_count || 0) - (m.in_progress_count || 0)));
           if (includeTimeTracking && reportData.time_tracking?.[m.user_id]) {
             const tt = reportData.time_tracking[m.user_id];
             text += `⏱️ ${tt.check_in} – ${tt.check_out} | ${tt.working_hours}\n`;
           }
           (m.tasks || []).forEach((t: any, idx: number) => {
-            text += taskLines(t, idx + 1, "   ");
+            text += taskLines(t, `${mi + 1}.${idx + 1}`, "");
           });
         });
       }
