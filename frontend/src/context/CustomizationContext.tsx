@@ -177,6 +177,8 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
       document.head.appendChild(poppins);
     }
 
+    root.setAttribute("data-season", conf.season_celebration || "none");
+
     // 8. Card Elevation & Button Style
     const elevationMap = {
       flat: "none",

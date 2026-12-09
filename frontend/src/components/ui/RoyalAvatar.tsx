@@ -17,6 +17,17 @@ interface RoyalAvatarProps {
   showCrownBadge?: boolean;
 }
 
+// Santa cap shown only while the Season Celebration add-on is set to Christmas (see globals.css .season-cap)
+function SeasonCap() {
+  return (
+    <svg className="season-cap" viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+      <path d="M6 46C8 20 26 4 50 8c-8 6-10 16-8 30z" fill="#D62839" />
+      <path d="M2 46c10-6 36-8 58-2 2 6-2 10-8 10-14-4-34-4-46 2-4 0-6-4-4-10z" fill="#fff" />
+      <circle cx="52" cy="9" r="7" fill="#fff" />
+    </svg>
+  );
+}
+
 function resolveAvatarUrl(url?: string | null): string | null {
   if (!url) return null;
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) return url;
@@ -85,6 +96,7 @@ export function RoyalAvatar({
           </div>
         </div>
 
+        <SeasonCap />
         {/* Royal Crown Badge Overlay */}
         {showCrownBadge && (
           <div
@@ -101,10 +113,11 @@ export function RoyalAvatar({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-full flex items-center justify-center font-semibold bg-[#2563eb] text-white shrink-0 select-none border border-white/10",
+        "relative overflow-visible rounded-full flex items-center justify-center font-semibold bg-[#2563eb] text-white shrink-0 select-none border border-white/10",
         className
       )}
     >
+      <SeasonCap />
       <span style={{ color: "#ffffff" }} className={cn("text-white font-semibold", textClass)}>
         {initials}
       </span>

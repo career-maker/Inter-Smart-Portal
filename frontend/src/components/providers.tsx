@@ -8,6 +8,7 @@ import { TopAwardeeProvider } from "@/context/TopAwardeeContext";
 import { CustomizationProvider } from "@/context/CustomizationContext";
 import { PageTitleManager } from "@/components/layout/PageTitleManager";
 import { MobileTables } from "@/components/layout/MobileTables";
+import { SeasonDecor } from "@/components/layout/SeasonDecor";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -29,6 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <TopAwardeeProvider>
             <PageTitleManager />
             <MobileTables />
+            <SeasonDecor />
             {children}
             <Toaster />
           </TopAwardeeProvider>

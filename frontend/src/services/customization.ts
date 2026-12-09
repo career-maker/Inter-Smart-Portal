@@ -12,6 +12,7 @@ export interface CustomizationSettings {
   show_header_subtitle?: boolean;
   sidebar_active_color?: string;
   ui_theme?: UiTheme;
+  season_celebration?: "none" | "christmas";
   card_elevation?: "flat" | "subtle" | "floating" | "glassmorphic";
   button_style?: "rounded" | "pill" | "sharp";
   density?: "compact" | "comfortable" | "spacious";
@@ -130,6 +131,7 @@ export function normalizeCustomizationSettings(raw?: any): CustomizationSettings
       extra.sidebar_bg_color ||
       DEFAULT_CUSTOMIZATION_SETTINGS.sidebar_bg_color,
     ui_theme: (raw.ui_theme || extra.ui_theme || DEFAULT_CUSTOMIZATION_SETTINGS.ui_theme) as UiTheme,
+    season_celebration: (raw.season_celebration || extra.season_celebration || "none") as "none" | "christmas",
     // Flatten any values stored inside extra_colors (used as database fallback)
     login_bg_video_url:
       raw.login_bg_video_url ||

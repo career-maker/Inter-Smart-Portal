@@ -23,6 +23,7 @@ import {
   LifeBuoy,
   Palette,
   ListOrdered,
+  PartyPopper,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
@@ -76,6 +77,19 @@ export default function PmAddonsPage() {
           name: "Side Menu Arrangement",
           description: "Set the order of the side menu and hide entries for Team Lead and Employee roles.",
           icon: "Menu",
+          is_active: true,
+          teams: [],
+        } as any);
+      }
+
+      // Always listed, like Customization: stored in customization settings
+      if (!finalAddons.some((a: any) => a.key === "season_celebration")) {
+        finalAddons.push({
+          id: -997,
+          key: "season_celebration",
+          name: "Season Celebration",
+          description: "Turn on festive themes for the whole portal, such as Christmas. Pick one or switch it off.",
+          icon: "PartyPopper",
           is_active: true,
           teams: [],
         } as any);
@@ -251,6 +265,8 @@ export default function PmAddonsPage() {
                         <Palette className="w-6 h-6" />
                       ) : addon.key === "menu_layout" ? (
                         <ListOrdered className="w-6 h-6" />
+                      ) : addon.key === "season_celebration" ? (
+                        <PartyPopper className="w-6 h-6" />
                       ) : (
                         <Puzzle className="w-6 h-6" />
                       )}
@@ -375,6 +391,22 @@ export default function PmAddonsPage() {
                       >
                         <Settings2 className="w-4 h-4 !text-white" />
                         <span className="!text-white">Configure Email Management</span>
+                      </Link>
+                    </div>
+                  </div>
+                ) : addon.key === "season_celebration" ? (
+                  <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      Choose a celebration, or none. It applies to every page for all users.
+                    </p>
+                    <div className="flex items-center justify-end pt-2">
+                      <Link
+                        href="/addons/season-celebration"
+                        style={{ backgroundColor: "var(--portal-primary-color, #00806E)", color: "rgb(255, 255, 255)", fontSize: "13px", lineHeight: "20px", fontWeight: 600 }}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl hover:opacity-90 !text-white shadow-sm transition-colors cursor-pointer"
+                      >
+                        <Settings2 className="w-4 h-4 !text-white" />
+                        <span className="!text-white">Choose Celebration</span>
                       </Link>
                     </div>
                   </div>

@@ -5442,3 +5442,61 @@ main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, 
 .task-table-header[data-custom] th,
 .task-table-header[data-custom] th * { color: var(--pm-th-fg) !important; font-weight: 600 !important; }
 .task-table-header[data-custom] th svg { opacity: 0.85; }
+
+/* ── Season Celebration add-on (html[data-season]) ── */
+.season-cap { display: none; }
+html[data-season="christmas"] .season-cap {
+  display: block;
+  position: absolute;
+  top: -34%;
+  right: -22%;
+  width: 72%;
+  height: auto;
+  transform: rotate(18deg);
+  pointer-events: none;
+  z-index: 30;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.season-garland { display: none; }
+html[data-season="christmas"] .season-garland {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  z-index: 60;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 5px, #ef4444 0 3px, transparent 4px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 30px 7px, #facc15 0 3px, transparent 4px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 50px 5px, #22c55e 0 3px, transparent 4px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 70px 7px, #60a5fa 0 3px, transparent 4px) 0 0 / 80px 14px repeat-x;
+  animation: season-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes season-twinkle { 50% { opacity: 0.55; } }
+.season-snow { display: none; }
+html[data-season="christmas"] .season-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  overflow: hidden;
+}
+.season-snow i {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  box-shadow: 0 0 3px rgba(148, 163, 184, 0.8);
+  animation: season-fall linear infinite;
+}
+@keyframes season-fall { to { transform: translateY(105vh) translateX(24px); } }
+@media (prefers-reduced-motion: reduce) {
+  .season-snow, html[data-season="christmas"] .season-snow { display: none; }
+  html[data-season="christmas"] .season-garland { animation: none; }
+}

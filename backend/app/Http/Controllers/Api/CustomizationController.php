@@ -39,6 +39,7 @@ class CustomizationController extends Controller
                 'card_bg_color',
                 'border_color',
                 'ui_theme',
+                'season_celebration',
             ];
 
             $extra = is_array($settings->extra_colors) ? $settings->extra_colors : [];
@@ -98,6 +99,7 @@ class CustomizationController extends Controller
             'card_bg_color'             => 'nullable|string|max:50',
             'border_color'              => 'nullable|string|max:50',
             'ui_theme'                  => 'nullable|string|in:recent,jira,classic,glass,neumorphism,brutalism,clay,minimal,modern',
+            'season_celebration'        => 'nullable|string|in:none,christmas',
             'card_elevation'            => 'nullable|string|in:flat,subtle,floating,glassmorphic',
             'button_style'              => 'nullable|string|in:rounded,pill,sharp',
             'density'                   => 'nullable|string|in:compact,comfortable,spacious',
@@ -145,6 +147,7 @@ class CustomizationController extends Controller
                 'sub_header_bg',
                 'sub_header_active_color',
                 'ui_theme',
+                'season_celebration',
             ];
 
             foreach ($dynamicFields as $field) {
