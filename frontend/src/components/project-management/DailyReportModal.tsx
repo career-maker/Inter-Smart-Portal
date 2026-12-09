@@ -60,6 +60,7 @@ export function DailyReportModal({
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [includeTimeTracking, setIncludeTimeTracking] = useState<boolean>(false);
+  const [includeVerification, setIncludeVerification] = useState<boolean>(false);
 
   // Data & loading state
   const [reportData, setReportData] = useState<any>(null);
@@ -239,8 +240,8 @@ export function DailyReportModal({
     setShareError(null);
 
     // Server builds + stores the report and returns a unique id; the image is drawn from that exact copy so QR page == image.
-    let rd: any, publicId: string;
-    try {
+    let rd: any = reportData, publicId = "";
+    if (includeVerification) try {
       const res = await api.post("/project-tasks/daily-report/share", {
         date: selectedDate,
         report_type: reportType,
@@ -267,7 +268,7 @@ export function DailyReportModal({
     const FONT = `Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif`;
     const f = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
     const INK = "#0b1220", TEXT = "#334155", MUTED = "#64748b", FAINT = "#94a3b8";
-    const LINE = "#e5e9f0", HAIR = "#eef1f6", BRAND = "#00806E", BRAND_TINT = "#e6f3f1";
+    const LINE = "#cbd5e1", HAIR = "#cbd5e1", HEAD_BG = "#e8eef5", GRID = "#94a3b8", BRAND = "#00806E", BRAND_TINT = "#e6f3f1";
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
@@ -282,7 +283,7 @@ export function DailyReportModal({
     colWidths.reduce((acc, w) => { colX.push(acc); return acc + w; }, mx);
 
     const memberReports = rd.member_reports || [];
-    const ROW_H = 68, TH_H = 34, BANNER_H = 52, MEMBER_GAP = 30, TT_H = 36;
+    const ROW_H = 84, TH_H = 40, BANNER_H = 56, MEMBER_GAP = 34, TT_H = 40;
 
     // ── height ──
     let H = 132 + 84 + 28; // header + KPI strip + gap
@@ -296,7 +297,7 @@ export function DailyReportModal({
         if (includeTimeTracking) H += TT_H;
       });
     }
-    H += 150; // footer with QR
+    H += includeVerification ? 150 : 56; // footer (QR block only when selected)
 
     canvas.width = width * scale;
     canvas.height = Math.ceil(H * scale);
@@ -375,87 +376,96 @@ export function DailyReportModal({
       const kx = mx + i * kw;
       if (i > 0) { ctx.strokeStyle = LINE; ctx.beginPath(); ctx.moveTo(Math.round(kx) + 0.5, kpiY + 16); ctx.lineTo(Math.round(kx) + 0.5, kpiY + kpiH - 16); ctx.stroke(); }
       dot(kx + 26, kpiY + 24, 3.5, m.dot);
-      text(m.label, kx + 36, kpiY + 28, f(600, 10), MUTED, "left", 1.2);
-      text(String(m.val), kx + 24, kpiY + 60, f(700, 28), m.color);
+      text(m.label, kx + 36, kpiY + 28, f(700, 11.5), TEXT, "left", 1);
+      text(String(m.val), kx + 24, kpiY + 62, f(700, 32), m.color);
     });
 
     let y = kpiY + kpiH + 28;
 
     // ── table pieces ──
     const drawTableHeader = (yy: number) => {
-      const base = yy + 22;
-      text("#", colX[0] + colWidths[0] / 2, base, f(600, 10), FAINT, "center", 1);
-      text("TASK / DELIVERABLE", colX[1], base, f(600, 10), FAINT, "left", 1.2);
-      text("PRIORITY", colX[2], base, f(600, 10), FAINT, "left", 1.2);
-      text("TIMELINE", colX[3], base, f(600, 10), FAINT, "left", 1.2);
-      text("STATUS", colX[4], base, f(600, 10), FAINT, "left", 1.2);
-      hline(yy + TH_H, LINE);
+      const base = yy + 25, pad = 12;
+      ctx.fillStyle = HEAD_BG; ctx.fillRect(mx, yy, tw, TH_H);
+      text("#", colX[0] + colWidths[0] / 2, base, f(700, 12), TEXT, "center", 1);
+      text("TASK / DELIVERABLE", colX[1] + pad, base, f(700, 12), TEXT, "left", 1);
+      text("PRIORITY", colX[2] + pad, base, f(700, 12), TEXT, "left", 1);
+      text("TIMELINE", colX[3] + pad, base, f(700, 12), TEXT, "left", 1);
+      text("STATUS", colX[4] + pad, base, f(700, 12), TEXT, "left", 1);
+    };
+    // Full table borders: outer box + a vertical line between every column (skipped for the empty-state row).
+    const drawGrid = (top: number, bottom: number, vertical = true) => {
+      ctx.strokeStyle = GRID; ctx.lineWidth = 1;
+      ctx.strokeRect(mx + 0.5, Math.round(top) + 0.5, tw - 1, Math.round(bottom - top) - 1);
+      if (!vertical) return;
+      for (let i = 1; i < colX.length; i++) {
+        ctx.beginPath(); ctx.moveTo(Math.round(colX[i]) + 0.5, top); ctx.lineTo(Math.round(colX[i]) + 0.5, bottom); ctx.stroke();
+      }
+      ctx.strokeStyle = GRID; ctx.beginPath(); ctx.moveTo(mx, Math.round(top + TH_H) + 0.5); ctx.lineTo(mx + tw, Math.round(top + TH_H) + 0.5); ctx.stroke();
     };
 
     const drawRow = (t: any, index: number, yy: number) => {
-      const top = yy, mid = yy + ROW_H / 2;
-      if (index % 2 === 1) { ctx.fillStyle = "#fafbfd"; ctx.fillRect(mx, top, tw, ROW_H); }
+      const top = yy, mid = yy + ROW_H / 2, pad = 12;
+      if (index % 2 === 1) { ctx.fillStyle = "#f6f8fb"; ctx.fillRect(mx, top, tw, ROW_H); }
 
       // #
-      text(String(index + 1), colX[0] + colWidths[0] / 2, mid + 4, f(600, 12), FAINT, "center");
+      text(String(index + 1), colX[0] + colWidths[0] / 2, mid + 5, f(700, 15), TEXT, "center");
 
       // task: project (brand caps), title, note
-      const taskW = colWidths[1] - 24;
-      text(fit(String(t.project_name || "Project").toUpperCase(), taskW, f(600, 10)), colX[1], top + 23, f(600, 10), BRAND, "left", 0.6);
-      text(fit(t.title || "Task", taskW, f(600, 14)), colX[1], top + 42, f(600, 14), INK);
+      const taskW = colWidths[1] - pad * 2;
+      text(fit(String(t.project_name || "Project").toUpperCase(), taskW, f(700, 11.5)), colX[1] + pad, top + 25, f(700, 11.5), BRAND, "left", 0.5);
+      text(fit(t.title || "Task", taskW, f(700, 17)), colX[1] + pad, top + 49, f(700, 17), INK);
       const note = t.current_updates || t.description;
-      text(fit(note ? String(note).replace(/\s+/g, " ") : `Task ID  #${t.id || "—"}`, taskW, f(400, 11)), colX[1], top + 58, f(400, 11), note ? MUTED : FAINT);
+      text(fit(note ? String(note).replace(/\s+/g, " ") : `Task ID  #${t.id || "—"}`, taskW, f(500, 12.5)), colX[1] + pad, top + 69, f(500, 12.5), note ? TEXT : MUTED);
 
       // priority: dot + label
       const pty = String(t.priority || "Medium");
       const pc = pty === "Critical" ? "#dc2626" : pty === "High" ? "#ea580c" : pty === "Medium" ? "#d97706" : "#16a34a";
-      dot(colX[2] + 4, mid, 4, pc);
-      text(pty, colX[2] + 16, mid + 4, f(600, 12), TEXT);
+      dot(colX[2] + pad + 5, mid, 5, pc);
+      text(pty, colX[2] + pad + 18, mid + 5, f(700, 14), INK);
 
       // timeline: label + value rows
       const rows: [string, string, string][] = [["Start", formatShortDate(t.start_date), TEXT], ["Due", formatShortDate(t.due_date), INK]];
       if (t.actual_completion_date) rows.push(["Done", formatShortDate(t.actual_completion_date), "#047857"]);
-      const gap = 16, ty0 = mid - ((rows.length - 1) * gap) / 2 + 4;
+      const gap = 20, ty0 = mid - ((rows.length - 1) * gap) / 2 + 5;
       rows.forEach(([lab, val, col], i) => {
-        text(lab.toUpperCase(), colX[3], ty0 + i * gap, f(600, 9), FAINT, "left", 0.8);
-        text(val, colX[3] + 44, ty0 + i * gap, f(lab === "Due" ? 600 : 500, 12), col);
+        text(lab.toUpperCase(), colX[3] + pad, ty0 + i * gap, f(700, 10.5), MUTED, "left", 0.6);
+        text(val, colX[3] + pad + 52, ty0 + i * gap, f(lab === "Due" ? 700 : 600, 14), col);
       });
 
       // status pill + remark
       const isComp = t.status === "Completed";
       const isOvd = !!t.is_overdue;
-      const sc = isComp ? { bg: "#e7f6ef", fg: "#047857", dot: "#10b981" }
-        : isOvd ? { bg: "#fdecec", fg: "#b91c1c", dot: "#ef4444" }
-        : t.status === "In Progress" ? { bg: "#e8f0fe", fg: "#1d4ed8", dot: "#3b82f6" }
-        : t.status === "On Hold" ? { bg: "#fdecec", fg: "#b91c1c", dot: "#ef4444" }
-        : { bg: "#f1f3f7", fg: "#475569", dot: "#94a3b8" };
+      const sc = isComp ? { bg: "#d1fae5", fg: "#047857", dot: "#10b981" }
+        : isOvd ? { bg: "#fee2e2", fg: "#b91c1c", dot: "#ef4444" }
+        : t.status === "In Progress" ? { bg: "#dbeafe", fg: "#1d4ed8", dot: "#3b82f6" }
+        : t.status === "On Hold" ? { bg: "#fee2e2", fg: "#b91c1c", dot: "#ef4444" }
+        : { bg: "#e2e8f0", fg: "#475569", dot: "#94a3b8" };
       const label = String(isComp ? "Completed" : isOvd ? "Overdue" : t.status || "").toUpperCase();
-      ctx.font = f(700, 10); setTrack(0.8);
+      ctx.font = f(700, 12); setTrack(0.6);
       const lw = ctx.measureText(label).width; setTrack(0);
-      const pw = lw + 34, ph = 24, py = top + 15;
-      ctx.fillStyle = sc.bg; rr(colX[4], py, pw, ph, 12); ctx.fill();
-      dot(colX[4] + 13, py + ph / 2, 3, sc.dot);
-      text(label, colX[4] + 23, py + 16, f(700, 10), sc.fg, "left", 0.8);
+      const pw = Math.min(lw + 38, colWidths[4] - pad * 2), ph = 28, py = top + 14;
+      ctx.fillStyle = sc.bg; rr(colX[4] + pad, py, pw, ph, 14); ctx.fill();
+      dot(colX[4] + pad + 14, py + ph / 2, 3.5, sc.dot);
+      text(label, colX[4] + pad + 26, py + 19, f(700, 12), sc.fg, "left", 0.6);
 
       let remark = "", rc = MUTED;
       if (t.is_completed_overdue) { remark = `Completed late  ·  +${t.delay_days}d`; rc = "#b91c1c"; }
       else if (isOvd) { remark = `${t.delay_days}d past due`; rc = "#b91c1c"; }
       else if (t.deviation) { remark = String(t.deviation); rc = "#b45309"; }
       else if (isComp) { remark = "Delivered on time"; rc = "#047857"; }
-      if (remark) text(fit(remark, colWidths[4] - 8, f(500, 11)), colX[4], top + 56, f(500, 11), rc);
+      if (remark) text(fit(remark, colWidths[4] - pad * 2, f(600, 12.5)), colX[4] + pad, top + 68, f(600, 12.5), rc);
 
-      hline(top + ROW_H, HAIR);
+      if (index < 1e9) hline(top + ROW_H, HAIR);
     };
 
     const drawEmpty = (yy: number, msg: string) => {
-      text(msg, mx + tw / 2, yy + ROW_H / 2 + 4, f(500, 12), FAINT, "center");
-      hline(yy + ROW_H, HAIR);
+      text(msg, mx + tw / 2, yy + ROW_H / 2 + 5, f(600, 14), MUTED, "center");
     };
 
     const drawTimeBar = (yy: number, tt: any) => {
       ctx.fillStyle = "#f7f9fc"; rr(mx, yy, tw, TT_H, 8); ctx.fill();
-      text("WORKING TIME", mx + 16, yy + 22, f(700, 10), BRAND, "left", 1.2);
-      text(`In ${tt.check_in}   ·   Out ${tt.check_out}   ·   ${tt.working_hours}  (effective ${tt.effective_hours})`, mx + 128, yy + 22, f(500, 12), TEXT);
+      text("WORKING TIME", mx + 16, yy + 25, f(700, 12), BRAND, "left", 1);
+      text(`In ${tt.check_in}   ·   Out ${tt.check_out}   ·   ${tt.working_hours}`, mx + 142, yy + 25, f(600, 14), TEXT);
     };
 
     // ── body ──
@@ -464,17 +474,19 @@ export function DailyReportModal({
       const tasks = member.tasks || rd.tasks || [];
       const uid = member.user_id || user?.id || 0;
       if (includeTimeTracking && rd.time_tracking?.[uid]) { drawTimeBar(y, rd.time_tracking[uid]); y += TT_H + 14; }
+      const tableTop = y;
       drawTableHeader(y); y += TH_H;
       if (tasks.length === 0) { drawEmpty(y, "No tasks recorded for this date"); y += ROW_H; }
       else tasks.forEach((t: any, i: number) => { drawRow(t, i, y); y += ROW_H; });
+      drawGrid(tableTop, y, tasks.length > 0);
     } else {
       memberReports.forEach((m: any) => {
         // member banner: avatar + name + inline stats
         const initial = String(m.name || "U").trim().charAt(0).toUpperCase();
         dot(mx + 18, y + 22, 18, BRAND_TINT);
         text(initial, mx + 18, y + 27, f(700, 14), BRAND, "center");
-        text(String(m.name || ""), mx + 46, y + 20, f(700, 15), INK);
-        text(m.designation || "Member", mx + 46, y + 38, f(500, 11.5), MUTED);
+        text(String(m.name || ""), mx + 46, y + 21, f(700, 17), INK);
+        text(m.designation || "Member", mx + 46, y + 40, f(500, 13), MUTED);
 
         const stats: [string, string, number][] = [
           [`${m.completed_count} completed`, "#10b981", m.completed_count],
@@ -484,58 +496,64 @@ export function DailyReportModal({
         let sx = mx + tw;
         for (let i = stats.length - 1; i >= 0; i--) {
           const [lab, col] = stats[i];
-          ctx.font = f(500, 12); setTrack(0);
+          ctx.font = f(600, 13.5); setTrack(0);
           const w = ctx.measureText(lab).width;
-          text(lab, sx, y + 27, f(500, 12), TEXT, "right");
+          text(lab, sx, y + 28, f(600, 13.5), TEXT, "right");
           dot(sx - w - 10, y + 23, 3.5, col);
           sx -= w + 34;
         }
-        text(`${m.total_tasks} ${m.total_tasks === 1 ? "TASK" : "TASKS"}`, sx + 8, y + 27, f(700, 10), MUTED, "right", 1.2);
+        text(`${m.total_tasks} ${m.total_tasks === 1 ? "TASK" : "TASKS"}`, sx + 8, y + 28, f(700, 12), MUTED, "right", 1);
         y += BANNER_H;
 
         if (includeTimeTracking && rd.time_tracking?.[m.user_id]) {
           drawTimeBar(y, rd.time_tracking[m.user_id]); y += TT_H;
         }
 
+        const tableTop = y;
         drawTableHeader(y); y += TH_H;
         const mTasks = m.tasks || [];
         if (mTasks.length === 0) { drawEmpty(y, "No tasks assigned for this date"); y += ROW_H; }
         else mTasks.forEach((t: any, i: number) => { drawRow(t, i, y); y += ROW_H; });
+        drawGrid(tableTop, y, mTasks.length > 0);
         y += MEMBER_GAP;
       });
     }
 
-    // ── footer: verification block + QR ──
+    // ── footer ──
     y += 4;
     hline(y, LINE);
-    const qrSize = 96, qy = y + 22;
-    try {
-      // Render the QR off-screen, then paint its modules as a vector path (no SVG-image decode, stays crisp at 3x).
-      const host = document.createElement("div");
-      const root = createRoot(host);
-      flushSync(() => root.render(<QRCodeSVG value={verifyUrl} size={512} level="M" marginSize={0} bgColor="#ffffff" fgColor="#0b1220" />));
-      const svgEl = host.querySelector("svg");
-      const paths = host.querySelectorAll("path");
-      const cells = Number((svgEl?.getAttribute("viewBox") || "0 0 0 0").split(/\s+/)[2]);
-      const d = paths[paths.length - 1]?.getAttribute("d");
-      root.unmount();
-      if (!d || !cells) throw new Error("qr-empty");
-      const qx = mx + tw - qrSize - 8;
-      ctx.fillStyle = "#ffffff"; rr(mx + tw - qrSize - 16, qy - 8, qrSize + 16, qrSize + 16, 8); ctx.fill();
-      ctx.strokeStyle = LINE; rr(mx + tw - qrSize - 15.5, qy - 7.5, qrSize + 15, qrSize + 15, 8); ctx.stroke();
-      ctx.save(); ctx.translate(qx, qy); ctx.scale(qrSize / cells, qrSize / cells);
-      ctx.fillStyle = "#0b1220"; ctx.fill(new Path2D(d)); ctx.restore();
-    } catch (e) {
-      console.error("QR draw failed", e);
-      setShareError("QR code could not be drawn. Please try again.");
-      setImageGenerating(false);
-      return;
+    if (!includeVerification) {
+      text(`Exported ${format(new Date(), "dd MMM yyyy, hh:mm a")}  ·  workplace.intersmart.in`, mx, y + 30, f(500, 12), MUTED);
+    } else {
+      const qrSize = 96, qy = y + 22;
+      try {
+        // Render the QR off-screen, then paint its modules as a vector path (no SVG-image decode, stays crisp at 3x).
+        const host = document.createElement("div");
+        const root = createRoot(host);
+        flushSync(() => root.render(<QRCodeSVG value={verifyUrl} size={512} level="M" marginSize={0} bgColor="#ffffff" fgColor="#0b1220" />));
+        const svgEl = host.querySelector("svg");
+        const paths = host.querySelectorAll("path");
+        const cells = Number((svgEl?.getAttribute("viewBox") || "0 0 0 0").split(/\s+/)[2]);
+        const d = paths[paths.length - 1]?.getAttribute("d");
+        root.unmount();
+        if (!d || !cells) throw new Error("qr-empty");
+        const qx = mx + tw - qrSize - 8;
+        ctx.fillStyle = "#ffffff"; rr(mx + tw - qrSize - 16, qy - 8, qrSize + 16, qrSize + 16, 8); ctx.fill();
+        ctx.strokeStyle = LINE; rr(mx + tw - qrSize - 15.5, qy - 7.5, qrSize + 15, qrSize + 15, 8); ctx.stroke();
+        ctx.save(); ctx.translate(qx, qy); ctx.scale(qrSize / cells, qrSize / cells);
+        ctx.fillStyle = "#0b1220"; ctx.fill(new Path2D(d)); ctx.restore();
+      } catch (e) {
+        console.error("QR draw failed", e);
+        setShareError("QR code could not be drawn. Please try again.");
+        setImageGenerating(false);
+        return;
+      }
+      text("VERIFIED BY WORKPLACE", mx, qy + 8, f(700, 10), BRAND, "left", 1.4);
+      text("Scan the QR code to open the saved record of this table on", mx, qy + 30, f(500, 12), TEXT);
+      text("Inter Smart Workplace and confirm that it is genuine.", mx, qy + 47, f(500, 12), TEXT);
+      text(`Report ID  ${publicId}`, mx, qy + 72, f(600, 11), MUTED);
+      text(`Exported ${format(new Date(), "dd MMM yyyy, hh:mm a")}  ·  workplace.intersmart.in`, mx, qy + 90, f(500, 11), FAINT);
     }
-    text("VERIFIED BY WORKPLACE", mx, qy + 8, f(700, 10), BRAND, "left", 1.4);
-    text("Scan the QR code to open the saved record of this table on", mx, qy + 30, f(500, 12), TEXT);
-    text("Inter Smart Workplace and confirm that it is genuine.", mx, qy + 47, f(500, 12), TEXT);
-    text(`Report ID  ${publicId}`, mx, qy + 72, f(600, 11), MUTED);
-    text(`Exported ${format(new Date(), "dd MMM yyyy, hh:mm a")}  ·  workplace.intersmart.in`, mx, qy + 90, f(500, 11), FAINT);
 
     setGeneratedImageUrl(canvas.toDataURL("image/png"));
     setImageModalOpen(true);
@@ -734,6 +752,19 @@ export function DailyReportModal({
                     className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300"
                   />
                   <span>Include Time Tracking</span>
+                </label>
+              </div>
+
+              {/* 5. Verification (QR) toggle - image report only */}
+              <div className="flex flex-col justify-end">
+                <label className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:border-purple-500/50 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={includeVerification}
+                    onChange={(e) => setIncludeVerification(e.target.checked)}
+                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300"
+                  />
+                  <span>Add QR verification to image</span>
                 </label>
               </div>
             </div>
