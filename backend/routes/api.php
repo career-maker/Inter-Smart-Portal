@@ -542,6 +542,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('ticker', [\App\Http\Controllers\Api\TickerController::class, 'show']);
     Route::middleware('role:Super Admin')->put('ticker', [\App\Http\Controllers\Api\TickerController::class, 'update']);
     // Leaderboard & Top Awardee — accessible by all authenticated users
+    Route::get('game-scores/{game}', [\App\Http\Controllers\Api\GameScoreController::class, 'index']);
+    Route::post('game-scores', [\App\Http\Controllers\Api\GameScoreController::class, 'store']);
     Route::get('recognitions/leaderboard', [\App\Http\Controllers\Api\RecognitionController::class, 'leaderboard']);
     Route::get('recognitions/top-awardee', [\App\Http\Controllers\Api\RecognitionController::class, 'topAwardee']);
     Route::get('recognitions/employee/{userId}', [\App\Http\Controllers\Api\RecognitionController::class, 'employeeRecognitions']);

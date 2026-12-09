@@ -25,6 +25,7 @@ const NO_CACHE_URLS = [
   '/leave-requests',
   '/leaves',
   '/customization',
+  '/game-scores',
 ];
 
 function getScopedCacheKey(baseURL: string | undefined, url: string | undefined, params: any, token: string | null): string | null {

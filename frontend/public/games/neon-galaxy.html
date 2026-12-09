@@ -526,6 +526,7 @@
         highScore = score;
         localStorage.setItem('neon_galaxy_high', highScore);
       }
+      try{parent.postMessage({type:'GAME_SCORE_SUBMIT',game:'neongalaxy',score:score},location.origin)}catch(e){}
       document.getElementById('finalScore').textContent = score;
       document.getElementById('finalHighScore').textContent = highScore;
       document.getElementById('gameOverScreen').style.display = 'flex';

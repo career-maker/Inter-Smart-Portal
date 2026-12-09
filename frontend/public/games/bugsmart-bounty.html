@@ -190,6 +190,7 @@ function finish(){
  document.getElementById('rbugs').textContent=found.size+'/8';
  document.getElementById('racc').textContent=acc+'%';
  document.getElementById('rrank').textContent=found.size===8&&wrong<=1?'Elite Hunter':found.size>=6?'Senior Hunter':found.size>=4?'Bug Hunter':'Rookie';
+ try{parent.postMessage({type:'GAME_SCORE_SUBMIT',game:'bugsmart',score:score},location.origin)}catch(e){}
  document.getElementById('final').textContent='₹'+score;
  document.getElementById('endTitle').textContent=found.size===8?'Every Bug Captured!':'Hunt Complete';
  document.getElementById('endText').textContent=found.size===8?'Outstanding! Your detective instincts caught every hidden defect.':'Nice hunt. Replay and investigate the missed areas to increase your bounty.';

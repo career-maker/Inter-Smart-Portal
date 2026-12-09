@@ -182,6 +182,7 @@ function finish(){
  $('resultText').textContent=boss<=0?'The production monster has been defeated!':'The 10-round battle is over.';
  $('winner').textContent=boss<=0?'👾 BOSS DEFEATED':'🏁 FINAL SCORE';
  $('finalScore').textContent=winner==='TEAM QA'?qa:winner==='TEAM DEV'?dev:qa+dev;
+ try{parent.postMessage({type:'GAME_SCORE_SUBMIT',game:'battleroyale',score:Number($('finalScore').textContent)||0},location.origin)}catch(e){}
  $('rqa').textContent=qa;$('rdev').textContent=dev;$('rboss').textContent=Math.max(0,boss);$('resultEmoji').textContent=winner==='DRAW'?'🤝':boss<=0?'💥':'🏆';$('overlay').classList.add('show')
 }
 $('solve').addEventListener('click',startChallenge);$('skip').addEventListener('click',skip);$('submit').addEventListener('click',attack);$('restart').addEventListener('click',()=>location.reload());

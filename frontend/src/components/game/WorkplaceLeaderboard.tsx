@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   Trophy, Award, Crown, Flame, Play, Gamepad2, ChevronRight 
 } from "lucide-react";
 import { 
-  GameKeyType, GAME_INFO_MAP, getGameLeaderboard, GameLeaderboardEntry, CurrentUserInfo 
+  GameKeyType, GAME_INFO_MAP, fetchGameLeaderboard, GameLeaderboardEntry, CurrentUserInfo 
 } from "@/lib/gameLeaderboards";
 
 interface WorkplaceLeaderboardProps {
@@ -24,9 +24,23 @@ export function WorkplaceLeaderboard({
   const [selectedGame, setSelectedGame] = useState<GameKeyType>(initialGame);
 
   const gameInfo = GAME_INFO_MAP[selectedGame];
-  const leaderboard = useMemo(() => {
-    return getGameLeaderboard(selectedGame, currentUser);
-  }, [selectedGame, currentUser]);
+  const [leaderboard, setLeaderboard] = useState<GameLeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const userId = currentUser.id;
+  const userName = currentUser.name;
+
+  // Refetch on game switch and whenever the drawer remounts after a run.
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    setFailed(false);
+    fetchGameLeaderboard(selectedGame, { id: userId, name: userName })
+      .then((rows) => { if (live) setLeaderboard(rows); })
+      .catch(() => { if (live) { setLeaderboard([]); setFailed(true); } })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [selectedGame, userId, userName]);
 
   // Current user metrics
   const currentUserIndex = leaderboard.findIndex((p) => p.isCurrentUser);
@@ -142,7 +156,12 @@ export function WorkplaceLeaderboard({
 
       {/* Leaderboard Entries List */}
       <div className="space-y-2">
-        {leaderboard.map((player, idx) => {
+        {loading && <p className="text-xs text-slate-500 py-4 text-center">Loading scores…</p>}
+        {failed && <p className="text-xs text-rose-500 py-4 text-center">Could not load scores. Check your connection and reopen.</p>}
+        {!loading && !failed && leaderboard.every((p) => p.score === 0) && (
+          <p className="text-xs text-slate-500 py-2 text-center">No scores yet. Be the first on the board!</p>
+        )}
+        {!loading && leaderboard.map((player, idx) => {
           const rank = idx + 1;
           const isUser = player.isCurrentUser;
           const medal =

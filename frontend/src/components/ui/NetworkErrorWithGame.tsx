@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { WifiOff, RefreshCw, Trophy, Gamepad2, ArrowUp, Award, Flame, Crown } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
-import { getGameLeaderboard, recordGameScore, GameLeaderboardEntry } from "@/lib/gameLeaderboards";
+import { fetchGameLeaderboard, submitGameScore, GameLeaderboardEntry } from "@/lib/gameLeaderboards";
 
 interface NetworkErrorWithGameProps {
   onRetry?: () => void;
@@ -50,28 +50,26 @@ export function NetworkErrorWithGame({ onRetry, errorMessage, standalone = false
     const initialHs = savedHs ? parseInt(savedHs, 10) || 0 : 0;
     setHighScore(initialHs);
 
-    const entries = getGameLeaderboard("runner", {
+    // Offline this fails; the board just stays empty until the network is back.
+    fetchGameLeaderboard("runner", {
       id: currentUserId,
       name: currentUserName,
       role: currentUserRole,
       initials: currentUserInitials,
-    });
-
-    setLeaderboard(entries);
+    }).then(setLeaderboard).catch(() => {});
   }, [currentUserId, currentUserName, currentUserRole, currentUserInitials]);
 
   // Update leaderboard with new score without duplicates
   const recordScore = useCallback((finalScore: number) => {
     if (finalScore <= 0) return;
 
-    const updated = recordGameScore("runner", finalScore, {
+    submitGameScore("runner", finalScore, {
       id: currentUserId,
       name: currentUserName,
       role: currentUserRole,
       initials: currentUserInitials,
-    });
+    }).then(setLeaderboard).catch(() => {});
 
-    setLeaderboard(updated);
     setHighScore((prev) => Math.max(prev, finalScore));
   }, [currentUserId, currentUserName, currentUserRole, currentUserInitials]);
 

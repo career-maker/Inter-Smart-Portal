@@ -640,6 +640,7 @@
     }
 
     function gameOver() {
+      try{parent.postMessage({type:'GAME_SCORE_SUBMIT',game:'cybermatrix',score:score},location.origin)}catch(e){}
       document.getElementById('finalScore').textContent = score;
       document.getElementById('endModal').classList.add('active');
     }

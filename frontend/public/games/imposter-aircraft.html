@@ -336,6 +336,7 @@
         box.className = 'modal-box win';
         badge.textContent = '🏆';
         title.textContent = 'IMPOSTER CAPTURED!';
+        try{parent.postMessage({type:'GAME_SCORE_SUBMIT',game:'imposter',score:1},location.origin)}catch(e){}
         desc.textContent = 'INCREDIBLE SHOT! You caught the rogue imposter aircraft on your single chance and defended the squadron!';
       } else {
         box.className = 'modal-box lose';

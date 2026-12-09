@@ -9,7 +9,7 @@ import {
 import { useAuthStore } from "@/store/auth";
 import { NetworkErrorWithGame } from "@/components/ui/NetworkErrorWithGame";
 import { WorkplaceLeaderboard } from "@/components/game/WorkplaceLeaderboard";
-import { GameKeyType, recordGameScore } from "@/lib/gameLeaderboards";
+import { GameKeyType, submitGameScore, fetchGameLeaderboard, GAME_INFO_MAP } from "@/lib/gameLeaderboards";
 
 type GameKey = "runner" | "bugsmart" | "battleroyale" | "imposter" | "neongalaxy" | "cybermatrix" | null;
 type CategoryKey = "all" | "arcade" | "puzzle" | "qa";
@@ -198,14 +198,6 @@ const GAME_IFRAME_MAP: Record<
   },
 };
 
-const TOP_RECORDS: Record<string, string> = {
-  neongalaxy: "Vishal Ramesh • 8,950 pts",
-  cybermatrix: "Vishnu Sasidharan • 3,250 pts",
-  bugsmart: "Aswathi M Ashok • ₹5,200",
-  battleroyale: "Team QA • 4,600 pts",
-  imposter: "Bonies Doyal • 26 jets",
-  runner: "Manu K O • 285 pts",
-};
 
 export default function GamePage() {
   // ── All Hooks Defined at the Very Top (Strict Rules of Hooks Compliance) ──
@@ -215,6 +207,8 @@ export default function GamePage() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showInGameLeaderboard, setShowInGameLeaderboard] = useState(false);
+  const [scoreVersion, setScoreVersion] = useState(0);
+  const [topRecords, setTopRecords] = useState<Record<string, string>>({});
 
   const currentUserInfo = useMemo(() => {
     const full = `${user?.first_name || ""} ${user?.last_name || ""}`.trim();
@@ -263,12 +257,29 @@ export default function GamePage() {
   useEffect(() => {
     const handleMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === "GAME_SCORE_SUBMIT" && e.data.game && typeof e.data.score === "number") {
-        recordGameScore(e.data.game as GameKeyType, e.data.score, currentUserInfo);
+        if (e.origin !== window.location.origin || !(e.data.game in GAME_INFO_MAP)) return;
+        submitGameScore(e.data.game as GameKeyType, e.data.score, currentUserInfo)
+          .then(() => setScoreVersion((v) => v + 1))
+          .catch(() => {});
       }
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [currentUserInfo]);
+
+  // Real #1 per game for the cards (refreshed after a run or when returning to the menu).
+  useEffect(() => {
+    if (activeGame && activeGame !== "runner") return;
+    let live = true;
+    (Object.keys(GAME_INFO_MAP) as GameKeyType[]).forEach((k) => {
+      fetchGameLeaderboard(k, {}).then((rows) => {
+        const top = rows[0];
+        if (!live || !top || top.score <= 0) return;
+        setTopRecords((prev) => ({ ...prev, [k]: `${top.name} • ${top.formattedScore}` }));
+      }).catch(() => {});
+    });
+    return () => { live = false; };
+  }, [activeGame, scoreVersion]);
 
   const filteredGames = useMemo(() => {
     return GAMES.filter(g => {
@@ -376,6 +387,7 @@ export default function GamePage() {
               </div>
 
               <WorkplaceLeaderboard
+                key={scoreVersion}
                 currentUser={currentUserInfo}
                 initialGame={activeGame as GameKeyType}
                 compact
@@ -575,7 +587,7 @@ export default function GamePage() {
                 <span className="flex items-center gap-1.5 truncate">
                   <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span className="text-xs text-slate-500 dark:text-slate-400">CHAMPION</span>
-                  <span className="truncate">{TOP_RECORDS[game.id || ""] || "Top Champion"}</span>
+                  <span className="truncate">{topRecords[game.id || ""] || "No champion yet"}</span>
                 </span>
               </div>
 
@@ -608,6 +620,7 @@ export default function GamePage() {
       {/* ── WORKPLACE HIGH SCORES & LEADERBOARDS SECTION (ALL GAMES WITH REAL EMPLOYEES) ── */}
       <section className="pt-2">
         <WorkplaceLeaderboard
+          key={scoreVersion}
           currentUser={currentUserInfo}
           onLaunchGame={(k) => setActiveGame(k)}
         />
