@@ -1,15 +1,43 @@
 "use client";
 
 import * as React from "react";
+import ReactDOM from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useCustomization } from "@/context/CustomizationContext";
 import { useAuthStore } from "@/store/auth";
+import { resolveCustomizationAssetUrl } from "@/services/customization";
 
 /* Desktop OS theme shell (21st.dev "desktop-os"): desktop icons, bottom taskbar with Start + pinned apps + clock,
  * Start menu with search, and the window title bar (minimize / maximize / close) for the page window.
  * Window state lives on <html data-dos-win="normal|max|min"> so the theme CSS can lay the page out as a window. */
 
-export type DosItem = { href: string; label: string; icon: React.ElementType; pinned?: boolean };
+export type DosItem = { href: string; label: string; icon: React.ElementType; pinned?: boolean; children?: { href: string; label: string }[] };
+
+type Jump = { a: DosItem; x: number; y: number; above: boolean } | null;
+const hasKids = (a: DosItem) => (a.children?.length || 0) > 1;
+
+/* Sub-menu flyout for an app that has several pages (the old sidebar groups) */
+function JumpMenu({ jump, onPick, onClose }: { jump: Jump; onPick: (href: string) => void; onClose: () => void }) {
+  React.useEffect(() => {
+    if (!jump) return;
+    const down = (e: Event) => { if (!(e.target as HTMLElement).closest?.("[data-dos-jump]")) onClose(); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", esc); };
+  }, [jump, onClose]);
+  if (!jump) return null;
+  const left = Math.max(8, Math.min(jump.x, window.innerWidth - 248));
+  const pos: React.CSSProperties = jump.above ? { left, bottom: window.innerHeight - jump.y + 8 } : { left, top: Math.max(8, Math.min(jump.y, window.innerHeight - 340)) };
+  return (
+    <div data-dos-jump className="dos-jump" style={pos} role="menu">
+      <div className="dos-jump-h">{jump.a.label}</div>
+      {jump.a.children!.map((c) => (
+        <button key={c.href + c.label} type="button" role="menuitem" onClick={() => onPick(c.href)}>{c.label}</button>
+      ))}
+    </div>
+  );
+}
 
 const HUES = [214, 268, 152, 24, 336, 220, 190, 40];
 const hueOf = (i: number) => HUES[i % HUES.length];
@@ -60,6 +88,9 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
   const [start, setStart] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [sel, setSel] = React.useState("");
+  const [folder, setFolder] = React.useState(null as DosItem | null);
+  const [jump, setJump] = React.useState(null as Jump);
+  const { settings } = useCustomization();
   const [now, setNow] = React.useState(() => new Date());
   const [vw, setVw] = React.useState(1280);
 
@@ -100,7 +131,19 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
     if (!isCurrent(href)) router.push(href);
   };
 
+  const clickApp = (a: DosItem, el: HTMLElement, above: boolean) => {
+    if (!hasKids(a)) return open(a.href);
+    const r = el.getBoundingClientRect();
+    setSel("");
+    setJump({ a, x: above ? r.left : r.right + 8, y: above ? r.top : r.top, above });
+  };
+
   if (!active) return null;
+
+  // hero banner video as the desktop wallpaper (same source rules as the dashboard hero)
+  const xmas = settings?.season_celebration === "christmas";
+  const bannerUrl = xmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(settings?.welcome_banner_url || "/welcome-banner-bg.jpg");
+  const bannerIsVideo = xmas || settings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(bannerUrl);
 
   const cap = Math.max(1, vw < 768 ? Math.floor((vw - 56 - 190 - 64) / 43) : Math.floor((vw - 268 - 330) / 43));
   const q = query.trim().toLowerCase();
@@ -110,6 +153,16 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
 
   return (
     <div className="dos-shell" onPointerDown={(e) => { const t = e.target as HTMLElement; if (start && !t.closest("[data-dos-fly]") && !t.closest("[data-dos-start]")) setStart(false); if (!t.closest("[data-dos-icon]")) setSel(""); }}>
+      {bannerIsVideo && ReactDOM.createPortal(
+        <div className="dos-wp" aria-hidden>
+          <video key={bannerUrl} autoPlay muted loop playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.play().catch(() => {}); }}>
+            <source src={bannerUrl} type={bannerUrl.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+          </video>
+        </div>,
+        document.body,
+      )}
+      <JumpMenu jump={jump} onClose={() => setJump(null)} onPick={(href) => { setJump(null); open(href); }} />
+
       {/* desktop icons */}
       <div className="dos-icons">
         {apps.map((a, i) => (
@@ -118,8 +171,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
             type="button"
             data-dos-icon
             onPointerDown={() => setSel(a.href)}
-            onClick={() => open(a.href)}
-            onKeyDown={(e) => e.key === "Enter" && open(a.href)}
+            onClick={(e) => clickApp(a, e.currentTarget, false)}
             className="dos-icon"
             data-sel={sel === a.href ? "1" : "0"}
             style={{ animationDelay: `${i * 30}ms` }}
@@ -132,7 +184,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
 
       {/* taskbar: Start + pinned apps (search and tray come from the portal header) */}
       <div className="dos-tb">
-        <button type="button" data-dos-start aria-label="Start" title="Start" className="dos-tbbtn" data-on={start ? "1" : "0"} onClick={() => { setQuery(""); setStart((s) => !s); }}>
+        <button type="button" data-dos-start aria-label="Start" title="Start" className="dos-tbbtn" data-on={start ? "1" : "0"} onClick={() => { setQuery(""); setFolder(null); setStart((s) => !s); }}>
           <svg width="20" height="20" viewBox="0 0 24 24">
             <defs>
               <linearGradient id="dos-sg" x1="0" y1="0" x2="1" y2="1">
@@ -156,7 +208,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
                 aria-label={a.label}
                 className="dos-tbbtn"
                 data-on={focused ? "1" : "0"}
-                onClick={() => (focused ? setWin("min") : open(a.href))}
+                onClick={(e) => (focused ? setWin("min") : clickApp(a, e.currentTarget, true))}
               >
                 <AppTile Icon={a.icon} hue={hueOf(i)} size={24} />
                 {cur && <span className="dos-ind" data-focus={focused ? "1" : "0"} />}
@@ -186,7 +238,18 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
             />
           </div>
           <div className="dos-start-body">
-            {q ? (
+            {!q && folder ? (
+              <>
+                <button type="button" className="dos-back" onClick={() => setFolder(null)}>‹ All apps</button>
+                <div className="dos-sec">{folder.label}</div>
+                {folder.children!.map((c, i) => (
+                  <button key={c.href + c.label} type="button" className="dos-row" onClick={() => open(c.href)}>
+                    <AppTile Icon={folder.icon} hue={hueOf(i)} size={28} />
+                    <span><b>{c.label}</b></span>
+                  </button>
+                ))}
+              </>
+            ) : q ? (
               <>
                 <div className="dos-sec">{results.length ? "Best match" : "No results"}</div>
                 {results.map((a, i) => (
@@ -202,7 +265,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
                 <div className="dos-sec">Pinned</div>
                 <div className="dos-grid">
                   {apps.map((a, i) => (
-                    <button key={a.href} type="button" className="dos-pin" onClick={() => open(a.href)}>
+                    <button key={a.href} type="button" className="dos-pin" onClick={() => (hasKids(a) ? setFolder(a) : open(a.href))}>
                       <AppTile Icon={a.icon} hue={hueOf(i)} size={32} />
                       <span>{a.label}</span>
                     </button>
@@ -269,17 +332,20 @@ export function DesktopTitleBar({ items }: { items: DosItem[] }) {
 export function DesktopHomeGrid({ apps }: { apps: DosItem[] }) {
   const active = useActive();
   const router = useRouter();
+  const [jump, setJump] = React.useState(null as Jump);
   if (!active) return null;
+  const go = (href: string) => { setWin("normal"); setJump(null); router.push(href); };
   return (
     <div className="dos-homegrid">
+      <JumpMenu jump={jump} onClose={() => setJump(null)} onPick={go} />
       {apps.map((a, i) => (
         <button
           key={a.href}
           type="button"
           className="dos-icon"
-          onClick={() => {
-            setWin("normal");
-            router.push(a.href);
+          onClick={(e) => {
+            if (hasKids(a)) { const r = e.currentTarget.getBoundingClientRect(); setJump({ a, x: r.left, y: r.bottom + 4, above: false }); }
+            else go(a.href);
           }}
         >
           <AppTile Icon={a.icon} hue={hueOf(i)} size={46} />

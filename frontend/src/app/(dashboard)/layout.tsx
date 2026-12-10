@@ -424,7 +424,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     ...STANDALONE.map((s) => ({ href: s.href, label: s.label, icon: s.icon })),
     ...navGroups
       .filter((g) => groupHasVisibleItems(g, userRole, userPermissions))
-      .map((g) => ({ href: g.items.find((i) => isItemVisible(i, userRole, userPermissions) && !i.external)?.href || "/dashboard", label: g.label, icon: g.icon })),
+      .map((g) => ({ href: g.items.find((i) => isItemVisible(i, userRole, userPermissions) && !i.external)?.href || "/dashboard", label: g.label, icon: g.icon, children: g.items.filter((i) => !i.external && isItemVisible(i, userRole, userPermissions)).map((i) => ({ href: i.href, label: i.label })) })),
   ];
   const dosAll: DosItem[] = [
     ...dosApps,

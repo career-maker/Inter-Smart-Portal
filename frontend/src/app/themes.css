@@ -1663,3 +1663,17 @@ html[data-desktop="os"] [class*="fixed bottom-11 right-3"], html[data-desktop="o
 @media (min-width: 640px) { .dos-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .dos-pin { min-width: 0; }
 .dos-start-body { overflow-x: hidden; }
+
+/* banner video wallpaper (right-click > Next wallpaper to switch it off) */
+.dos-wp { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.dos-wp video { width: 100%; height: 100%; object-fit: cover; }
+.dos-wp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6,12,24,.18), rgba(6,12,24,.32)); }
+html[data-desktop="os"][data-dos-wp]:not([data-dos-wp="0"]) .dos-wp { display: none; }
+/* sub-menu flyout for apps with several pages */
+.dos-jump { position: fixed; z-index: 80; width: 240px; max-height: min(420px, 70vh); overflow: auto; padding: 4px; border-radius: 10px; background: rgba(246,247,249,.92); border: 1px solid rgba(0,0,0,.14); box-shadow: 0 24px 60px -12px rgba(0,0,0,.28), 0 8px 18px -6px rgba(0,0,0,.12); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); animation: dos-pop .16s ease-out; font-family: "Segoe UI Variable Text", "Segoe UI", Geist, Inter, ui-sans-serif, system-ui, sans-serif; color: #191a1d; }
+.dos-jump-h { padding: 6px 12px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: rgba(25,26,29,.42); }
+.dos-jump button { display: block; width: 100%; padding: 7px 12px; border: 0; border-radius: 6px; background: transparent; font-size: 12.5px; text-align: left; cursor: default; outline: none; color: inherit; }
+.dos-jump button:hover, .dos-jump button:focus-visible { background: rgba(0,0,0,.08); }
+.dos-back { margin: 0 0 8px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; color: hsl(214 90% 46%); cursor: default; }
+.dos-back:hover { background: rgba(0,0,0,.06); }
+.dos-homegrid .dos-jump { position: fixed; }
