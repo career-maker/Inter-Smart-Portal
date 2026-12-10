@@ -886,7 +886,7 @@ Upcoming Celebration
         {/* ── MAIN DASHBOARD GRID (Zero Gaps: Left Column & Right Column Flow Seamlessly) ── */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {/* ── LEFT COLUMN (Spans 2 columns on desktop) ── */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 flex flex-col gap-6">
             {/* Today's Attendance */}
             <AttendanceWidget
               initialData={data.attendance_widget_data}
@@ -952,7 +952,7 @@ Upcoming Celebration
 
             {/* Latest Updates (last item in the left column) */}
             {widgets.company_updates.length > 1 ? (
-              <div className="premium-card wave-card p-6"><div className="mb-3"><h3 className="flex items-center gap-2 box-title" style={{fontSize:"calc(14px * var(--portal-heading-multiplier, 1))",fontWeight:600}}><Megaphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />Latest Updates</h3><p className="box-subtitle card-desc" style={{fontSize:"var(--portal-desc-size, 13px)",color:"rgb(94, 105, 120)"}}>Company announcements and news</p></div><CardStack items={widgets.company_updates} height={170} renderItem={(update: any) => (
+              <div className="premium-card wave-card p-6 flex-1"><div className="mb-3"><h3 className="flex items-center gap-2 box-title" style={{fontSize:"calc(14px * var(--portal-heading-multiplier, 1))",fontWeight:600}}><Megaphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />Latest Updates</h3><p className="box-subtitle card-desc" style={{fontSize:"var(--portal-desc-size, 13px)",color:"rgb(94, 105, 120)"}}>Company announcements and news</p></div><CardStack items={widgets.company_updates} height={170} renderItem={(update: any) => (
                   <div className="space-y-3">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight break-words">{update.title}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-4">{update.content || 'No description'}</p>
@@ -963,8 +963,8 @@ Upcoming Celebration
                   </div>
                 )} /></div>
             ) : (
-              <div className="bg-white dark:bg-slate-800 rounded-md p-5 sm:p-6 border border-slate-200/90 dark:border-slate-700/60 shadow-sm">
-                <div>
+              <div className="flex-1 bg-white dark:bg-slate-800 rounded-md p-5 sm:p-6 border border-slate-200/90 dark:border-slate-700/60 shadow-sm flex flex-col">
+                <div className="flex-1 flex flex-col">
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
@@ -977,9 +977,9 @@ Upcoming Celebration
                     </div>
                     <Link href="/announcements" className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View all</Link>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-3 flex-1 flex flex-col justify-center">
                     {widgets.company_updates.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-6 text-center">
+                      <div className="flex flex-col items-center justify-center py-6 text-center my-auto">
                         <Megaphone className="w-8 h-8 text-slate-400 mb-2 opacity-60" />
                         <p className="text-sm text-slate-600 dark:text-slate-400">No announcements yet</p>
                         <p className="text-xs text-slate-400 mt-1">Updates will appear here</p>
