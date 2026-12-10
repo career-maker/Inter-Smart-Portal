@@ -20,6 +20,7 @@ import { RecognitionTicker } from "@/components/layout/RecognitionTicker";
 import { BookmarksDropdown } from "@/components/layout/BookmarksDropdown";
 import { CommandPalette } from "@/components/CommandPalette";
 import { DesktopContextMenu } from "@/components/layout/DesktopContextMenu";
+import { DesktopShell, DesktopTitleBar, type DosItem } from "@/components/layout/DesktopShell";
 import api from "@/services/api";
 import teamPermissionsApi from "@/services/teamPermissions";
 import Script from "next/script";
@@ -418,6 +419,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!isAuthenticated || user?.role === "Candidate") return <PageLoader fullScreen={true} />;
 
   const userRole = user?.role ?? "";
+  // Desktop OS theme: desktop icons / taskbar / start menu come from the same menu the sidebar uses
+  const dosApps: DosItem[] = [
+    ...STANDALONE.map((s) => ({ href: s.href, label: s.label, icon: s.icon })),
+    ...navGroups
+      .filter((g) => groupHasVisibleItems(g, userRole, userPermissions))
+      .map((g) => ({ href: g.items.find((i) => isItemVisible(i, userRole, userPermissions) && !i.external)?.href || "/dashboard", label: g.label, icon: g.icon })),
+  ];
+  const dosAll: DosItem[] = [
+    ...dosApps,
+    ...navGroups.flatMap((g) => g.items.filter((i) => !i.external && isItemVisible(i, userRole, userPermissions)).map((i) => ({ href: i.href, label: i.label, icon: g.icon }))),
+  ].filter((a, i, arr) => arr.findIndex((b) => b.href === a.href && b.label === a.label) === i);
 
   const handleLogout = () => {
     clearAuthCookie();
@@ -1154,7 +1166,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Main Wrapper */}
-      <div className={`flex-1 flex flex-col min-w-0 min-h-screen transition duration-300 ease-in-out ${
+      <div id="dos-window" className={`flex-1 flex flex-col min-w-0 min-h-screen transition duration-300 ease-in-out ${
         isRecent ? (recentCollapsed ? 'md:pl-[64px]' : 'md:pl-[240px]') : !isDark ? 'md:pl-[84px]' : isSidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
       }`}>
         {/* ── FIXED TOP HEADER & SUB-TABS BAR (ALWAYS PINNED AT TOP ON SCROLL) ── */}
@@ -1316,6 +1328,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
           </header>
           <DesktopContextMenu onOpenSearch={() => setSearchModalOpen(true)} />
+          <DesktopShell apps={dosApps} all={dosAll} />
 
           {/* ── KEKA SUB-HEADER TAB NAVIGATION BAR (STICKY WITH HEADER - ZERO SCROLLBAR, FULL HEIGHT) ── */}
           <div
@@ -1393,7 +1406,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         {/* Precise Spacer for Fixed 104px Header (64px Purple Bar + 40px SubTabs) */}
-        <div className="h-[104px] shrink-0 w-full" />
+        <DesktopTitleBar items={dosAll} />
+        <div className="dos-spacer h-[104px] shrink-0 w-full" />
 
         {/* Page Content (Full width across wide displays, zero awkward side gaps) */}
         <main key={pathname} className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-14 sm:pb-16 w-full max-w-full relative z-0 [isolation:isolate]">
