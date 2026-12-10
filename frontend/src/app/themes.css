@@ -1255,7 +1255,7 @@ html[data-bento="dark"] :is(.tabular-nums, .font-mono, kbd, time, code) { font-f
 
 /* Tiles: every card surface becomes a graphite bento tile */
 html[data-bento="dark"] :is(.premium-card, .wave-card, .glass-card, [data-card]),
-html[data-bento="dark"] main :is([class*="bg-white"]:not([class*="bg-white/"]), [class*="bg-slate-50"]:not([class*="/"]), [class*="bg-gray-50"]:not([class*="/"])) {
+html[data-bento="dark"] main :is([class~="bg-white"], [class~="bg-slate-50"], [class~="bg-gray-50"]) {
   background: var(--bn-card) !important; color: var(--bn-fg);
   border-color: var(--bn-line) !important; box-shadow: none !important;
 }
@@ -1288,11 +1288,11 @@ html[data-bento="dark"] main :is(input, select, textarea):not([type="checkbox"],
 html[data-bento="dark"] main :is(input, textarea)::placeholder { color: oklch(0.55 0 0); }
 html[data-bento="dark"] main :is(input, select, textarea):focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in oklch, var(--bn-accent) 55%, transparent) !important; }
 html[data-bento="dark"] main :is(button, a)[class*="bg-primary"]:not([class*="bg-primary/"]),
-html[data-bento="dark"] main :is(button, a)[class*="bg-blue-6"], html[data-bento="dark"] main :is(button, a)[class*="bg-indigo-6"], html[data-bento="dark"] main :is(button, a)[class*="bg-violet-6"], html[data-bento="dark"] main :is(button, a)[class*="bg-emerald-6"], html[data-bento="dark"] main :is(button, a)[class*="bg-teal-6"] {
+html[data-bento="dark"] main :is(button, a)[class~="bg-blue-600"], html[data-bento="dark"] main :is(button, a)[class~="bg-indigo-600"], html[data-bento="dark"] main :is(button, a)[class~="bg-violet-600"], html[data-bento="dark"] main :is(button, a)[class~="bg-emerald-600"], html[data-bento="dark"] main :is(button, a)[class~="bg-teal-600"] {
   background-color: var(--bn-accent) !important; color: var(--bn-ink) !important; border-radius: 12px !important; font-weight: 600; box-shadow: none;
 }
 html[data-bento="dark"] .gradient-btn { color: var(--bn-ink); background: linear-gradient(var(--bn-accent), var(--bn-accent)) padding-box, conic-gradient(from var(--ga), var(--bn-accent), var(--bn-accent2), var(--bn-accent)) border-box; }
-html[data-bento="dark"] :is([class*="bg-slate-8"], [class*="bg-slate-9"], [class*="bg-gray-8"], [class*="bg-gray-9"], [class*="bg-zinc-8"], [class*="bg-zinc-9"], [class*="bg-neutral-9"]):not([class*="/"]) { color: var(--bn-ink) !important; }
+html[data-bento="dark"] :is([class~="bg-slate-800"], [class~="bg-slate-900"], [class~="bg-slate-950"], [class~="bg-gray-800"], [class~="bg-gray-900"], [class~="bg-zinc-800"], [class~="bg-zinc-900"], [class~="bg-neutral-900"]) { color: var(--bn-ink) !important; }
 
 /* Tables, popups, dialogs */
 html[data-bento="dark"] table thead tr:not([data-custom]) th { background: transparent !important; color: var(--bn-mfg) !important; border-bottom: 1px solid var(--bn-line) !important; }
@@ -1319,22 +1319,62 @@ html[data-bento="dark"] [data-magic-calendar] {
   background-color: var(--bn-card) !important; border: 1px solid var(--bn-line); border-radius: 26px !important; box-shadow: none !important;
 }
 html[data-bento="dark"] .portal-keycap { background: oklch(1 0 0 / 8%); border-color: oklch(1 0 0 / 14%); color: var(--bn-mfg); }
-html[data-bento="dark"] main :is(.rounded-full)[class*="bg-white"]:not([class*="bg-white/"]), html[data-bento="dark"] main img.rounded-full { background-color: var(--bn-muted) !important; }
+html[data-bento="dark"] main :is(.rounded-full)[class~="bg-white"], html[data-bento="dark"] main img.rounded-full { background-color: var(--bn-muted) !important; }
 
 /* Bento Dark round 2: translucent-white panels, hardcoded dark text, hover wrappers, teal buttons, focus ring */
-html[data-bento="dark"] :is([class*="bg-white/95"], [class*="bg-white/90"], [class*="bg-white/80"], [class*="bg-white/75"], [class*="bg-white/70"], [class*="bg-white/60"], [class*="bg-white/50"]) {
+html[data-bento="dark"] :is([class^="bg-white/95"], [class*=" bg-white/95"], [class^="bg-white/90"], [class*=" bg-white/90"], [class^="bg-white/80"], [class*=" bg-white/80"], [class^="bg-white/75"], [class*=" bg-white/75"], [class^="bg-white/70"], [class*=" bg-white/70"], [class^="bg-white/60"], [class*=" bg-white/60"], [class^="bg-white/50"], [class*=" bg-white/50"]) {
   background-color: var(--bn-card) !important; border-color: var(--bn-line) !important;
 }
-html[data-bento="dark"] :is([class*="text-[#0"], [class*="text-[#1"], [class*="text-[#2"], [class*="text-[#3"], [class*="text-[#4"]):not(button *, a[class*="bg-"] *) { color: var(--bn-fg) !important; }
 html[data-bento="dark"] :is([style*="color: rgb(24, 24, 27)"], [style*="color: rgb(30, 41, 59)"], [style*="color: rgb(51, 65, 85)"], [style*="color: rgb(9, 62, 58)"], [style*="color: #1d1d1f"], [style*="color: #18181B"], [style*="color: #1e293b"], [style*="color: #334155"], [style*="color: #093E3A"], [style*="color: #0F1824"]) { color: var(--bn-fg) !important; }
 html[data-bento="dark"] main a:has(> :is(.premium-card, [data-card], [class*="rounded-"][class*="border"])):hover,
 html[data-bento="dark"] main a:has(> :is(.premium-card, [data-card], [class*="rounded-"][class*="border"])) { background: transparent !important; }
 html[data-bento="dark"] main :is(.premium-card, [data-card], [class*="rounded-"][class*="border"]):hover { border-color: oklch(1 0 0 / 22%) !important; }
-html[data-bento="dark"] main :is(button, a)[class*="hover:bg-"]:hover:not([class*="bg-primary"], [class*="bg-[#00806E]"]) { background-color: oklch(1 0 0 / 8%) !important; }
-html[data-bento="dark"] main :is(button, a)[class*="bg-[#00806E]"], html[data-bento="dark"] main :is(button, a)[class*="bg-[#006B5C]"] {
+html[data-bento="dark"] main :is(button, a)[class*="hover:bg-"]:hover:not([class*="bg-primary"], [class~="bg-[#00806E]"]) { background-color: oklch(1 0 0 / 8%) !important; }
+html[data-bento="dark"] main :is(button, a)[class~="bg-[#00806E]"], html[data-bento="dark"] main :is(button, a)[class~="bg-[#006B5C]"] {
   background-color: var(--bn-accent) !important; color: var(--bn-ink) !important; border-radius: 12px !important; font-weight: 600;
 }
-html[data-bento="dark"] main :is(button, a)[class*="bg-[#00806E]"] :is(span, svg), html[data-bento="dark"] main :is(button, a)[class*="bg-[#006B5C]"] :is(span, svg) { color: var(--bn-ink) !important; }
-html[data-bento="dark"] main :is(button, a)[class*="bg-[#00806E]"]:hover { background-color: var(--k-primary-hover) !important; }
+html[data-bento="dark"] main :is(button, a)[class~="bg-[#00806E]"] :is(span, svg), html[data-bento="dark"] main :is(button, a)[class~="bg-[#006B5C]"] :is(span, svg) { color: var(--bn-ink) !important; }
+html[data-bento="dark"] main :is(button, a)[class~="bg-[#00806E]"]:hover { background-color: var(--k-primary-hover) !important; }
 html[data-bento="dark"] #sub-header-tabs-bar a:focus-visible, html[data-bento="dark"] #recent-sidebar :focus-visible { outline: 2px solid var(--bn-accent) !important; outline-offset: -2px !important; border-radius: 8px; }
 html[data-bento="dark"] svg [stroke="#e2e8f0"], html[data-bento="dark"] svg [stroke="#E2E8F0"], html[data-bento="dark"] svg [stroke="#f1f5f9"], html[data-bento="dark"] svg [stroke="#cbd5e1"] { stroke: oklch(0.3 0 0); }
+
+/* Bento Dark round 3: auto-collected custom classes that hardcode dark text, white backgrounds or light borders */
+html[data-bento="dark"] .box-title,
+html[data-bento="dark"] .card-title,
+html[data-bento="dark"] .chart-box-title,
+html[data-bento="dark"] .dashboard-card-title,
+html[data-bento="dark"] .kpi-number,
+html[data-bento="dark"] .kpi-value,
+html[data-bento="dark"] .task-table-th,
+html[data-bento="dark"] .widget-title { color: var(--bn-fg) !important; }
+html[data-bento="dark"] .glass-card,
+html[data-bento="dark"] .premium-card,
+html[data-bento="dark"] .wave-card { background-color: var(--bn-card) !important; }
+html[data-bento="dark"] .glass-card,
+html[data-bento="dark"] .premium-card,
+html[data-bento="dark"] .wave-card { border-color: var(--bn-line) !important; }
+html[data-bento="dark"] :is(.kpi-number, .kpi-value) { color: var(--bn-fg) !important; font-family: "Geist Mono", "JetBrains Mono", ui-monospace, monospace; letter-spacing: -.04em; }
+html[data-bento="dark"] svg :is(path, circle, rect)[fill="#e2e8f0"], html[data-bento="dark"] svg :is(path, circle, rect)[fill="#cbd5e1"], html[data-bento="dark"] svg :is(path, circle, rect)[fill="#E2E8F0"], html[data-bento="dark"] svg :is(path, circle, rect)[fill="#CBD5E1"], html[data-bento="dark"] svg :is(path, circle, rect)[fill="#f1f5f9"] { fill: oklch(0.32 0 0); }
+html[data-bento="dark"] .recharts-text, html[data-bento="dark"] .recharts-legend-item-text { fill: var(--bn-mfg) !important; color: var(--bn-mfg) !important; }
+html[data-bento="dark"] :is(#welcome-hero-banner, #welcome-hero-banner-admin) :is(span, p) { color: oklch(0.88 0 0) !important; }
+html[data-bento="dark"] main button:not([class*="bg-"]):not([class*="text-"]):not(:disabled) { color: var(--bn-fg); }
+html[data-bento="dark"] main :is(button, label, [role="radio"], [role="tab"])[class*="border"]:not([class~="bg-[#00806E]"]):not([class*="bg-primary"]) { color: var(--bn-fg); }
+
+/* Bento Dark round 4: exact-token classes and inline colours (browsers serialise inline hex as rgb()) */
+html[data-bento="dark"] :is([class^="text-[#0b1f4b]"], [class*=" text-[#0b1f4b]"], [class^="text-[#0f172a]"], [class*=" text-[#0f172a]"], [class^="text-[#111b21]"], [class*=" text-[#111b21]"], [class^="text-[#263238]"], [class*=" text-[#263238]"], [class^="text-[#0b0b0b]"], [class*=" text-[#0b0b0b]"], [class^="text-[#27272a]"], [class*=" text-[#27272a]"], [class^="text-[#0f1824]"], [class*=" text-[#0f1824]"], [class^="text-[#1e293b]"], [class*=" text-[#1e293b]"], [class^="text-[#334155]"], [class*=" text-[#334155]"], [class^="text-[#18181b]"], [class*=" text-[#18181b]"], [class^="text-[#171717]"], [class*=" text-[#171717]"], [class^="text-[#1d1d1f]"], [class*=" text-[#1d1d1f]"], [class^="text-[#000000]"], [class*=" text-[#000000]"], [class^="text-[#093e3a]"], [class*=" text-[#093e3a]"]) { color: var(--bn-fg) !important; }
+html[data-bento="dark"] :is([class^="text-[#54656f]"], [class*=" text-[#54656f]"], [class^="text-[#475569]"], [class*=" text-[#475569]"], [class^="text-[#64748b]"], [class*=" text-[#64748b]"], [class^="text-[#5e6978]"], [class*=" text-[#5e6978]"]) { color: var(--bn-mfg) !important; }
+html[data-bento="dark"] :is([class^="text-[#56348f]"], [class*=" text-[#56348f]"], [class^="text-[#4f46e5]"], [class*=" text-[#4f46e5]"], [class^="text-[#7c3aed]"], [class*=" text-[#7c3aed]"], [class^="text-[#4a148c]"], [class*=" text-[#4a148c]"], [class^="text-[#6d28d9]"], [class*=" text-[#6d28d9]"]) { color: oklch(0.8 0.11 300) !important; }
+html[data-bento="dark"] main :is([class^="text-[#00806e]"], [class*=" text-[#00806e]"], [class^="text-[#0f766e]"], [class*=" text-[#0f766e]"], [class^="text-[#006b5c]"], [class*=" text-[#006b5c]"]) { color: var(--bn-accent) !important; }
+html[data-bento="dark"] :is([style*="color: rgb(11, 31, 75)"], [style*="color: rgb(15, 23, 42)"], [style*="color: rgb(17, 27, 33)"], [style*="color: rgb(38, 50, 56)"], [style*="color: rgb(11, 11, 11)"], [style*="color: rgb(39, 39, 42)"], [style*="color: rgb(15, 24, 36)"], [style*="color: rgb(30, 41, 59)"], [style*="color: rgb(51, 65, 85)"], [style*="color: rgb(24, 24, 27)"], [style*="color: rgb(23, 23, 23)"], [style*="color: rgb(29, 29, 31)"], [style*="color: rgb(0, 0, 0)"], [style*="color: rgb(9, 62, 58)"], [style*="color: rgb(15, 24, 36)"], [style*="color: rgb(59, 10, 16)"]) { color: var(--bn-fg) !important; }
+html[data-bento="dark"] :is([style*="color: rgb(84, 101, 111)"], [style*="color: rgb(71, 85, 105)"], [style*="color: rgb(100, 116, 139)"], [style*="color: rgb(94, 105, 120)"], [style*="color: rgb(94, 105, 120)"]) { color: var(--bn-mfg) !important; }
+html[data-bento="dark"] :is([style*="color: rgb(86, 52, 143)"], [style*="color: rgb(79, 70, 229)"], [style*="color: rgb(124, 58, 237)"], [style*="color: rgb(74, 20, 140)"], [style*="color: rgb(109, 40, 217)"], [style*="color: rgb(0, 128, 110)"], [style*="color: rgb(15, 118, 110)"]) { color: var(--bn-accent) !important; }
+html[data-bento="dark"] main :is([style*="background-color: rgb(255, 255, 255)"], [style*="background: rgb(255, 255, 255)"], [style*="background-color: rgb(240, 242, 245)"], [style*="background: rgb(240, 242, 245)"], [style*="background-color: rgb(248, 250, 252)"], [style*="background: rgb(248, 250, 252)"], [style*="background-color: rgb(241, 245, 249)"], [style*="background: rgb(241, 245, 249)"], [style*="background-color: rgb(249, 250, 251)"], [style*="background: rgb(249, 250, 251)"], [style*="background-color: rgb(250, 250, 250)"], [style*="background: rgb(250, 250, 250)"], [style*="background-color: rgb(245, 245, 245)"], [style*="background: rgb(245, 245, 245)"], [style*="background-color: rgb(226, 232, 240)"], [style*="background: rgb(226, 232, 240)"], [style*="background-color: rgb(227, 232, 240)"], [style*="background: rgb(227, 232, 240)"], [style*="background-color: rgb(242, 252, 251)"], [style*="background: rgb(242, 252, 251)"], [style*="background-color: rgb(230, 248, 246)"], [style*="background: rgb(230, 248, 246)"]):not(button, a, [role="button"]) { background-color: var(--bn-card) !important; }
+html[data-bento="dark"] main :is([style*="border-color: rgb(226, 232, 240)"], [style*="border: 1px solid rgb(226, 232, 240)"], [style*="border-color: rgb(229, 231, 235)"], [style*="border: 1px solid rgb(229, 231, 235)"], [style*="border-color: rgb(228, 228, 231)"], [style*="border: 1px solid rgb(228, 228, 231)"], [style*="border-color: rgb(234, 234, 234)"], [style*="border: 1px solid rgb(234, 234, 234)"], [style*="border-color: rgb(203, 213, 225)"], [style*="border: 1px solid rgb(203, 213, 225)"]) { border-color: var(--bn-line) !important; }
+html[data-bento="dark"] main :is([class*="text-slate-900"], [class*="text-gray-900"], [class*="text-black"]):not([class*="bg-white"]):not(button[class*="bg-"]):not(a[class*="bg-"]) { color: var(--bn-fg); }
+html[data-bento="dark"] main :is(input, select, textarea)[style*="background"] { background: var(--bn-bg) !important; color: var(--bn-fg) !important; }
+html[data-bento="dark"] main option, html[data-bento="dark"] main select option { background: var(--bn-card); color: var(--bn-fg); }
+html[data-bento="dark"] main :is(td, th, li, label, p, span, div):is([class*="text-slate-"], [class*="text-gray-"]):not([class~="text-white"]) { text-shadow: none; }
+html[data-bento="dark"] main :is(.bg-white\/5, .bg-white\/10, .bg-white\/20) { background-color: oklch(1 0 0 / 8%); }
+html[data-bento="dark"] img[src*="logo"]:not(#portal-top-header img, #recent-sidebar img) { filter: none; }
+html[data-bento="dark"] :is([class~="bg-[#f0f2f5]"], [class~="bg-[#f8fafc]"], [class~="bg-[#fff]"], [class~="bg-[#ffffff]"], [class~="bg-[#fafafa]"], [class~="bg-[#f5f5f5]"], [class~="bg-[#f9fafb]"]) { background-color: var(--bn-card) !important; }
+html[data-bento="dark"] :is([class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="from-slate-50"], [class~="to-slate-50"]) { --tw-gradient-from: var(--bn-card); --tw-gradient-via: var(--bn-card); --tw-gradient-to: var(--bn-card); }
