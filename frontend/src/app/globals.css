@@ -5579,3 +5579,19 @@ html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header { backg
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header img.invert { filter: brightness(0) invert(1) !important; }
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header :is(.header-action-btn, button.rounded-full):hover,
 html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .header-action-btn[aria-expanded="true"] { background-color: rgba(255, 255, 255, 0.2) !important; }
+
+/* ── 21st.dev-style effects: animated gradient button + glowing header search ── */
+@property --ga { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin-ga { to { --ga: 360deg; } }
+.gradient-btn {
+  background: linear-gradient(var(--portal-primary-color, #2563eb), var(--portal-primary-color, #2563eb)) padding-box,
+              conic-gradient(from var(--ga), var(--portal-primary-color, #2563eb), #a78bfa, #22d3ee, var(--portal-primary-color, #2563eb)) border-box;
+  border: 1.5px solid transparent;
+  transition: filter 200ms, transform 200ms;
+}
+.gradient-btn:hover { filter: brightness(1.08); animation: spin-ga 2.5s linear infinite; }
+.portal-search-input-btn:hover,
+.portal-search-input-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 18px 2px rgba(125,170,255,.55);
+}
+@media (prefers-reduced-motion: reduce) { .gradient-btn:hover { animation: none; } }

@@ -53,6 +53,8 @@ import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCar
 import { LeaderboardWidget } from "@/components/dashboard/LeaderboardWidget";
 import { EmergencyContactsCard } from "@/components/dashboard/EmergencyContactsCard";
 import { UpcomingBirthdaysWithWishes } from "@/components/dashboard/UpcomingBirthdaysWithWishes";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { CardStack } from "@/components/ui/card-stack";
 import { UpcomingHolidaysCard } from "@/components/dashboard/UpcomingHolidaysCard";
 import { DayOffBanner } from "@/components/dashboard/DayOffBanner";
 import { NetworkErrorWithGame } from "@/components/ui/NetworkErrorWithGame";
@@ -950,14 +952,7 @@ Upcoming Celebration
 
             {/* Latest Updates (last item in the left column) */}
             {widgets.company_updates.length > 1 ? (
-              <RotatingCard
-                title="Latest Updates"
-                subtitle="Company announcements and news"
-                icon={Megaphone}
-                iconColorClass="text-slate-500 dark:text-slate-400"
-                items={widgets.company_updates}
-                emptyMessage="No announcements yet"
-                renderItem={(update) => (
+              <div className="premium-card wave-card p-6"><div className="mb-3"><h3 className="flex items-center gap-2 box-title" style={{fontSize:"calc(14px * var(--portal-heading-multiplier, 1))",fontWeight:600}}><Megaphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />Latest Updates</h3><p className="box-subtitle card-desc" style={{fontSize:"var(--portal-desc-size, 13px)",color:"rgb(94, 105, 120)"}}>Company announcements and news</p></div><CardStack items={widgets.company_updates} height={170} renderItem={(update: any) => (
                   <div className="space-y-3">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight break-words">{update.title}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-4">{update.content || 'No description'}</p>
@@ -966,8 +961,7 @@ Upcoming Celebration
                       <Link href="/announcements" className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline">View →</Link>
                     </div>
                   </div>
-                )}
-              />
+                )} /></div>
             ) : (
               <div className="bg-white dark:bg-slate-800 rounded-md p-5 sm:p-6 border border-slate-200/90 dark:border-slate-700/60 shadow-sm">
                 <div>
@@ -2431,13 +2425,13 @@ function CelebrationCard({ recognition, firstName }: { recognition: any; firstNa
 function MenuCard({ href, icon: Icon, title, subtitle, className = "" }: any) {
   return (
     <Link href={href} className={`block ${className}`}>
-      <div className="h-full rounded-md p-5 sm:p-6 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 hover:border-[var(--portal-primary-color)]/40 dark:hover:border-purple-400/40 transition-colors duration-200">
+      <SpotlightCard className="h-full rounded-md"><div className="h-full rounded-md p-5 sm:p-6 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 hover:border-[var(--portal-primary-color)]/40 dark:hover:border-purple-400/40 transition-colors duration-200">
         <div className="w-10 h-10 rounded-md bg-slate-100 dark:bg-slate-700/60 text-[var(--portal-primary-color)] dark:text-purple-300 flex items-center justify-center mb-4">
           <Icon className="w-5 h-5" />
         </div>
         <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white box-title">{title}</h3>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
-      </div>
+      </div></SpotlightCard>
     </Link>
   );
 }

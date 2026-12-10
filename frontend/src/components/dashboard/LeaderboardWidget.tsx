@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { gradientButtonClass } from "@/components/ui/gradient-button";
 import Link from "next/link";
 import {
   Trophy,
@@ -173,24 +174,14 @@ export function LeaderboardWidget() {
           {isSuperAdmin ? (
             <Link
               href="/recognitions"
-              style={{
-                fontSize: "12px",
-                lineHeight: "18px",
-                color: "var(--portal-primary-color, #00806E)"
-              }}
-              className="font-medium dark:text-purple-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+              className={gradientButtonClass}
             >
               Recognize <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           ) : (
             <button
               onClick={() => setShowGuideDrawer(true)}
-              style={{
-                fontSize: "12px",
-                lineHeight: "18px",
-                color: "var(--portal-primary-color, #00806E)"
-              }}
-              className="font-medium dark:text-purple-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+              className={gradientButtonClass}
             >
               Recognize <ChevronRight className="w-3.5 h-3.5" />
             </button>
