@@ -1390,3 +1390,116 @@ html[data-bento="dark"][data-ui-theme="recent"] :is(main, [role="dialog"]) div:i
 html[data-bento="dark"][data-ui-theme="recent"] :is(main, [role="dialog"]) div:is([class^="bg-red-"], [class*=" bg-red-"], [class^="bg-orange-"], [class*=" bg-orange-"], [class^="bg-amber-"], [class*=" bg-amber-"], [class^="bg-yellow-"], [class*=" bg-yellow-"], [class^="bg-lime-"], [class*=" bg-lime-"], [class^="bg-green-"], [class*=" bg-green-"], [class^="bg-emerald-"], [class*=" bg-emerald-"], [class^="bg-teal-"], [class*=" bg-teal-"], [class^="bg-cyan-"], [class*=" bg-cyan-"], [class^="bg-sky-"], [class*=" bg-sky-"], [class^="bg-blue-"], [class*=" bg-blue-"], [class^="bg-indigo-"], [class*=" bg-indigo-"], [class^="bg-violet-"], [class*=" bg-violet-"], [class^="bg-purple-"], [class*=" bg-purple-"], [class^="bg-fuchsia-"], [class*=" bg-fuchsia-"], [class^="bg-pink-"], [class*=" bg-pink-"], [class^="bg-rose-"], [class*=" bg-rose-"]):not(.stat-tile, .bday-card, [class~="w-0.5"], [class~="w-1"], [class~="w-1.5"], [class~="w-2"], [class~="w-2.5"], [class~="w-3"], [class~="h-0.5"], [class~="h-1"], [class~="h-1.5"], [class~="h-2"], [class~="h-2.5"], [class~="h-3"]) > svg { color: var(--bn-fg) !important; }
 html[data-bento="dark"] :is([class~="bg-[#F8FAFC]" i], [class~="bg-[#F0F2F5]" i], [class~="bg-[#FAFAFA]" i], [class~="bg-[#F5F5F5]" i], [class~="bg-[#F9FAFB]" i], [class~="bg-[#FFF" i], [class~="bg-[#FFFFFF]" i], [class~="bg-[#F1F5F9]" i]) { background-color: var(--bn-card) !important; }
 html[data-bento="dark"] main a.inline-flex[class*="bg-white"], html[data-bento="dark"] main button[class*="bg-white"] { background-color: var(--bn-card) !important; color: var(--bn-fg) !important; border-color: var(--bn-line) !important; }
+
+/* ═══════════════════════════════════════════════════════════
+ * Desktop OS theme (data-desktop="os" on the vercel skin / recent layout).
+ * Style from the 21st.dev "desktop-os" component: Segoe UI Variable type, wallpaper behind the page,
+ * #fafafb window cards (8px radius, soft deep shadow), frosted taskbar-grey header, accent hsl(214 90% 52%),
+ * 6px controls, Windows-style desktop right-click menu (DesktopContextMenu.tsx). Visual layer only.
+ * ═══════════════════════════════════════════════════════════ */
+html[data-ui-skin="vercel"][data-desktop="os"] {
+  --dos-acc: hsl(214 90% 52%); --dos-acc-soft: hsl(214 90% 52% / .14);
+  --dos-tb: rgba(238,240,244,.82); --dos-fly: rgba(246,247,249,.9); --dos-win: #fafafb; --dos-bar: #f1f2f4;
+  --dos-tx: #191a1d; --dos-tx2: rgba(25,26,29,.62); --dos-tx3: rgba(25,26,29,.42);
+  --dos-bd: rgba(0,0,0,.09); --dos-bd2: rgba(0,0,0,.14); --dos-hv: rgba(0,0,0,.05); --dos-hv2: rgba(0,0,0,.08);
+  --dos-card: rgba(255,255,255,.75);
+  --dos-shadow: 0 24px 60px -12px rgba(0,0,0,.28), 0 8px 18px -6px rgba(0,0,0,.12);
+  --k-font: "Segoe UI Variable Text", "Segoe UI", Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  --k-bg: transparent; --k-surface: var(--dos-win); --k-side: var(--dos-fly);
+  --k-text: var(--dos-tx); --k-sub: var(--dos-tx2); --k-faint: var(--dos-tx3);
+  --k-line: var(--dos-bd); --k-line-strong: var(--dos-bd2); --k-hover: var(--dos-hv);
+  --k-primary: var(--dos-acc); --k-primary-hover: hsl(214 90% 46%);
+  --k-active-bg: var(--dos-hv2); --k-active-text: var(--dos-tx); --k-tab: var(--dos-acc);
+  --k-radius: 6px; --k-card-radius: 8px; --k-btn-radius: 6px;
+  --k-card-shadow: 0 8px 24px -8px rgba(0,0,0,.3); --k-thead: transparent; --k-thead-line: 1px solid var(--dos-bd);
+  --portal-font-family: var(--k-font) !important;
+  --portal-body-size: 13px !important; --portal-desc-size: 12px !important;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 8px; --radius-2xl: 10px; --radius-3xl: 10px;
+  --portal-header-bg: var(--dos-tb) !important;
+}
+
+/* Wallpaper behind the whole page (right-click > Next wallpaper cycles data-dos-wp 0-3) */
+html[data-desktop="os"] body {
+  background-color: #c4d6f5 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='p0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2360a5fa' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%231d4ed8' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23818cf8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%234f46e5' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%230284c7' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%231e40af' stop-opacity='.6'/%3E%3C/linearGradient%3E%3Cfilter id='s'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(800 560)' filter='url(%23s)'%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-160) scale(1.25)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-120) scale(1.13)' fill='url(%23p1)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-80) scale(1.01)' fill='url(%23p2)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-40) scale(1.25)' fill='url(%23p3)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(0) scale(1.13)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(40) scale(1.01)' fill='url(%23p1)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(80) scale(1.25)' fill='url(%23p2)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(120) scale(1.13)' fill='url(%23p3)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(160) scale(1.01)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(30% 30% at 50% 56%, rgba(255,255,255,.65), transparent 70%), radial-gradient(120% 90% at 50% 60%, #dbe8ff 0%, #c4d6f5 55%, #a9bfe6 100%) !important;
+  background-size: cover, 100% 100%, 100% 100% !important; background-position: center !important; background-attachment: fixed !important; background-repeat: no-repeat !important;
+}
+html[data-desktop="os"][data-dos-wp="1"] body {
+  background-color: #eef1f8 !important;
+  background-image: radial-gradient(60% 80% at 0% 0%, rgba(196,181,253,.85), transparent 70%), radial-gradient(55% 70% at 100% 20%, rgba(153,246,228,.85), transparent 70%), radial-gradient(70% 70% at 40% 110%, rgba(191,219,254,.95), transparent 70%) !important;
+  background-size: 100% 100% !important;
+}
+html[data-desktop="os"][data-dos-wp="2"] body {
+  background-color: #fde1bf !important;
+  background-image: radial-gradient(7% 11% at 69% 24%, rgba(255,247,237,.85), transparent 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 560 C 300 470 560 520 820 470 S 1300 400 1600 470 V1000 H0Z' fill='%23f9c48f'/%3E%3Cpath d='M0 660 C 260 600 520 690 860 610 S 1360 560 1600 620 V1000 H0Z' fill='%23ee9b5c'/%3E%3Cpath d='M0 790 C 380 700 700 820 1040 740 S 1460 720 1600 760 V1000 H0Z' fill='%23d4713a'/%3E%3C/svg%3E"), linear-gradient(#fff4e6, #fde1bf) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100% !important;
+}
+html[data-desktop="os"][data-dos-wp="3"] body {
+  background-color: #e9eaec !important;
+  background-image: radial-gradient(50% 60% at 50% 40%, hsl(214 90% 60% / .25), transparent 70%), linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 48px 48px, 48px 48px !important;
+}
+
+/* Windows: every card surface becomes a window */
+html[data-desktop="os"] :is(.premium-card, .wave-card, .glass-card, [data-card]),
+html[data-desktop="os"] main :is([class~="bg-white"], [class~="bg-slate-50"], [class~="bg-gray-50"]) {
+  background: var(--dos-win) !important; color: var(--dos-tx);
+  border-color: var(--dos-bd) !important; box-shadow: 0 8px 24px -8px rgba(0,0,0,.3) !important;
+}
+html[data-desktop="os"] main :is(.premium-card, .wave-card, .glass-card, [data-card]) { border-radius: 8px !important; border: 1px solid var(--dos-bd) !important; }
+html[data-desktop="os"] main :is(.premium-card, .wave-card):hover { transform: none !important; box-shadow: var(--dos-shadow) !important; border-color: var(--dos-bd2) !important; }
+html[data-desktop="os"] main [class*="rounded-md"][class*="border"][class*="p-5"], html[data-desktop="os"] main [class*="rounded-md"][class*="border"][class*="p-6"] { border-radius: 8px; }
+
+/* Text */
+html[data-desktop="os"] main :is(h1, h2, h3, h4, .box-title, .dashboard-card-title, .chart-box-title) { color: var(--dos-tx) !important; letter-spacing: -.01em; font-weight: 600 !important; }
+html[data-desktop="os"] main :is(.box-subtitle, .card-desc, .empty-state-text) { color: var(--dos-tx2) !important; }
+
+/* Shell: header = taskbar-grey frosted bar, sidebar = start-menu flyout */
+html[data-desktop="os"] #portal-top-header, html[data-desktop="os"] #sub-header-tabs-bar { background: var(--dos-tb) !important; border-color: var(--dos-bd) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+html[data-desktop="os"] #recent-sidebar { background: var(--dos-fly); border-right: 1px solid var(--dos-bd2); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+html[data-desktop="os"] #portal-top-header .portal-search-input-btn { background: var(--dos-card) !important; border: 1px solid var(--dos-bd2) !important; border-radius: 9999px !important; color: var(--dos-tx3); }
+html[data-desktop="os"] #recent-sidebar .recent-nav-link { border-radius: 6px; }
+html[data-desktop="os"] #recent-sidebar .recent-nav-link:hover { background: var(--dos-hv2); }
+html[data-desktop="os"] #recent-sidebar .recent-nav-link[data-active="true"] { background: var(--dos-hv2); color: var(--dos-tx); position: relative; }
+html[data-desktop="os"] #recent-sidebar .recent-nav-link[data-active="true"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); border-radius: 9999px; background: var(--dos-acc); }
+html[data-desktop="os"] #recent-sidebar .recent-nav-link[data-active="true"] svg { color: var(--dos-acc); }
+html[data-desktop="os"] #sub-header-tabs-bar a[data-subtab="active"] { color: var(--dos-acc) !important; box-shadow: inset 0 -3px 0 var(--dos-acc) !important; }
+
+/* Controls */
+html[data-desktop="os"] main :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+  background: var(--dos-card) !important; color: var(--dos-tx) !important; border: 1px solid var(--dos-bd2) !important; border-radius: 6px !important;
+}
+html[data-desktop="os"] main :is(input, textarea)::placeholder { color: var(--dos-tx3); }
+html[data-desktop="os"] main :is(input, select, textarea):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dos-acc) !important; }
+html[data-desktop="os"] main :is(button, a)[class*="bg-primary"]:not([class*="bg-primary/"]),
+html[data-desktop="os"] main :is(button, a)[class~="bg-blue-600"], html[data-desktop="os"] main :is(button, a)[class~="bg-indigo-600"], html[data-desktop="os"] main :is(button, a)[class~="bg-violet-600"], html[data-desktop="os"] main :is(button, a)[class~="bg-emerald-600"], html[data-desktop="os"] main :is(button, a)[class~="bg-teal-600"] {
+  background-color: var(--dos-acc) !important; color: #fff !important; border-radius: 6px !important; font-weight: 500; box-shadow: none;
+}
+
+/* Tables, popups, dialogs: flyout glass */
+html[data-desktop="os"] table thead tr:not([data-custom]) th { background: transparent !important; color: var(--dos-tx2) !important; border-bottom: 1px solid var(--dos-bd) !important; }
+html[data-desktop="os"] table tbody tr { border-bottom: 1px solid var(--dos-bd); }
+html[data-desktop="os"] table tbody tr:hover { background: var(--dos-hv); }
+html[data-desktop="os"] :is([role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *) {
+  background: var(--dos-fly); color: var(--dos-tx); border: 1px solid var(--dos-bd2); border-radius: 10px; box-shadow: var(--dos-shadow);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+}
+html[data-desktop="os"] :is(#welcome-hero-banner, #welcome-hero-banner-admin) { border-radius: 8px !important; border: 1px solid var(--dos-bd); }
+html[data-desktop="os"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-desktop="os"] ::-webkit-scrollbar-thumb { background: var(--dos-hv2); border-radius: 9px; border: 3px solid transparent; background-clip: content-box; }
+
+/* Desktop right-click menu (DesktopContextMenu.tsx): 210px flyout, 6px rows, 12.5px text */
+.dos-menu {
+  position: fixed; z-index: 9999; width: 210px; padding: 4px; border-radius: 10px;
+  background: rgba(246,247,249,.9); border: 1px solid rgba(0,0,0,.14);
+  box-shadow: 0 24px 60px -12px rgba(0,0,0,.28), 0 8px 18px -6px rgba(0,0,0,.12);
+  -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Geist, Inter, ui-sans-serif, system-ui, sans-serif; color: #191a1d;
+  animation: dos-pop .16s ease-out;
+}
+.dos-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 7px 12px; border: 0; background: transparent; border-radius: 6px; font-size: 12.5px; text-align: left; cursor: default; outline: none; color: inherit; }
+.dos-menu button:hover, .dos-menu button:focus-visible { background: rgba(0,0,0,.08); }
+.dos-menu button span { font-size: 11px; color: rgba(25,26,29,.42); }
+.dos-menu-sep { height: 1px; margin: 4px 8px; background: rgba(0,0,0,.09); }
+@keyframes dos-pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dos-menu { animation: none; } }

@@ -19,6 +19,7 @@ import StaleTabGuard from "@/components/layout/StaleTabGuard";
 import { RecognitionTicker } from "@/components/layout/RecognitionTicker";
 import { BookmarksDropdown } from "@/components/layout/BookmarksDropdown";
 import { CommandPalette } from "@/components/CommandPalette";
+import { DesktopContextMenu } from "@/components/layout/DesktopContextMenu";
 import api from "@/services/api";
 import teamPermissionsApi from "@/services/teamPermissions";
 import Script from "next/script";
@@ -116,7 +117,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os"].includes(customizationSettings?.ui_theme || "recent");
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
@@ -1314,6 +1315,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <CommandPalette open={searchModalOpen} onOpenChange={setSearchModalOpen} />
             </div>
           </header>
+          <DesktopContextMenu onOpenSearch={() => setSearchModalOpen(true)} />
 
           {/* ── KEKA SUB-HEADER TAB NAVIGATION BAR (STICKY WITH HEADER - ZERO SCROLLBAR, FULL HEIGHT) ── */}
           <div
