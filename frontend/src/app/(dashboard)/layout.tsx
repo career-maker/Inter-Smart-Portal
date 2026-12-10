@@ -20,7 +20,7 @@ import { RecognitionTicker } from "@/components/layout/RecognitionTicker";
 import { BookmarksDropdown } from "@/components/layout/BookmarksDropdown";
 import { CommandPalette } from "@/components/CommandPalette";
 import { DesktopContextMenu } from "@/components/layout/DesktopContextMenu";
-import { DesktopShell, DesktopTitleBar, type DosItem } from "@/components/layout/DesktopShell";
+import { DesktopShell, DesktopTitleBar, DesktopHomeGrid, type DosItem } from "@/components/layout/DesktopShell";
 import api from "@/services/api";
 import teamPermissionsApi from "@/services/teamPermissions";
 import Script from "next/script";
@@ -1408,6 +1408,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Precise Spacer for Fixed 104px Header (64px Purple Bar + 40px SubTabs) */}
         <DesktopTitleBar items={dosAll} />
         <div className="dos-spacer h-[104px] shrink-0 w-full" />
+        <DesktopHomeGrid apps={dosApps} />
 
         {/* Page Content (Full width across wide displays, zero awkward side gaps) */}
         <main key={pathname} className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-14 sm:pb-16 w-full max-w-full relative z-0 [isolation:isolate]">

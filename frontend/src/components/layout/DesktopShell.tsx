@@ -67,7 +67,13 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
     if (!active) return;
     if (!document.documentElement.getAttribute("data-dos-win")) setWin("normal");
     const t = setInterval(() => setNow(new Date()), 10000);
-    const r = () => setVw(window.innerWidth);
+    const r = () => {
+      setVw(window.innerWidth);
+      // desktop icons fill columns down the left; windows and widgets start to the right of them
+      const rows = Math.max(1, Math.floor((window.innerHeight - 64) / 98));
+      const cols = Math.max(1, Math.ceil(apps.length / rows));
+      document.documentElement.style.setProperty("--dos-icons-w", cols * 88 + 16 + "px");
+    };
     r();
     window.addEventListener("resize", r);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setStart(false);
@@ -77,7 +83,14 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
       window.removeEventListener("resize", r);
       window.removeEventListener("keydown", esc);
     };
-  }, [active]);
+  }, [active, apps.length]);
+
+  // the Dashboard is the desktop itself (widgets on the wallpaper); every other page is a window
+  React.useEffect(() => {
+    if (!active) return;
+    document.documentElement.setAttribute("data-dos-desk", pathname === "/dashboard" ? "1" : "0");
+    if (document.documentElement.getAttribute("data-dos-win") === "min" && pathname !== "/dashboard") setWin("normal");
+  }, [active, pathname]);
 
   const isCurrent = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
   const open = (href: string) => {
@@ -89,7 +102,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
 
   if (!active) return null;
 
-  const cap = Math.max(2, Math.floor((vw - 600) / 43));
+  const cap = Math.max(1, vw < 768 ? Math.floor((vw - 56 - 190 - 64) / 43) : Math.floor((vw - 268 - 330) / 43));
   const q = query.trim().toLowerCase();
   const results = q ? all.filter((a) => a.label.toLowerCase().includes(q)) : [];
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") || user.name || "User" : "User";
@@ -131,10 +144,10 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
             <rect x="9" y="9" width="13" height="13" rx="4" fill="url(#dos-sg)" />
           </svg>
         </button>
-        <div className="dos-apps" style={{ left: 268 }}>
+        <div className="dos-apps">
           {apps.slice(0, cap).map((a, i) => {
             const cur = isCurrent(a.href);
-            const focused = cur && win !== "min";
+            const focused = cur && win !== "min" && pathname !== "/dashboard";
             return (
               <button
                 key={a.href}
@@ -223,7 +236,7 @@ export function DesktopTitleBar({ items }: { items: DosItem[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const win = useWin();
-  if (!active) return null;
+  if (!active || pathname === "/dashboard") return null;
   const cur = [...items].sort((a, b) => b.href.length - a.href.length).find((a) => pathname === a.href || pathname.startsWith(a.href + "/"));
   const label = cur?.label || pathname.split("/").filter(Boolean).pop()?.replace(/[-_]/g, " ") || "Portal";
   const Icon = cur?.icon;
@@ -248,6 +261,31 @@ export function DesktopTitleBar({ items }: { items: DosItem[] }) {
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"><path d="M1 1l8 8M9 1L1 9" /></svg>
         </button>
       </div>
+    </div>
+  );
+}
+
+/* Phones and tablets: the desktop home screen is an icon grid inside the page flow (shown on the Dashboard and when minimized) */
+export function DesktopHomeGrid({ apps }: { apps: DosItem[] }) {
+  const active = useActive();
+  const router = useRouter();
+  if (!active) return null;
+  return (
+    <div className="dos-homegrid">
+      {apps.map((a, i) => (
+        <button
+          key={a.href}
+          type="button"
+          className="dos-icon"
+          onClick={() => {
+            setWin("normal");
+            router.push(a.href);
+          }}
+        >
+          <AppTile Icon={a.icon} hue={hueOf(i)} size={46} />
+          <span>{a.label}</span>
+        </button>
+      ))}
     </div>
   );
 }
