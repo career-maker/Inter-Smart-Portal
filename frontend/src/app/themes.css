@@ -1547,15 +1547,15 @@ html[data-desktop="os"][data-dos-desk="1"] #dos-window :is(.dos-titlebar, #sub-h
 html[data-desktop="os"][data-dos-desk="1"] .dos-spacer { height: 0 !important; }
 html[data-desktop="os"][data-dos-desk="1"] #dos-window > main { padding: 16px 16px 24px 8px !important; }
 @media (max-width: 767px) { html[data-desktop="os"][data-dos-desk="1"] #dos-window > main { padding: 8px 12px 24px !important; } }
-html[data-desktop="os"][data-dos-desk="1"] #dos-window > main > * { column-width: 330px; column-gap: 16px; display: block !important; }
-html[data-desktop="os"][data-dos-desk="1"] main :is(.grid, [class*="col-span"], [class*="space-y-"], .flex-col):not(:is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"]) *):not(:is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"])) { display: contents !important; }
-html[data-desktop="os"][data-dos-desk="1"] main :is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"]):not(:is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"]) *) {
-  display: block; break-inside: avoid; margin: 0 0 16px !important; width: auto !important; height: auto !important; max-width: 100%;
+html[data-desktop="os"][data-dos-desk="1"] main > * > .grid, html[data-desktop="os"][data-dos-desk="1"] main > * > * > .grid:not(:is(.premium-card, .wave-card, [data-card], [data-magic-calendar])) {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important; gap: 16px !important; align-items: start !important;
+}
+html[data-desktop="os"][data-dos-desk="1"] main > * > .grid > *, html[data-desktop="os"][data-dos-desk="1"] main > * > * > .grid > * { grid-column: auto !important; min-width: 0; }
+html[data-desktop="os"][data-dos-desk="1"] main :is(.premium-card, .wave-card, [data-card], [data-magic-calendar], [id^="welcome-hero"]):not(:is(.premium-card, .wave-card, [data-card], [data-magic-calendar]) *) {
   background: rgba(255,255,255,.72) !important; border: 1px solid rgba(255,255,255,.65) !important; border-radius: 12px !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
   box-shadow: 0 10px 30px -10px rgba(0,0,0,.25) !important;
 }
-html[data-desktop="os"][data-dos-desk="1"] main [id^="welcome-hero"] { column-span: all; }
 
 /* title bar */
 .dos-titlebar { position: sticky; top: 0; z-index: 45; display: flex; height: 40px; flex-shrink: 0; align-items: center; background: var(--dos-bar, #f1f2f4); font-family: "Segoe UI Variable Text", "Segoe UI", Geist, Inter, ui-sans-serif, system-ui, sans-serif; color: #191a1d; }
@@ -1651,5 +1651,15 @@ html[data-desktop="os"]:not([data-dos-wp]) .dos-icon span:last-child, html[data-
 @keyframes dos-icon { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
 
 /* Dashboard hero: the banner is now the wallpaper, so the hero becomes a dark glass widget with its greeting */
-html[data-desktop="os"][data-dos-desk="1"] main [id^="welcome-hero"] { background: rgba(6,12,24,.5) !important; border: 1px solid rgba(255,255,255,.2) !important; }
+html[data-desktop="os"][data-dos-desk="1"] #dos-window main [id^="welcome-hero"] { background: rgba(6,12,24,.5) !important; border: 1px solid rgba(255,255,255,.2) !important; }
 html[data-desktop="os"][data-dos-desk="1"] main [id^="welcome-hero"] :is(video, .absolute.pointer-events-none) { display: none !important; }
+
+/* the layout root paints bg-slate-50 over the body, which hides the wallpaper */
+html[data-desktop="os"], html[data-desktop="os"] body > div, html[data-desktop="os"] div.min-h-screen[class*="bg-slate-50"] { background-color: transparent !important; }
+/* floating widgets sit above the taskbar, not under it */
+html[data-desktop="os"] [class*="fixed bottom-11 right-3"], html[data-desktop="os"] [class*="fixed bottom-5 right-5"] { bottom: 60px !important; }
+/* Start menu grid must not scroll sideways */
+.dos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 640px) { .dos-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.dos-pin { min-width: 0; }
+.dos-start-body { overflow-x: hidden; }
