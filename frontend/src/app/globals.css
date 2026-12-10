@@ -135,6 +135,11 @@
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 2px var(--portal-header-bg, #FFFFFF);
 }
+/* Header rules force span colour to header text; keep badge number white */
+#portal-top-header .header-action-btn span.portal-badge,
+#portal-top-header span.portal-badge {
+  color: #FFFFFF !important;
+}
 .portal-badge-dot {
   width: 8px;
   height: 8px;
