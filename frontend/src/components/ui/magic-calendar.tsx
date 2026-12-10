@@ -1590,6 +1590,7 @@ export default function MagicCalendar({
   return (
     <div
       ref={cardRef}
+      data-magic-calendar
       onPointerDown={() => {
         touched.current = true;
         kbd.current = false;
