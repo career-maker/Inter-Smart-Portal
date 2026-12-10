@@ -1424,17 +1424,22 @@ html[data-desktop="os"] body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='p0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2360a5fa' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%231d4ed8' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23818cf8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%234f46e5' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%230284c7' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%231e40af' stop-opacity='.6'/%3E%3C/linearGradient%3E%3Cfilter id='s'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(800 560)' filter='url(%23s)'%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-160) scale(1.25)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-120) scale(1.13)' fill='url(%23p1)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-80) scale(1.01)' fill='url(%23p2)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(-40) scale(1.25)' fill='url(%23p3)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(0) scale(1.13)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(40) scale(1.01)' fill='url(%23p1)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(80) scale(1.25)' fill='url(%23p2)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(120) scale(1.13)' fill='url(%23p3)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3Cpath d='M0 0 C 120 -60 260 -40 360 30 C 260 60 120 70 0 0Z' transform='rotate(160) scale(1.01)' fill='url(%23p0)' opacity='.78' style='mix-blend-mode:multiply'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(30% 30% at 50% 56%, rgba(255,255,255,.65), transparent 70%), radial-gradient(120% 90% at 50% 60%, #dbe8ff 0%, #c4d6f5 55%, #a9bfe6 100%) !important;
   background-size: cover, 100% 100%, 100% 100% !important; background-position: center !important; background-attachment: fixed !important; background-repeat: no-repeat !important;
 }
-html[data-desktop="os"][data-dos-wp="1"] body {
+html[data-desktop="os"]:not([data-dos-wp]) body, html[data-desktop="os"][data-dos-wp="0"] body {
+  background-color: #060c18 !important;
+  background-image: linear-gradient(rgba(6,12,24,.18), rgba(6,12,24,.32)), var(--portal-welcome-banner, none) !important;
+  background-size: 100% 100%, cover !important; background-position: center, center !important; background-attachment: fixed !important; background-repeat: no-repeat !important;
+}
+html[data-desktop="os"][data-dos-wp="2"] body {
   background-color: #eef1f8 !important;
   background-image: radial-gradient(60% 80% at 0% 0%, rgba(196,181,253,.85), transparent 70%), radial-gradient(55% 70% at 100% 20%, rgba(153,246,228,.85), transparent 70%), radial-gradient(70% 70% at 40% 110%, rgba(191,219,254,.95), transparent 70%) !important;
   background-size: 100% 100% !important;
 }
-html[data-desktop="os"][data-dos-wp="2"] body {
+html[data-desktop="os"][data-dos-wp="3"] body {
   background-color: #fde1bf !important;
   background-image: radial-gradient(7% 11% at 69% 24%, rgba(255,247,237,.85), transparent 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 560 C 300 470 560 520 820 470 S 1300 400 1600 470 V1000 H0Z' fill='%23f9c48f'/%3E%3Cpath d='M0 660 C 260 600 520 690 860 610 S 1360 560 1600 620 V1000 H0Z' fill='%23ee9b5c'/%3E%3Cpath d='M0 790 C 380 700 700 820 1040 740 S 1460 720 1600 760 V1000 H0Z' fill='%23d4713a'/%3E%3C/svg%3E"), linear-gradient(#fff4e6, #fde1bf) !important;
   background-size: 100% 100%, 100% 100%, 100% 100% !important;
 }
-html[data-desktop="os"][data-dos-wp="3"] body {
+html[data-desktop="os"][data-dos-wp="4"] body {
   background-color: #e9eaec !important;
   background-image: radial-gradient(50% 60% at 50% 40%, hsl(214 90% 60% / .25), transparent 70%), linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px) !important;
   background-size: 100% 100%, 48px 48px, 48px 48px !important;
@@ -1537,10 +1542,10 @@ html[data-desktop="os"][data-dos-win="min"] #dos-window :is(.dos-titlebar, .dos-
 html[data-desktop="os"][data-dos-win="min"] #dos-window > main { display: none; }
 
 /* the Dashboard is the desktop: no frame, no title bar, cards become glass widgets */
-html[data-desktop="os"][data-dos-desk="1"] #dos-window { left: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; animation: none; top: 0; right: 0; }
+html[data-desktop="os"][data-dos-desk="1"] #dos-window { background: transparent; border: 0; box-shadow: none; border-radius: 0; animation: none; top: 0; right: 0; }
 html[data-desktop="os"][data-dos-desk="1"] #dos-window :is(.dos-titlebar, #sub-header-tabs-bar) { display: none !important; }
 html[data-desktop="os"][data-dos-desk="1"] .dos-spacer { height: 0 !important; }
-html[data-desktop="os"][data-dos-desk="1"] #dos-window > main { padding: 16px 16px 24px calc(var(--dos-icons-w, 104px) + 8px) !important; }
+html[data-desktop="os"][data-dos-desk="1"] #dos-window > main { padding: 16px 16px 24px 8px !important; }
 @media (max-width: 767px) { html[data-desktop="os"][data-dos-desk="1"] #dos-window > main { padding: 8px 12px 24px !important; } }
 html[data-desktop="os"][data-dos-desk="1"] #dos-window > main > * { column-width: 330px; column-gap: 16px; display: block !important; }
 html[data-desktop="os"][data-dos-desk="1"] main :is(.grid, [class*="col-span"], [class*="space-y-"], .flex-col):not(:is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"]) *):not(:is(.premium-card, .wave-card, [data-card], [id^="welcome-hero"])) { display: contents !important; }
@@ -1591,6 +1596,7 @@ html[data-desktop="os"] [class*="fixed bottom-0 right-0 z-30"] { bottom: 48px !i
 }
 .dos-icon { pointer-events: auto; display: flex; width: 80px; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: default; outline: none; animation: dos-icon .35s both cubic-bezier(.2,.8,.2,1); }
 .dos-icon span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; font-size: 11.5px; line-height: 1.25; color: #16171a; text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 10px rgba(255,255,255,.7); }
+html[data-desktop="os"]:not([data-dos-wp]) .dos-icon span:last-child, html[data-desktop="os"][data-dos-wp="0"] .dos-icon span:last-child { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 8px rgba(0,0,0,.45); }
 .dos-icon[data-sel="1"] { border-color: rgba(255,255,255,.8); background: rgba(255,255,255,.45); }
 .dos-icon:focus-visible { box-shadow: 0 0 0 2px hsl(214 90% 52%); }
 
@@ -1643,3 +1649,7 @@ html[data-desktop="os"] [class*="fixed bottom-0 right-0 z-30"] { bottom: 48px !i
 @keyframes dos-open { from { opacity: 0; transform: scale(.94) translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes dos-fly { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes dos-icon { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* Dashboard hero: the banner is now the wallpaper, so the hero becomes a dark glass widget with its greeting */
+html[data-desktop="os"][data-dos-desk="1"] main [id^="welcome-hero"] { background: rgba(6,12,24,.5) !important; border: 1px solid rgba(255,255,255,.2) !important; }
+html[data-desktop="os"][data-dos-desk="1"] main [id^="welcome-hero"] :is(video, .absolute.pointer-events-none) { display: none !important; }

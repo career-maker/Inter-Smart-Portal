@@ -118,7 +118,7 @@ export function DesktopShell({ apps, all }: { apps: DosItem[]; all: DosItem[] })
             type="button"
             data-dos-icon
             onPointerDown={() => setSel(a.href)}
-            onDoubleClick={() => open(a.href)}
+            onClick={() => open(a.href)}
             onKeyDown={(e) => e.key === "Enter" && open(a.href)}
             className="dos-icon"
             data-sel={sel === a.href ? "1" : "0"}

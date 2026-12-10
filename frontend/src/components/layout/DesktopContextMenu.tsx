@@ -7,11 +7,11 @@ import { useCustomization } from "@/context/CustomizationContext";
 /* Desktop OS theme: the desktop right-click menu (Refresh, Next wallpaper, Open search, Personalize).
  * Items, order, size and look match the 21st.dev "desktop-os" component. Only active on that theme. */
 
-export const DOS_WALLPAPERS = ["Bloom", "Aurora", "Dune", "Graphite"];
+export const DOS_WALLPAPERS = ["Banner", "Bloom", "Aurora", "Dune", "Graphite"];
 const KEY = "desktop_os_wallpaper";
 
 export function applyDosWallpaper(i: number) {
-  document.documentElement.setAttribute("data-dos-wp", String(((i % 4) + 4) % 4));
+  document.documentElement.setAttribute("data-dos-wp", String(((i % 5) + 5) % 5));
 }
 
 export function DesktopContextMenu({ onOpenSearch }: { onOpenSearch: () => void }) {
