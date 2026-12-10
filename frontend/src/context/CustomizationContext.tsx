@@ -181,9 +181,10 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
     // "jira" reuses the recent layout (data-ui-theme="recent") and restyles it through data-ui-skin.
     const themeId = conf.ui_theme || "recent";
-    root.setAttribute("data-ui-theme", themeId === "jira" ? "recent" : themeId);
-    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" ? "vercel" : "");
-    if (themeId === "recent" && !document.getElementById("google-font-geist")) {
+    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" ? "recent" : themeId);
+    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" ? "vercel" : "");
+    if (themeId === "bento-dark") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
+    if ((themeId === "recent" || themeId === "bento-dark") && !document.getElementById("google-font-geist")) {
       const geist = document.createElement("link");
       geist.id = "google-font-geist";
       geist.rel = "stylesheet";

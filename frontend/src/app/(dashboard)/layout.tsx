@@ -116,7 +116,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark"].includes(customizationSettings?.ui_theme || "recent");
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
