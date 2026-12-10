@@ -8,7 +8,7 @@ import { useCustomization } from "@/context/CustomizationContext";
  * Items, order, size and look match the 21st.dev "desktop-os" component. Only active on that theme. */
 
 export const DOS_WALLPAPERS = ["Banner", "Bloom", "Aurora", "Dune", "Graphite"];
-const KEY = "desktop_os_wallpaper";
+const KEY = "desktop_os_wp_v2";
 
 export function applyDosWallpaper(i: number) {
   document.documentElement.setAttribute("data-dos-wp", String(((i % 5) + 5) % 5));
