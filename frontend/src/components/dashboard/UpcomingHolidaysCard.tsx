@@ -31,8 +31,10 @@ export function UpcomingHolidaysCard({ holidays = [], className = "" }: Upcoming
   );
 
   return (
-    <div className={`flex justify-center ${className}`}>
-      <MagicCalendar birthday={null} festivals={false} moments={moments} sound={false} />
+    <div className={className}>
+      <MagicCalendar birthday={null} festivals={false} moments={moments} sound={false}
+        className="!max-w-none !rounded-md !shadow-sm border border-slate-200/90 dark:border-slate-700/60"
+      />
     </div>
   );
 }

@@ -1010,6 +1010,9 @@ Upcoming Celebration
 
           {/* ── RIGHT COLUMN (Spans 1 column on desktop) ── */}
           <div className="lg:col-span-1 flex flex-col gap-6">
+            {/* Calendar with next holiday: first item on the right */}
+            <UpcomingHolidaysCard holidays={widgets.upcoming_holidays || []} />
+
             {/* Emergency Contacts Card */}
             <EmergencyContactsCard />
 
@@ -1109,7 +1112,7 @@ Upcoming Celebration
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
         {/* LEFT / CENTER: MAIN MENU HUB (8 Cols) */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-12 space-y-6">
           
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
             <MenuCard 
@@ -1190,15 +1193,6 @@ Upcoming Celebration
           </div>
         </div>
 
-        {/* 
-          ========================================
-          RIGHT: UPCOMING HOLIDAYS (4 Cols)
-          ========================================
-        */}
-        <div className="lg:col-span-4 flex flex-col">
-          {/* Upcoming Holidays */}
-          <UpcomingHolidaysCard className="flex-1" holidays={widgets.upcoming_holidays || []} />
-        </div>
 
       </div>
 
