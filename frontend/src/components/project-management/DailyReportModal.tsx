@@ -282,7 +282,10 @@ export function DailyReportModal({
     const colX: number[] = [];
     colWidths.reduce((acc, w) => { colX.push(acc); return acc + w; }, mx);
 
-    const memberReports = rd.member_reports || [];
+    // Team image: skip members with no tasks for the day instead of drawing an empty table for them.
+    const memberReports = isSingleMemberScope
+      ? rd.member_reports || []
+      : (rd.member_reports || []).filter((m: any) => (m.tasks?.length || 0) > 0);
     const ROW_H = 84, TH_H = 40, BANNER_H = 56, MEMBER_GAP = 34, TT_H = 40;
 
     // ── height ──
@@ -292,6 +295,7 @@ export function DailyReportModal({
       if (includeTimeTracking) H += TT_H + 14;
       H += TH_H + n * ROW_H;
     } else {
+      if (memberReports.length === 0) H += ROW_H;
       memberReports.forEach((m: any) => {
         H += BANNER_H + TH_H + Math.max(1, m.tasks?.length || 0) * ROW_H + MEMBER_GAP;
         if (includeTimeTracking) H += TT_H;
@@ -480,6 +484,7 @@ export function DailyReportModal({
       else tasks.forEach((t: any, i: number) => { drawRow(t, i, y); y += ROW_H; });
       drawGrid(tableTop, y, tasks.length > 0);
     } else {
+      if (memberReports.length === 0) { drawEmpty(y, "No tasks recorded for this date"); y += ROW_H; }
       memberReports.forEach((m: any) => {
         // member banner: avatar + name + inline stats
         const initial = String(m.name || "U").trim().charAt(0).toUpperCase();
