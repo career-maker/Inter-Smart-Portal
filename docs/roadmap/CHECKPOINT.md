@@ -6,7 +6,7 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
-## 0000-ZL. 18 Dec 2026: Hubstaff page ESSL floor time, half-day WFH codes, leads of several teams (committed, NOT yet live)
+## 0000-ZL. 18 Dec 2026: Hubstaff page ESSL floor time, half-day WFH codes, leads of several teams (LIVE, commit 4b4712c4)
 - Hubstaff analytics (`/project-management/hubstaff`, Team Members table): new sortable "ESSL Floor Time" column and CSV column, from `attendances.total_working_minutes` (per date row in range mode; "-" when no attendance row). API adds `floor_seconds`, `floor_formatted`.
 - Daily Hubstaff report: approved half-day WFH now shows W1 (Half-Morning) or W2 (Half-Afternoon) instead of W; legend updated. A half-day WFH still hides the biometric time of the other half (same as before).
 - One person can lead several teams (`teams.team_lead_id`): the daily report lists the lead first in every team they lead and no longer in GENERAL; analytics counts a lead under each led team (`team_ids`, team name shows all, e.g. "QA, Web"), and the team filter uses `team_ids`.
