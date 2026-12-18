@@ -111,6 +111,35 @@ class BiometricTimelineService
     }
 
     /**
+     * Floor minutes for a user's day from biometric punches. On the current
+     * office day (IST) a still-open session counts up to now, the same way the
+     * punch panel shows "Total Work Hours". Null when there are no punches.
+     */
+    public function liveWorkingMinutes(int $userId, string $date): ?int
+    {
+        $events = \App\Models\BiometricEvent::where('user_id', $userId)
+            ->whereDate('local_punch_time', $date)
+            ->orderBy('local_punch_time', 'asc')
+            ->get();
+        if ($events->isEmpty()) {
+            return null;
+        }
+        $build = $this->buildTimeline($events);
+        if (!$build['ok'] || empty($build['timeline'])) {
+            return null;
+        }
+        $interp = $this->interpretTimeline($build['timeline'], $date);
+        $minutes = (int) ($interp['total_working_minutes'] ?? 0);
+
+        $open = end($interp['working_sessions']);
+        if ($open && $open['end'] === null && $date === now('Asia/Kolkata')->toDateString()) {
+            $minutes += (int) floor(max(0, $open['start']->diffInSeconds(now(), false)) / 60);
+        }
+
+        return $minutes;
+    }
+
+    /**
      * Interpret a cleaned timeline into a full daily summary.
      *
      * @param  array  $timeline   Output of buildTimeline()['timeline']

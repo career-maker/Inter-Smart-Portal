@@ -464,10 +464,18 @@ class HubstaffProjectController extends Controller
             $atts = \App\Models\Attendance::whereIn('user_id', $portalIds)
                 ->whereBetween('date', [$startDate, $endDate])
                 ->get(['user_id', 'date', 'total_working_minutes']);
+            // Today's stored minutes stay 0 until the employee punches out, so an
+            // open session is counted live from the punches instead.
+            $today = now('Asia/Kolkata')->toDateString();
+            $timeline = app(\App\Services\BiometricTimelineService::class);
             foreach ($atts as $a) {
                 $d = \Carbon\Carbon::parse($a->date)->toDateString();
                 $k = $dateMode === 'range' ? "{$d}_user_{$a->user_id}" : "user_{$a->user_id}";
-                $floorByKey[$k] = ($floorByKey[$k] ?? 0) + (int) $a->total_working_minutes * 60;
+                $min = (int) $a->total_working_minutes;
+                if ($d === $today) {
+                    $min = $timeline->liveWorkingMinutes((int) $a->user_id, $d) ?? $min;
+                }
+                $floorByKey[$k] = ($floorByKey[$k] ?? 0) + $min * 60;
             }
         }
 
@@ -770,8 +778,11 @@ class HubstaffProjectController extends Controller
         $departmentsData = [];
         $maxMembersCount = 0;
 
+        $isToday = $date === now('Asia/Kolkata')->toDateString();
+        $timeline = app(\App\Services\BiometricTimelineService::class);
+
         $processTeam = function ($teamName, $teamCode, $members) use (
-            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount
+            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount, $isToday, $timeline
         ) {
             $membersData = [];
             $sumFloorSeconds = 0;
@@ -786,6 +797,9 @@ class HubstaffProjectController extends Controller
                 $leave = $leaves->get($uId);
                 $att = $attendances->get($uId);
                 $floorMinutes = $att ? (int) ($att->total_working_minutes ?? 0) : 0;
+                if ($att && $isToday) {
+                    $floorMinutes = $timeline->liveWorkingMinutes($uId, $date) ?? $floorMinutes;
+                }
                 $hasBiometricCheckIn = $att && ($att->check_in_time || $floorMinutes > 0);
 
                 // Floor Time resolution
