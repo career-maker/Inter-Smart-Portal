@@ -39,7 +39,7 @@ import { Portal } from "@/components/ui/portal";
 
 type TabType = "users" | "projects" | "trends";
 type ActivityLevelFilter = "all" | "high" | "moderate" | "low";
-type SortField = "date" | "tracked_seconds" | "activity_percentage" | "name";
+type SortField = "date" | "tracked_seconds" | "floor_seconds" | "activity_percentage" | "name";
 type SortOrder = "asc" | "desc";
 
 function formatDuration(sec: number): string {
@@ -261,7 +261,9 @@ export default function HubstaffAnalyticsPage() {
     const list = analyticsData?.users || [];
     return list
       .filter((u: any) => {
-        if (selectedTeamId !== "all" && Number(u.team_id) !== Number(selectedTeamId)) {
+        // A lead counts in every team they lead (team_ids), not only their own team_id.
+        const uTeams: number[] = (u.team_ids?.length ? u.team_ids : [u.team_id]).map(Number);
+        if (selectedTeamId !== "all" && !uTeams.includes(Number(selectedTeamId))) {
           return false;
         }
         if (searchTerm.trim()) {
@@ -349,14 +351,14 @@ export default function HubstaffAnalyticsPage() {
       });
     } else {
       csvContent += dateMode === "range"
-        ? "Date,Employee Name,Employee Code,Team,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n"
-        : "Employee Name,Employee Code,Team,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n";
+        ? "Date,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n"
+        : "Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n";
       filteredUsers.forEach((u: any) => {
         const hours = (u.tracked_seconds / 3600).toFixed(2);
         if (dateMode === "range") {
-          csvContent += `"${u.date_formatted || u.date || ""}","${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
+          csvContent += `"${u.date_formatted || u.date || ""}","${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
         } else {
-          csvContent += `"${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
+          csvContent += `"${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
         }
       });
     }
@@ -1045,6 +1047,12 @@ export default function HubstaffAnalyticsPage() {
                       </div>
                     </th>
                     <th className="py-3 px-3 border-r border-slate-200/80 dark:border-slate-800">Team</th>
+                    <th className="py-3 px-3 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer" onClick={() => handleSort("floor_seconds")}>
+                      <div className="flex items-center gap-1.5">
+                        <span>ESSL Floor Time</span>
+                        <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                      </div>
+                    </th>
                     <th className="py-3 px-3 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer" onClick={() => handleSort("tracked_seconds")}>
                       <div className="flex items-center gap-1.5">
                         <span>Tracked Time</span>
@@ -1064,7 +1072,7 @@ export default function HubstaffAnalyticsPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   {filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={dateMode === "range" ? 7 : 6} className="py-16 text-center">
+                      <td colSpan={dateMode === "range" ? 8 : 7} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center space-y-2.5 max-w-sm mx-auto px-4">
                           <Clock className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                           <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -1151,6 +1159,13 @@ export default function HubstaffAnalyticsPage() {
                           {/* Team */}
                           <td className="py-3 px-3 border-r border-slate-100 dark:border-slate-800/60 break-words whitespace-normal leading-tight text-slate-700 dark:text-slate-300 font-semibold text-xs">
                             {u.team_name}
+                          </td>
+
+                          {/* ESSL Floor Time */}
+                          <td className="py-3 px-3 border-r border-slate-100 dark:border-slate-800/60 break-words whitespace-normal leading-tight">
+                            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                              {u.floor_formatted || "-"}
+                            </span>
                           </td>
 
                           {/* Tracked Time */}

@@ -260,6 +260,18 @@ class HubstaffProjectController extends Controller
             }
         }
 
+        // Teams each person belongs to or leads (one person can lead several teams).
+        $teamNames = \App\Models\Team::pluck('name', 'id');
+        $ledByUser = \App\Models\Team::whereNotNull('team_lead_id')->get(['id', 'team_lead_id'])
+            ->groupBy('team_lead_id')->map(fn($g) => $g->pluck('id')->all());
+        $teamIdsOf = function ($userModel) use ($ledByUser) {
+            if (!$userModel) return [];
+            return array_values(array_unique(array_filter(array_merge(
+                [$userModel->team_id],
+                $ledByUser->get($userModel->id, [])
+            ))));
+        };
+
         // Fetch PM Projects map
         $pmProjects = \App\Models\Project::whereNotNull('hubstaff_project_id')->get()->keyBy('hubstaff_project_id');
 
@@ -313,15 +325,14 @@ class HubstaffProjectController extends Controller
             // Same normalisation as the progress report and badges; activity applies to keyboard/mouse time only.
             [$tracked, $activity, $basis] = \App\Services\WorkTimeStats::activityOf($act);
 
-            // Filter by team scope (strictly by employee team assignment):
+            // Filter by team scope: a member's own team, plus every team a lead leads.
+            $uTeams = $teamIdsOf($hubstaffUserMap[$hsUid] ?? null);
             if ($selectedTeamId) {
-                $uTeam = $hubstaffUserMap[$hsUid]->team_id ?? null;
-                if ($uTeam != $selectedTeamId) {
+                if (!in_array($selectedTeamId, $uTeams)) {
                     continue;
                 }
             } elseif (!$isSuperAdmin && !$isAdmin && !empty($ledTeamIds)) {
-                $uTeam = $hubstaffUserMap[$hsUid]->team_id ?? null;
-                if (!$uTeam || !in_array($uTeam, $ledTeamIds)) {
+                if (!array_intersect($uTeams, $ledTeamIds)) {
                     continue;
                 }
             }
@@ -330,7 +341,7 @@ class HubstaffProjectController extends Controller
             $userBaseKey = $userModel ? "user_{$userModel->id}" : "hs_{$hsUid}";
             $dmInfo = $discoveredMap->get($hsUid);
             $userName = $userModel ? trim("{$userModel->first_name} {$userModel->last_name}") : ($dmInfo['name'] ?? "Hubstaff User #{$hsUid}");
-            $teamName = $userModel?->team?->name ?? "General";
+            $teamName = implode(', ', array_filter(array_map(fn($id) => $teamNames[$id] ?? null, $uTeams))) ?: "General";
 
             $pmProj = $pmProjects->get($hsPid);
             $projectName = $pmProj?->name ?? $hsProjectsNameMap[$hsPid] ?? "Hubstaff Project #{$hsPid}";
@@ -362,6 +373,7 @@ class HubstaffProjectController extends Controller
                     'employee_code' => $userModel?->employee_code,
                     'designation' => $userModel?->designation ?? 'Team Member',
                     'team_id' => $userModel?->team_id,
+                    'team_ids' => $uTeams,
                     'team_name' => $teamName,
                     'avatar' => $userModel?->profilePhotoUrl(),
                     'tracked_seconds' => 0,
@@ -445,10 +457,25 @@ class HubstaffProjectController extends Controller
             return "{$h}h " . str_pad($m, 2, '0', STR_PAD_LEFT) . "m";
         };
 
+        // ESSL (biometric) floor time from attendance, same source as the daily report.
+        $floorByKey = [];
+        $portalIds = array_values(array_unique(array_filter(array_column($userMetrics, 'user_id'))));
+        if ($portalIds) {
+            $atts = \App\Models\Attendance::whereIn('user_id', $portalIds)
+                ->whereBetween('date', [$startDate, $endDate])
+                ->get(['user_id', 'date', 'total_working_minutes']);
+            foreach ($atts as $a) {
+                $d = \Carbon\Carbon::parse($a->date)->toDateString();
+                $k = $dateMode === 'range' ? "{$d}_user_{$a->user_id}" : "user_{$a->user_id}";
+                $floorByKey[$k] = ($floorByKey[$k] ?? 0) + (int) $a->total_working_minutes * 60;
+            }
+        }
+
         // Format Users List
         $formattedUsers = [];
-        foreach ($userMetrics as $u) {
+        foreach ($userMetrics as $uKey => $u) {
             $trackedSec = $u['tracked_seconds'];
+            $floorSec = $floorByKey[$uKey] ?? null;
             $avgAct = $u['activity_seconds'] > 0 ? (int) round($u['activity_weighted_sum'] / $u['activity_seconds']) : 0;
             $actLevel = $avgAct >= 70 ? 'high' : ($avgAct >= 50 ? 'moderate' : 'low');
 
@@ -478,8 +505,11 @@ class HubstaffProjectController extends Controller
                 'employee_code' => $u['employee_code'],
                 'designation' => $u['designation'],
                 'team_id' => $u['team_id'] ?? null,
+                'team_ids' => $u['team_ids'] ?? [],
                 'team_name' => $u['team_name'],
                 'avatar' => $u['avatar'],
+                'floor_seconds' => $floorSec ?? 0,
+                'floor_formatted' => $floorSec === null ? '-' : $fmtTime($floorSec),
                 'tracked_seconds' => $trackedSec,
                 'tracked_formatted' => $fmtTime($trackedSec),
                 'activity_percentage' => $avgAct,
@@ -701,14 +731,22 @@ class HubstaffProjectController extends Controller
         }
 
         // 4. Batch fetch attendance, WFH, and leaves for this date
-        $allUserIds = $teams->flatMap(fn($t) => $t->members->pluck('id'))->merge($unassignedUsers->pluck('id'))->unique()->values()->all();
+        $allUserIds = $teams->flatMap(fn($t) => $t->members->pluck('id'))
+            ->merge($unassignedUsers->pluck('id'))
+            ->merge($teams->pluck('team_lead_id')->filter())
+            ->unique()->values()->all();
 
+        // user_id => W (full day), W1 (morning half) or W2 (afternoon half)
         $wfhUserIds = \App\Models\WfhRequest::whereIn('user_id', $allUserIds)
             ->where('status', 'Approved')
             ->whereDate('start_date', '<=', $date)
             ->whereDate('end_date', '>=', $date)
-            ->pluck('user_id')
-            ->flip()
+            ->get(['user_id', 'duration_type'])
+            ->mapWithKeys(fn($w) => [$w->user_id => match ($w->duration_type) {
+                'Half-Morning' => 'W1',
+                'Half-Afternoon' => 'W2',
+                default => 'W',
+            }])
             ->toArray();
 
         $leaves = \App\Models\LeaveRequest::with('leaveType')
@@ -756,7 +794,7 @@ class HubstaffProjectController extends Controller
                 $floorSeconds = null;
 
                 if ($isWfh) {
-                    $floorTimeStr = 'W';
+                    $floorTimeStr = $wfhUserIds[$uId];
                     $floorStatusType = 'wfh';
                 } elseif ($leave) {
                     $durType = $leave->duration_type ?? 'Full';
@@ -873,11 +911,21 @@ class HubstaffProjectController extends Controller
             ];
         };
 
+        // A person can lead several teams: list the lead first in each team they lead,
+        // even when their own team_id points elsewhere (or nowhere).
+        $leads = \App\Models\User::whereIn('id', $teams->pluck('team_lead_id')->filter())
+            ->where('status', 'Active')->get()->keyBy('id');
         foreach ($teams as $team) {
-            if ($team->members->isEmpty()) continue;
-            $departmentsData[] = $processTeam($team->name, $team->code, $team->members);
+            $lead = $leads->get($team->team_lead_id);
+            $members = $lead
+                ? collect([$lead])->merge($team->members->where('id', '!=', $lead->id))
+                : $team->members;
+            if ($members->isEmpty()) continue;
+            $departmentsData[] = $processTeam($team->name, $team->code, $members);
         }
 
+        // Leads already appear under the teams they lead.
+        $unassignedUsers = $unassignedUsers->whereNotIn('id', $leads->keys())->values();
         if ($unassignedUsers->isNotEmpty()) {
             $departmentsData[] = $processTeam('GENERAL', 'GEN', $unassignedUsers);
         }
@@ -894,6 +942,8 @@ class HubstaffProjectController extends Controller
             'legend' => [
                 'A' => 'Absent',
                 'W' => 'WFH',
+                'W1' => 'Morning Half Day WFH',
+                'W2' => 'Afternoon Half Day WFH',
                 'H1' => 'Morning Halfday',
                 'H2' => 'Afternoon Halfday',
                 'CL' => 'Casual Leave',
@@ -901,7 +951,7 @@ class HubstaffProjectController extends Controller
                 'PL' => 'Privilege Leave',
                 'LOP' => 'Loss of Pay',
             ],
-            'legend_text' => 'Abbreviations - Absent = A, WFH = W, Morning Halfday - H1, Afternoon Halfday - H2',
+            'legend_text' => 'Abbreviations - Absent = A, WFH = W, Morning Halfday WFH = W1, Afternoon Halfday WFH = W2, Morning Halfday - H1, Afternoon Halfday - H2',
             'generated_at' => now()->toIso8601String(),
         ]);
     }

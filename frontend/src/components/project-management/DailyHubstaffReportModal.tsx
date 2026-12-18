@@ -885,7 +885,7 @@ export function DailyHubstaffReportModal({
                               {/* Floor Time */}
                               <td
                                 className={`border border-[#1b3d18] px-2 py-1.5 text-center whitespace-nowrap font-semibold ${
-                                  m.floor_time === "W"
+                                  m.floor_status === "wfh"
                                     ? "text-blue-700 font-extrabold bg-blue-50/50"
                                     : m.floor_time === "A"
                                     ? "text-rose-700 font-extrabold bg-rose-50/50"
