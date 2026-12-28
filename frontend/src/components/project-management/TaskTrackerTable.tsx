@@ -142,8 +142,8 @@ const COL_WIDTHS_KEY = "pm_task_col_widths";
 const MIN_COL_W = 48;
 /** Starting width (px) of each column; the last column of a table stays flexible and takes the leftover space. */
 const DEFAULT_COL_W: Record<string, number> = {
-  chev: 32, project: 170, priority: 108, task: 210, assignees: 150, pc: 100, status: 160,
-  start_date: 124, due_date: 124, achieved: 124, comments: 170, dev: 64, sprint: 100, actions: 150,
+  chev: 32, project: 170, priority: 92, task: 174, assignees: 150, pc: 100, status: 178,
+  start_date: 118, due_date: 118, achieved: 118, comments: 170, dev: 64, sprint: 100, actions: 150,
 };
 
 /** Column widths of one table (by key), set by dragging header borders. Remembered in this browser; each table is independent. */
@@ -882,7 +882,7 @@ export function TaskTrackerTable({
                   <div className="flex items-center gap-1">
                     {canEdit && onStatusChange ? (
                       <div className="inline-flex items-center">
-                        <TaskStatusSelect value={task.status} disabled={updatingTaskId === task.id} onChange={(v) => onStatusChange(task.id, v as TaskStatus)} statuses={TASK_STATUSES} className={slim ? "!w-[142px] !min-w-0" : ""} />
+                        <TaskStatusSelect value={task.status} disabled={updatingTaskId === task.id} onChange={(v) => onStatusChange(task.id, v as TaskStatus)} statuses={TASK_STATUSES} className={slim ? "!w-[158px] !min-w-0" : ""} />
                       </div>
                     ) : (
                       <TaskStatusBadge status={task.status} />

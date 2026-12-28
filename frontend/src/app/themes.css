@@ -1916,28 +1916,28 @@ html[data-ui-skin="vercel"][data-register] {
 }
 html[data-register][data-ui-skin] body, html[data-register] #dos-window { background: #F3F5F4 !important; }
 
-/* ── Cover: side menu, the current page is a folder tab that runs into the sheet ── */
+/* ── Cover: side menu, the current page is a lit bar; only the header tabs join the page ── */
 html[data-register][data-ui-skin] #recent-sidebar { border-right: 0; font-family: var(--k-font); }
 html[data-register] #recent-sidebar a[aria-label="Home"] img { filter: brightness(0) invert(1); }
-html[data-register] #recent-sidebar nav:not([class*="items-center"]) { padding: 8px 0 24px 12px; }
+html[data-register] #recent-sidebar nav:not([class*="items-center"]) { padding: 8px 12px 24px; }
 html[data-register] #recent-sidebar nav [id^="recent-nav-"] { padding: 0 0 8px !important; }
 html[data-register] #recent-sidebar nav section, html[data-register] #recent-sidebar nav [id^="recent-nav-"] { gap: 0 !important; }
 html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link {
-  min-height: 40px; padding: 8px 12px; gap: 12px; border-radius: 8px 0 0 8px; color: var(--g-cover-text); font-size: 14px; font-weight: 500;
+  min-height: 40px; padding: 8px 12px; gap: 12px; border-radius: 8px; color: var(--g-cover-text); font-size: 14px; font-weight: 500;
 }
 html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link:hover { background: rgb(255 255 255 / .1); color: #FFFFFF; }
-html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link[data-active="true"] { background: var(--g-page); color: var(--g-cover); font-weight: 600; }
+html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link[data-active="true"] { background: #17685B; color: #FFFFFF; font-weight: 600; }
 html[data-register][data-ui-skin] #recent-sidebar .recent-nav-group {
-  min-height: 40px; margin-top: 0; padding: 8px 16px 8px 12px; border-top: 1px solid var(--g-cover-line); border-radius: 0;
+  min-height: 40px; margin-top: 0; padding: 8px 4px 8px 12px; border-top: 1px solid var(--g-cover-line); border-radius: 0;
   color: #FFFFFF; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none;
 }
 html[data-register][data-ui-skin] #recent-sidebar .recent-nav-group:hover { background: transparent; color: var(--g-amber); }
 html[data-register] #recent-sidebar .recent-nav-chevron { color: #9CC4BA; }
 html[data-register][data-ui-skin] #recent-sidebar .recent-nav-count { color: var(--g-amber); font-weight: 600; }
-html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link[data-active="true"] .recent-nav-count { color: var(--k-primary); }
+html[data-register][data-ui-skin] #recent-sidebar .recent-nav-link[data-active="true"] .recent-nav-count { color: var(--g-amber); }
 html[data-register][data-ui-skin] #recent-sidebar .recent-icon-btn { color: var(--g-cover-text); }
 html[data-register][data-ui-skin] #recent-sidebar .recent-icon-btn:hover { background: rgb(255 255 255 / .12); color: #FFFFFF; }
-html[data-register][data-ui-skin] #recent-sidebar .recent-icon-btn[data-active="true"] { background: var(--g-page); color: var(--g-cover); box-shadow: none; }
+html[data-register][data-ui-skin] #recent-sidebar .recent-icon-btn[data-active="true"] { background: #17685B; color: #FFFFFF; box-shadow: none; }
 html[data-register] #recent-sidebar > div:last-child { border-top-color: var(--g-cover-line); }
 html[data-register] #recent-sidebar .recent-sound-toggle, html[data-register][data-ui-skin] #recent-sidebar a[href="/profile"] span { color: #FFFFFF !important; }
 html[data-register][data-ui-skin] #recent-sidebar a[href="/profile"] span span:last-child { color: #A9CCC4 !important; }
@@ -2005,15 +2005,15 @@ html[data-register] :is(#welcome-hero-banner, #welcome-hero-banner-admin) :is(h1
   html[data-register][data-ui-theme="recent"] main table td { font-size: 14px !important; font-variant-numeric: tabular-nums; }
   /* line numbers: tables with one header row; not calendars, fixed-width trackers, or tables that carry their own # column (.own-numbers) */
   @media (min-width: 768px) {
-    html[data-register][data-ui-theme="recent"] main table:has(> thead):not(.table-fixed, .own-numbers, :has(> thead > tr:nth-child(2))) > :is(thead, tbody) > tr > :is(th, td):first-child:not([colspan], [rowspan]) { padding-left: 56px !important; }
+    html[data-register][data-ui-theme="recent"] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > :is(thead, tbody) > tr > :is(th, td):first-child:not([colspan], [rowspan]) { padding-left: 56px !important; }
   }
 }
 @media (min-width: 768px) {
 html[data-register] main table > tbody { counter-reset: line; }
 html[data-register] main table > tbody > tr:not(:has(> td[colspan])) { counter-increment: line; }
-html[data-register] main table:has(> thead):not(.table-fixed, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan]) { background-image: linear-gradient(90deg, #EDF1EF 43px, #D5DDDA 43px 44px, transparent 44px); }
-html[data-register] main table:has(> thead):not(.table-fixed, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan], .sticky) { position: relative; }
-html[data-register] main table:has(> thead):not(.table-fixed, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan])::before {
+html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan]) { background-image: linear-gradient(90deg, #EDF1EF 43px, #D5DDDA 43px 44px, transparent 44px); }
+html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan], .sticky) { position: relative; }
+html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan])::before {
   content: counter(line); position: absolute; left: 0; top: 50%; width: 34px; margin-top: -8px; text-align: right;
   font: 400 12px/16px "IBM Plex Mono", monospace; color: #5C6B67; pointer-events: none;
 }
@@ -2126,4 +2126,20 @@ html[data-register] #recent-sidebar > div:first-child:has(> a[aria-label="Home"]
 html[data-register] #recent-sidebar > div:last-child:not(:has(> .recent-icon-btn)) { padding-inline: 24px 16px; }
 html[data-register] main .fixed.bottom-20 > button[style*="background-color"] { background-color: var(--k-primary) !important; }
 @media (min-width: 640px) { html[data-register] main .fixed.bottom-20:has(> button[style*="background-color"]) { bottom: 56px; } } /* clear of the updates strip */
-/* same weight as the portal's default blue link rule, so links with their own colour keep it */ :where(html[data-register][data-ui-theme] main) a { color: var(--k-primary); }
+/* same layer as the portal's default blue link rule, so links with their own colour keep it */
+@layer components { :where(html[data-register][data-ui-theme] main) a { color: var(--k-primary); } }
+
+/* Task tables: fixed column widths and an arrow column of their own, so no line numbers and tighter cells */
+@layer base {
+  html[data-register][data-ui-theme="recent"] main table.task-tracker-table :is(th, td) { padding: 8px !important; vertical-align: middle; }
+  html[data-register][data-ui-theme="recent"] main table.task-tracker-table :is(th, td):first-child:has(> button[aria-expanded]), html[data-register][data-ui-theme="recent"] main table.task-tracker-table th[aria-label="Details"] { padding: 0 2px !important; }
+  html[data-register][data-ui-theme="recent"] main table.task-tracker-table td { font-size: 13px !important; }
+  html[data-register][data-ui-theme="recent"] main table.task-tracker-table td.text-center { text-align: center !important; }
+}
+html[data-register] main .sticky[class~="bg-[#F8FAFC]"] { background: #F3F5F4; }
+/* dropdown arrow: down when closed, up when open (the shared -90deg utility stacks with the transform) */
+html[data-register] .uiverse-select > .selected .arrow { transform: rotate(90deg) !important; }
+html[data-register] .uiverse-select > .selected.is-open .arrow { transform: rotate(180deg) !important; }
+/* a task table wider than its card must show that it scrolls */
+html[data-register] main .table-scrollbar { scrollbar-width: thin !important; scrollbar-color: #A9B6B2 transparent; }
+html[data-register] main .table-scrollbar::-webkit-scrollbar { display: block !important; height: 8px; }

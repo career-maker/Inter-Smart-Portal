@@ -9,20 +9,19 @@ use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Models\WfhRequest;
 use App\Models\WorkingDaysOverride;
+use App\Services\BiometricTimelineService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** The eSSL "Daily Attendance Report (Detailed Summary Report)", one block per employee. Super Admin only. */
+/** The eSSL "Daily Attendance Report (Detailed Summary Report)" layout with the portal's hours, one block per employee. Super Admin only. */
 class DailyAttendanceReportController extends Controller
 {
     // The office general shift as eSSL prints it. ponytail: one shift for everyone, make it a setting if a second shift appears.
     private const SHIFT = 'GS';
     private const SHIFT_IN = '09:30';
     private const SHIFT_OUT = '18:30';
-    // eSSL leaves punches more than an hour after the shift out of the calculation (they are still listed).
-    private const LAST_COUNTED = '19:30:00';
     // eSSL's own grace, not the portal's late limit (09:30 on live): it printed LateBy 00:00 for 09:35:02. The exact end is assumed.
     private const LATE_AFTER = '09:40';
 
@@ -77,7 +76,7 @@ class DailyAttendanceReportController extends Controller
                 $isWeeklyOff = $d->isWeekend() && ! isset($overrides[$day]);
                 $working = ! $isHoliday && ! $isWeeklyOff;
                 $list = $punches[$u->id][$day] ?? [];
-                $calc = self::calculate($list, $working);
+                $calc = self::calculate($list, $working, $day);
                 $leave = $working ? $covering($leaves->get($u->id), $day) : null;
                 $half = $leave && str_contains((string) $leave->duration_type, 'Half') ? 0.5 : 1;
 
@@ -138,49 +137,37 @@ class DailyAttendanceReportController extends Controller
     }
 
     /**
-     * eSSL's own duration rule, worked out from its printed report (22 Dec 2026, code 263: 4:38). It differs from
-     * BiometricTimelineService on purpose: after the first session a repeated IN restarts the session (the missed
-     * OUT is not paid), and a repeated OUT extends it.
+     * Hours by the portal's own rule (BiometricTimelineService, as in Attendance Management): the first of repeated INs
+     * and the last of repeated OUTs count. The owner chose this over eSSL's figure on 28 Dec 2026: for code 263 on
+     * 22 Dec eSSL printed 4:38 because it drops the time before a repeated IN and everything after 19:30.
      *
      * @param  array<int, array{0:string,1:string}>  $punches  [H:i:s, in|out] in time order
      */
-    public static function calculate(array $punches, bool $working = true): array
+    public static function calculate(array $punches, bool $working = true, string $day = '2026-01-01'): array
     {
-        $sec = function (string $t): int {
-            [$h, $m, $s] = array_map('intval', explode(':', $t . ':0:0'));
+        $service = app(BiometricTimelineService::class);
+        $timeline = $service->buildTimeline(collect($punches)->map(fn ($p, $i) => (object) [
+            'id' => $i, 'direction' => $p[1], 'utc_punch_time' => null, 'local_punch_time' => "$day $p[0]",
+        ]))['timeline'];
+        $sum = $service->interpretTimeline($timeline, $day);
+        $at = fn (string $time) => Carbon::parse("$day $time", 'Asia/Kolkata');
+        $in = $sum['first_in']?->copy()->setTimezone('Asia/Kolkata');
+        $lastOut = $sum['last_out']?->copy()->setTimezone('Asia/Kolkata');
+        $open = $sum['current_sequence_state'] === 'inside';
 
-            return $h * 3600 + $m * 60 + $s;
-        };
-        $firstIn = $start = $lastOut = null;
-        $total = 0;
-        $lastDirection = null;
-        foreach ($punches as [$time, $direction]) {
-            $t = $sec($time);
-            if ($direction === 'in') {
-                $firstIn ??= $time;
-            }
-            if ($t > $sec(self::LAST_COUNTED)) {
-                continue;
-            }
-            if ($direction === 'in') {
-                if ($start === null || $lastOut !== null) {
-                    $start = $t;
-                }
-            } elseif ($start !== null) {
-                $total += $t - ($lastDirection === 'out' ? $sec($lastOut) : $start);
-                $lastOut = $time;
-            }
-            $lastDirection = $direction;
+        $minutes = (int) $sum['total_working_minutes'];
+        $now = Carbon::now('Asia/Kolkata');
+        if ($open && $day === $now->toDateString()) {
+            $minutes += (int) floor(max(0, end($sum['working_sessions'])['start']->diffInSeconds($now, false)) / 60);
         }
-        $lateSeconds = $firstIn && $sec($firstIn) > $sec(self::LATE_AFTER) ? $sec($firstIn) - $sec(self::SHIFT_IN) : 0;
-        $earlySeconds = $lastOut ? max(0, $sec(self::SHIFT_OUT) - $sec($lastOut)) : 0;
+        $between = fn ($from, $to) => (int) floor(max(0, $from->diffInSeconds($to, false)) / 60);
 
         return [
-            'in' => $firstIn ?? '',
-            'out' => $lastDirection === 'out' && $lastOut ? $lastOut : '',
-            'minutes' => intdiv($total, 60),
-            'late' => $working ? intdiv($lateSeconds, 60) : 0,
-            'early' => $working ? intdiv($earlySeconds, 60) : 0,
+            'in' => $in?->format('H:i:s') ?? '',
+            'out' => ! $open && $lastOut ? $lastOut->format('H:i:s') : '',
+            'minutes' => $minutes,
+            'late' => $working && $in?->gt($at(self::LATE_AFTER)) ? $between($at(self::SHIFT_IN), $in) : 0,
+            'early' => $working && $lastOut && ! $open ? $between($lastOut, $at(self::SHIFT_OUT)) : 0,
         ];
     }
 }

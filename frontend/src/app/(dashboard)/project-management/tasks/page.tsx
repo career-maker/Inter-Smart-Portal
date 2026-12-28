@@ -536,7 +536,7 @@ export default function AllTasksPage() {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap xl:shrink-0">
           {/* Team selector for Super Admin or users with Cross-Team Permission */}
 
           {/* View Mode Toggle (Grouped by Employee vs Flat List) */}

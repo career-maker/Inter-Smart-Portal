@@ -56,8 +56,8 @@ export function TaskStatusSelect({ value, onChange, disabled, statuses = TASK_ST
       onChange={(v) => onChange(String(v))}
       size="sm"
       className={className}
-      triggerClassName="!rounded-full !px-3 font-semibold"
-      options={statuses.map((st) => ({ value: st, label: <span className="inline-flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[st] || "#A1A1AA" }} />{st}</span> }))}
+      triggerClassName="!rounded-full !px-2 !gap-1.5 font-semibold"
+      options={statuses.map((st) => ({ value: st, label: <span className="flex min-w-0 items-center gap-1.5" title={st}><span className="inline-block w-2.5 h-2.5 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[st] || "#A1A1AA" }} /><span className="truncate">{st}</span></span> }))}
     />
   );
 }
