@@ -2110,3 +2110,20 @@ html[data-register][data-ui-theme][data-ui-skin] main :is(button, a):is([class~=
 html[data-register] #dos-window > [class*="fixed bottom-0 right-0 z-30"] { background-color: #063F37 !important; border-top: 0; font-family: var(--k-font) !important; }
 html[data-register] #dos-window > [class*="fixed bottom-0 right-0 z-30"] > div:first-child { background-color: #F7C64A !important; border-right: 0; box-shadow: none; }
 html[data-register] #dos-window > [class*="fixed bottom-0 right-0 z-30"] > div:first-child span { color: #2A2002 !important; }
+
+/* Alignment: header, tabs and page share one left and right edge (the page's own padding); the menu has one text edge at 24px */
+html[data-register] { --g-edge: 16px; }
+@media (min-width: 640px) { html[data-register] { --g-edge: 24px; } }
+@media (min-width: 1024px) { html[data-register] { --g-edge: 32px; } }
+@media (min-width: 1280px) { html[data-register] { --g-edge: 40px; } }
+html[data-register][data-ui-theme] #sub-header-tabs-bar > div { padding-inline: var(--g-edge) !important; }
+@media (min-width: 768px) {
+  /* the empty logo slot before the search box still takes the 24px row gap */
+  html[data-register][data-ui-theme] #portal-top-header > div { padding-inline: var(--g-edge) !important; }
+  html[data-register][data-ui-theme]:has(#recent-sidebar[data-collapsed="false"]) #portal-top-header > div { padding-inline: calc(var(--g-edge) - 24px) var(--g-edge) !important; }
+}
+html[data-register] #recent-sidebar > div:first-child:has(> a[aria-label="Home"]) { padding-inline: 24px 7px; }
+html[data-register] #recent-sidebar > div:last-child:not(:has(> .recent-icon-btn)) { padding-inline: 24px 16px; }
+html[data-register] main .fixed.bottom-20 > button[style*="background-color"] { background-color: var(--k-primary) !important; }
+@media (min-width: 640px) { html[data-register] main .fixed.bottom-20:has(> button[style*="background-color"]) { bottom: 56px; } } /* clear of the updates strip */
+/* same weight as the portal's default blue link rule, so links with their own colour keep it */ :where(html[data-register][data-ui-theme] main) a { color: var(--k-primary); }
