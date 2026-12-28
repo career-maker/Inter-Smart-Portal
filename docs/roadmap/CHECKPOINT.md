@@ -6,6 +6,12 @@ You are continuing the **Internal Software Plan** for the Intersmart Employee Po
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
 
+## 0000-ZM. 28 Dec 2026: "Media Vault" theme option (selectable, not the default)
+- New theme in Add-ons > Customization, copied from https://square-ui-media-vault.vercel.app/ : Open Sans, #1E9DF1 accent, #0F1419 text, #F7F8F8 shell and cards, pill controls, content in a rounded white panel. Owner decisions: all platforms; option only, live theme unchanged until the owner selects it.
+- Built as `data-vault="on"` on the recent layout + vercel skin (last block of `frontend/src/app/themes.css`). Side menu gets one icon per entry (`lib/navItemIcons.ts`), a "Quick launch" button (opens the existing search palette) and starts expanded. While active, the theme's own font, colours and radius win over the Customization fields.
+- Backend: `media-vault` added to the `ui_theme` validation list, so saving needs the backend pulled.
+- Checked locally with fake data (light mode only; the reference's dark mode was not built): 112 routes opened at 1366px, 39 at 390px. 20 showed the error screen (same in the current theme, fake data) and 5 did not finish loading (candidate, progress-report, tracker-report, accounts and sales existing-projects); look at those once on live.
+
 ## 0000-ZL. 18 Dec 2026: Hubstaff page ESSL floor time, half-day WFH codes, leads of several teams (LIVE, commit 4b4712c4)
 - Hubstaff analytics (`/project-management/hubstaff`, Team Members table): new sortable "ESSL Floor Time" column and CSV column, from `attendances.total_working_minutes` (per date row in range mode; "-" when no attendance row). API adds `floor_seconds`, `floor_formatted`.
 - Daily Hubstaff report: approved half-day WFH now shows W1 (Half-Morning) or W2 (Half-Afternoon) instead of W; legend updated. A half-day WFH still hides the biometric time of the other half (same as before).

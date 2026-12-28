@@ -35,6 +35,7 @@ import { useCustomization } from "@/context/CustomizationContext";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
+import { NAV_ITEM_ICONS } from "@/lib/navItemIcons";
 import { NAV_GROUPS, KNOWLEDGE_HUB_URL, applyMenuLayout, type NavGroup, type NavItem, type MenuLayout } from "@/lib/navGroups";
 import { playRecentSound, soundForElement } from "@/lib/recentSounds";
 import "@/styles/portal-accent.css";
@@ -118,7 +119,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault"].includes(customizationSettings?.ui_theme || "recent");
+  const isVault = !isDark && customizationSettings?.ui_theme === "media-vault";
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
@@ -138,8 +140,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [recentCollapsed, setRecentCollapsed] = useState(true);
   const [recentOpenGroups, setRecentOpenGroups] = useState<string[]>([]);
   useEffect(() => {
-    try { setRecentCollapsed(localStorage.getItem("recent_sidebar_collapsed") !== "0"); } catch {}
-  }, []);
+    try {
+      const saved = localStorage.getItem("recent_sidebar_collapsed");
+      // Media Vault shows the full side menu until the user collapses it; other themes start collapsed
+      setRecentCollapsed(saved === null ? !isVault : saved !== "0");
+    } catch {}
+  }, [isVault]);
   const toggleRecentCollapsed = (next: boolean) => {
     setRecentCollapsed(next);
     try { localStorage.setItem("recent_sidebar_collapsed", next ? "1" : "0"); } catch {}
@@ -626,6 +632,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               aria-label="Primary navigation"
               className="flex-1 overflow-y-auto overflow-x-hidden px-5 pt-4 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
+              {isVault && (
+                <button type="button" onClick={() => setSearchModalOpen(true)} className="vault-cta">
+                  <Command aria-hidden="true" className="w-4 h-4 shrink-0" />
+                  Quick launch
+                </button>
+              )}
               <section className="flex flex-col items-start gap-1 mb-3">
                 {STANDALONE.map(({ href, label, icon: NavIcon }) => {
                   const active = pathname === href;
@@ -638,7 +650,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={active ? "true" : "false"}
                       className="recent-nav-link"
                     >
-                      {isModern && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
+                      {(isModern || isVault) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
                       {label}
                       {active && <span aria-hidden="true" className="recent-nav-dot" />}
                     </Link>
@@ -685,8 +697,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             ? pathname === item.href
                             : pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
                           const count = countFor(item.href);
+                          const ItemIcon = isVault ? NAV_ITEM_ICONS[item.href] || group.icon : null;
                           const content = (
                             <>
+                              {ItemIcon && <ItemIcon aria-hidden="true" className="w-4 h-4 shrink-0" />}
                               <span className="truncate">{item.label}</span>
                               {count > 0 && <span className="recent-nav-count">{count}</span>}
                               {active && <span aria-hidden="true" className="recent-nav-dot" />}

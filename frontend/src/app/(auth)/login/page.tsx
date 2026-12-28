@@ -217,7 +217,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-sm shadow-2xl relative">
+          <div className="login-card bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-sm shadow-2xl relative">
             {/* Contact HR link - responsive positioning */}
             <div className="flex justify-end mb-4">
               <a

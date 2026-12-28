@@ -181,10 +181,18 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
     // "jira" reuses the recent layout (data-ui-theme="recent") and restyles it through data-ui-skin.
     const themeId = conf.ui_theme || "recent";
-    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" || themeId === "desktop-os" ? "recent" : themeId);
-    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" || themeId === "desktop-os" ? "vercel" : "");
+    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" ? "recent" : themeId);
+    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" ? "vercel" : "");
     if (themeId === "bento-dark") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
     if (themeId === "desktop-os") root.setAttribute("data-desktop", "os"); else { root.removeAttribute("data-desktop"); root.removeAttribute("data-dos-wp"); }
+    if (themeId === "media-vault") root.setAttribute("data-vault", "on"); else root.removeAttribute("data-vault");
+    if (themeId === "media-vault" && !document.getElementById("google-font-open-sans")) {
+      const openSans = document.createElement("link");
+      openSans.id = "google-font-open-sans";
+      openSans.rel = "stylesheet";
+      openSans.href = "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap";
+      document.head.appendChild(openSans);
+    }
     if ((themeId === "recent" || themeId === "bento-dark") && !document.getElementById("google-font-geist")) {
       const geist = document.createElement("link");
       geist.id = "google-font-geist";
