@@ -1,6 +1,6 @@
 import api from "./api";
 
-export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
+export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
 
 export interface CustomizationSettings {
   id?: number;

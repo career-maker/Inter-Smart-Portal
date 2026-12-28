@@ -16,7 +16,7 @@ export function PageHeader({
         <h1 className="text-[22px] leading-7 font-semibold text-slate-900">{title}</h1>
         {description && <p className="text-sm leading-5 text-slate-500 mt-1">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
     </div>
   );
 }

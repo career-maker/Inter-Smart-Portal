@@ -30,6 +30,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
+import { DailyAttendanceReportModal } from "@/components/attendance/DailyAttendanceReportModal";
 import { BiometricPunchTimeline } from "@/components/attendance/BiometricPunchTimeline";
 import {
   DailySummaryCard,
@@ -126,6 +127,7 @@ export default function AttendanceManagementPage() {
   const [isLeaveWfhModalOpen, setIsLeaveWfhModalOpen] = useState(false);
   const [isMonthlyReportOpen, setIsMonthlyReportOpen] = useState(false);
   const [isAllEmployeesReportOpen, setIsAllEmployeesReportOpen] = useState(false);
+  const [isDailyReportOpen, setIsDailyReportOpen] = useState(false);
   const [employeeViewTab, setEmployeeViewTab] = useState<"single" | "range">("single");
   const [rangeStartDate, setRangeStartDate] = useState<string>(() => {
     return format(startOfMonth(new Date()), "yyyy-MM-dd");
@@ -449,10 +451,16 @@ export default function AttendanceManagementPage() {
         title="Attendance Management"
         description="View daily biometric punches, timeline records, and manage employee attendance"
         actions={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setIsDailyReportOpen(true)} className="gap-2 cursor-pointer">
+              <FileSpreadsheet className="w-4 h-4" />
+              Daily Attendance Report
+            </Button>
           <Button onClick={() => setIsAllEmployeesReportOpen(true)} className="gap-2 cursor-pointer">
             <FileSpreadsheet className="w-4 h-4" />
             All Employees Report
           </Button>
+          </div>
         }
       />
 
@@ -1302,6 +1310,7 @@ export default function AttendanceManagementPage() {
       )}
 
       {/* All Employees Attendance Report Modal */}
+      <DailyAttendanceReportModal isOpen={isDailyReportOpen} onClose={() => setIsDailyReportOpen(false)} />
       <AllEmployeesReportModal
         isOpen={isAllEmployeesReportOpen}
         onClose={() => setIsAllEmployeesReportOpen(false)}

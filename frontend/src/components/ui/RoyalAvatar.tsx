@@ -69,12 +69,16 @@ export function RoyalAvatar({
     .substring(0, 2)
     .toUpperCase();
 
+  // One of six steady tile colours per person; only the Register theme uses it (themes.css).
+  const hue = [...(name || "")].reduce((n, c) => n + c.charCodeAt(0), 0) % 6;
+
   if (isEligible) {
     return (
       <div className="relative inline-flex items-center justify-center shrink-0">
         {/* Physical Golden Halo Ring */}
         <div className="relative p-[2.5px] rounded-full bg-amber-500 ring-1 ring-amber-300/80 z-10">
           <div
+            data-hue={hue}
             className={cn(
               "relative overflow-hidden rounded-full flex items-center justify-center font-semibold bg-[#2563eb] text-white shrink-0 select-none border border-slate-950/20",
               className
@@ -112,6 +116,7 @@ export function RoyalAvatar({
 
   return (
     <div
+      data-hue={hue}
       className={cn(
         "relative overflow-visible rounded-full flex items-center justify-center font-semibold bg-[#2563eb] text-white shrink-0 select-none border border-white/10",
         className

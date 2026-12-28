@@ -48,6 +48,7 @@ import { format, parseISO } from "date-fns";
 import { DotLottiePlayer } from "@dotlottie/react-player";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
+import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
 import { LeaderboardWidget } from "@/components/dashboard/LeaderboardWidget";
@@ -1557,7 +1558,10 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
         </div>
       </div>
 
-      {/* KPI Cards (4 cols) */}
+      {/* KPI Cards (4 cols); the Register theme shows the same figures as an attendance register */}
+      {customizationSettings?.ui_theme === "register" ? (
+        <TodayRegister kpis={kpis} onOpenList={(title, list) => setLeaveModalData({ title, list })} />
+      ) : (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <KPICard title="Employees" value={kpis.total_employees} trend={kpis.trends.employees} icon={UserCircle} color="bg-blue-500" href="/employees" />
         <KPICard
@@ -1595,6 +1599,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
         />
 
       </div>
+      )}
 
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">

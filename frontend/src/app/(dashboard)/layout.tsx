@@ -119,8 +119,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register"].includes(customizationSettings?.ui_theme || "recent");
   const isVault = !isDark && customizationSettings?.ui_theme === "media-vault";
+  // icon on every entry, menu open until the person collapses it
+  const wideMenu = isVault || (!isDark && customizationSettings?.ui_theme === "register");
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
@@ -143,9 +145,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     try {
       const saved = localStorage.getItem("recent_sidebar_collapsed");
       // Media Vault shows the full side menu until the user collapses it; other themes start collapsed
-      setRecentCollapsed(saved === null ? !isVault : saved !== "0");
+      setRecentCollapsed(saved === null ? !wideMenu : saved !== "0");
     } catch {}
-  }, [isVault]);
+  }, [wideMenu]);
   const toggleRecentCollapsed = (next: boolean) => {
     setRecentCollapsed(next);
     try { localStorage.setItem("recent_sidebar_collapsed", next ? "1" : "0"); } catch {}
@@ -650,7 +652,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={active ? "true" : "false"}
                       className="recent-nav-link"
                     >
-                      {(isModern || isVault) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
+                      {(isModern || wideMenu) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
                       {label}
                       {active && <span aria-hidden="true" className="recent-nav-dot" />}
                     </Link>
@@ -697,7 +699,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             ? pathname === item.href
                             : pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
                           const count = countFor(item.href);
-                          const ItemIcon = isVault ? NAV_ITEM_ICONS[item.href] || group.icon : null;
+                          const ItemIcon = wideMenu ? NAV_ITEM_ICONS[item.href] || group.icon : null;
                           const content = (
                             <>
                               {ItemIcon && <ItemIcon aria-hidden="true" className="w-4 h-4 shrink-0" />}

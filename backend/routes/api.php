@@ -201,6 +201,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Open to every signed-in user; ReportController::attendanceSummary limits Employees to their own row
     // and Team Leads to their teams (attendance history for all roles, 25 Nov 2026).
     Route::get('reports/attendance-summary', [\App\Http\Controllers\Api\ReportController::class, 'attendanceSummary']);
+    Route::middleware('role:Super Admin')->get('reports/daily-attendance', [\App\Http\Controllers\Api\DailyAttendanceReportController::class, 'index']);
     // Progress report card: access checked in the controller (Super Admin, progress_report_any, Team Lead for own team).
     Route::get('progress-report/people', [\App\Http\Controllers\Api\ProgressReportController::class, 'people']);
     Route::get('progress-report/hubstaff-thresholds', [\App\Http\Controllers\Api\ProgressReportController::class, 'thresholds']);

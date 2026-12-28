@@ -5600,3 +5600,25 @@ html[data-season="christmas"][data-ui-theme="recent"] #portal-top-header .header
   box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 18px 2px rgba(125,170,255,.55);
 }
 @media (prefers-reduced-motion: reduce) { .gradient-btn:hover { animation: none; } }
+
+/* Daily Attendance Report preview: a printed eSSL sheet, so no theme restyles it. */
+.essl-sheet { background: #fff !important; }
+.essl-page { position: relative; box-sizing: border-box; width: 1220px; padding: 24px 20px; background: #fff; }
+html .essl-sheet .essl-page, html .essl-sheet .essl-page * { color: #000 !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 11.5px !important; line-height: 13px !important; letter-spacing: 0 !important; text-transform: none !important; }
+.essl-page .essl-logo { position: absolute; left: 93px; top: 44px; width: 88px; height: 49px; }
+html .essl-sheet .essl-page .essl-title { text-align: center; font-size: 16.5px !important; line-height: 20px !important; font-weight: 700; }
+html .essl-sheet .essl-page .essl-range { margin-top: 24px; text-align: center; font-size: 14px !important; white-space: pre; }
+html .essl-sheet .essl-page .essl-company { display: flex; justify-content: space-between; margin: 44px 0 30px; padding: 0 8px 8px; border-bottom: 1.5px solid #000; }
+html .essl-sheet .essl-page .essl-company * { font-size: 13.5px !important; }
+.essl-page b { font-weight: 700; }
+.essl-page .essl-line { margin-bottom: 12px; padding-left: 8px; }
+.essl-page .essl-line b { display: inline-block; width: 90px; }
+.essl-page .essl-line b.essl-name { width: 165px; margin-left: 32px; }
+html .essl-sheet .essl-page table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse !important; background: #fff !important; }
+html .essl-sheet .essl-page :is(th, td) { height: auto !important; padding: 5px 3px !important; border: 1.5px solid #000 !important; border-radius: 0 !important; background: #fff !important; text-align: left !important; vertical-align: top !important; white-space: pre-wrap !important; word-break: normal !important; overflow-wrap: normal !important; position: static !important; }
+html .essl-sheet .essl-page th { font-weight: 700 !important; white-space: nowrap !important; }
+.essl-page th:nth-child(1) { width: 8.43%; } .essl-page th:nth-child(2) { width: 4.86%; } .essl-page th:nth-child(3) { width: 5.58%; }
+.essl-page th:nth-child(4) { width: 3.33%; } .essl-page th:nth-child(5) { width: 5.58%; } .essl-page th:nth-child(6) { width: 6.71%; }
+.essl-page th:nth-child(7) { width: 6.71%; } .essl-page th:nth-child(8) { width: 4.46%; } .essl-page th:nth-child(9) { width: 5.58%; }
+.essl-page th:nth-child(10) { width: 5.58%; } .essl-page th:nth-child(11) { width: 7.78%; } .essl-page th:nth-child(12) { width: 13.02%; }
+.essl-page .essl-total { margin: 6px 0 30px; padding-left: 8px; font-weight: 700; }
