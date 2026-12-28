@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Holiday;
-use App\Models\LeavePolicySetting;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Models\WfhRequest;
@@ -24,6 +23,8 @@ class DailyAttendanceReportController extends Controller
     private const SHIFT_OUT = '18:30';
     // eSSL leaves punches more than an hour after the shift out of the calculation (they are still listed).
     private const LAST_COUNTED = '19:30:00';
+    // eSSL's own grace, not the portal's late limit (09:30 on live): it printed LateBy 00:00 for 09:35:02. The exact end is assumed.
+    private const LATE_AFTER = '09:40';
 
     public function index(Request $request): JsonResponse
     {
@@ -63,12 +64,11 @@ class DailyAttendanceReportController extends Controller
         $days = fn ($model) => $model::pluck('date')->map(fn ($d) => Carbon::parse($d)->toDateString())->flip();
         $holidays = $days(Holiday::class)->forget('2026-09-04'); // a working day, as in ReportController::attendanceSummary
         $overrides = $days(WorkingDaysOverride::class);
-        $lateAfter = LeavePolicySetting::current()->late_threshold_time ?: '09:40';
         $today = Carbon::today('Asia/Kolkata')->toDateString();
         $covering = fn ($rows, string $day) => $rows?->first(fn ($r) => Carbon::parse($r->start_date)->toDateString() <= $day
             && Carbon::parse($r->end_date)->toDateString() >= $day);
 
-        $report = $users->map(function (User $u) use ($from, $to, $today, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $lateAfter, $covering) {
+        $report = $users->map(function (User $u) use ($from, $to, $today, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $covering) {
             $rows = [];
             $sum = ['minutes' => 0, 'present' => 0, 'leaves' => 0, 'holiday' => 0, 'absent' => 0, 'weekly_off' => 0];
             for ($d = Carbon::parse($from); $d->toDateString() <= $to; $d->addDay()) {
@@ -77,7 +77,7 @@ class DailyAttendanceReportController extends Controller
                 $isWeeklyOff = $d->isWeekend() && ! isset($overrides[$day]);
                 $working = ! $isHoliday && ! $isWeeklyOff;
                 $list = $punches[$u->id][$day] ?? [];
-                $calc = self::calculate($list, $lateAfter, $working);
+                $calc = self::calculate($list, $working);
                 $leave = $working ? $covering($leaves->get($u->id), $day) : null;
                 $half = $leave && str_contains((string) $leave->duration_type, 'Half') ? 0.5 : 1;
 
@@ -144,7 +144,7 @@ class DailyAttendanceReportController extends Controller
      *
      * @param  array<int, array{0:string,1:string}>  $punches  [H:i:s, in|out] in time order
      */
-    public static function calculate(array $punches, string $lateAfter = '09:40', bool $working = true): array
+    public static function calculate(array $punches, bool $working = true): array
     {
         $sec = function (string $t): int {
             [$h, $m, $s] = array_map('intval', explode(':', $t . ':0:0'));
@@ -172,7 +172,7 @@ class DailyAttendanceReportController extends Controller
             }
             $lastDirection = $direction;
         }
-        $lateSeconds = $firstIn && $sec($firstIn) > $sec($lateAfter) ? $sec($firstIn) - $sec(self::SHIFT_IN) : 0;
+        $lateSeconds = $firstIn && $sec($firstIn) > $sec(self::LATE_AFTER) ? $sec($firstIn) - $sec(self::SHIFT_IN) : 0;
         $earlySeconds = $lastOut ? max(0, $sec(self::SHIFT_OUT) - $sec($lastOut)) : 0;
 
         return [
