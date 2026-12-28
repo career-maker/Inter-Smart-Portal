@@ -1310,7 +1310,7 @@ export default function AttendanceManagementPage() {
       )}
 
       {/* All Employees Attendance Report Modal */}
-      <DailyAttendanceReportModal isOpen={isDailyReportOpen} onClose={() => setIsDailyReportOpen(false)} />
+      <DailyAttendanceReportModal isOpen={isDailyReportOpen} onClose={() => setIsDailyReportOpen(false)} employees={employees} />
       <AllEmployeesReportModal
         isOpen={isAllEmployeesReportOpen}
         onClose={() => setIsAllEmployeesReportOpen(false)}

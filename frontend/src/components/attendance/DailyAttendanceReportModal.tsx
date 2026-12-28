@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { Download, FileText, Loader2 } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectCompat } from "@/components/ui/SelectCompat";
 import api from "@/services/api";
 import { buildDailyAttendancePdf, cells, COLUMNS, totalLine, type DailyAttendanceReport } from "@/lib/dailyAttendancePdf";
 
 /** Admin: the eSSL style Daily Attendance Report for a chosen date or range, on screen and as a PDF. */
-export function DailyAttendanceReportModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function DailyAttendanceReportModal({ isOpen, onClose, employees }: {
+  isOpen: boolean;
+  onClose: () => void;
+  employees: { id: number; first_name: string; last_name: string; employee_code?: string | null }[];
+}) {
   const today = format(new Date(), "yyyy-MM-dd");
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
@@ -26,7 +31,6 @@ export function DailyAttendanceReportModal({ isOpen, onClose }: { isOpen: boolea
     try {
       const res = await api.get("/reports/daily-attendance", { params: { start_date: from, end_date: to }, timeout: 120000 });
       setReport({ ...res.data, file: from === to ? from : `${from}_to_${to}` });
-      setEmployee("");
     } catch (e: any) {
       setReport(null);
       setError(e?.response?.data?.message || "The report could not be loaded. Try again.");
@@ -53,52 +57,53 @@ export function DailyAttendanceReportModal({ isOpen, onClose }: { isOpen: boolea
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[92vh] w-[96vw] flex-col gap-4 overflow-hidden sm:max-w-[1320px]">
+      <DialogContent className="max-w-none gap-0 sm:max-w-[min(960px,94vw)]">
         <DialogHeader>
           <DialogTitle>Daily Attendance Report</DialogTitle>
-          <DialogDescription>Choose one date, or a range of up to 31 days</DialogDescription>
+          <DialogDescription>Choose who and which date, or a range of up to 31 days</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-[minmax(0,1fr)_160px_160px]">
+          <div className="col-span-2 min-w-0 space-y-1.5 md:col-span-1">
+            <Label htmlFor="dar-emp">Employee</Label>
+            <SelectCompat id="dar-emp" value={employee} onChange={(e) => setEmployee(e.target.value)} className="w-full">
+              <option value="">All employees</option>
+              {[...employees].sort((a, b) => a.first_name.localeCompare(b.first_name)).map((e) => (
+                <option key={e.id} value={String(e.id)}>{`${e.first_name} ${e.last_name || ""}`.trim() + (e.employee_code ? ` (${e.employee_code})` : "")}</option>
+              ))}
+            </SelectCompat>
+          </div>
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="dar-from">From</Label>
-            <Input id="dar-from" type="date" value={from} max={today}
+            <Input id="dar-from" type="date" value={from} max={today} className="w-full"
               onChange={(e) => { setFrom(e.target.value); if (!to || e.target.value > to || from === to) setTo(e.target.value); }} />
           </div>
-          <div>
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="dar-to">To</Label>
-            <Input id="dar-to" type="date" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} />
+            <Input id="dar-to" type="date" value={to} min={from} max={today} className="w-full" onChange={(e) => setTo(e.target.value)} />
           </div>
+        </div>
+        <div className="my-4 flex flex-wrap gap-2">
           <Button onClick={generate} disabled={!from || !to || busy !== null}>
-            {busy === "load" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Generate
+            {busy !== "load" && <FileText className="h-4 w-4" />} Generate
           </Button>
           {report && (
-            <>
-              <div className="min-w-0">
-                <Label htmlFor="dar-emp">Employee</Label>
-                <select id="dar-emp" value={employee} onChange={(e) => setEmployee(e.target.value)}
-                  className="block h-9 max-w-full rounded-md border border-input bg-transparent px-3 text-sm">
-                  <option value="">All employees ({report.data.length})</option>
-                  {[...report.data].sort((a, b) => a.name.localeCompare(b.name)).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
-              </div>
-              <Button variant="outline" onClick={download} disabled={busy !== null || !shown?.data.length}>
-                {busy === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download PDF
-              </Button>
-            </>
+            <Button variant="outline" onClick={download} disabled={busy !== null || !shown?.data.length}>
+              {busy !== "pdf" && <Download className="h-4 w-4" />} Download PDF
+            </Button>
           )}
         </div>
-        {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+        {error && <p role="alert" className="mb-4 text-sm font-medium text-red-700">{error}</p>}
 
         {/* The sheet keeps its printed look in every theme. */}
         {shown && (
-          <div className="essl-sheet min-h-0 flex-1 overflow-auto border border-slate-300" tabIndex={0} aria-label="Report preview">
+          <div className="essl-sheet min-h-[320px] flex-1 overflow-auto border border-slate-300" tabIndex={0} aria-label="Report preview">
             <div className="essl-page">
               <img src="/icon.png" alt="" className="essl-logo" />
               <p className="essl-title">Daily Attendance Report (Detailed Summary Report)</p>
               <p className="essl-range">{shown.range}</p>
               <div className="essl-company"><span><b>Company:</b> Inter Smart</span><span>Printed On : {shown.printed_on}</span></div>
-              {shown.data.length === 0 && <p>No employees found</p>}
+              {shown.data.length === 0 && <p>No active employee found for this choice</p>}
               {shown.data.map((b, i) => (
                 <section key={b.id}>
                   {b.department !== shown.data[i - 1]?.department && <p className="essl-line"><b>Department:</b>{b.department}</p>}
