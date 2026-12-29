@@ -1,7 +1,7 @@
 // One name for a person's day, from a row of /reports/attendance-summary (daily_status).
 
 export type DayGroup = "present" | "wfh" | "leave" | "other";
-export interface DayRow { status?: string | null; is_late?: boolean; unapproved?: boolean; leave_type?: string | null; wfh_type?: string | null; early_departure?: boolean; short_hours?: boolean }
+export interface DayRow { status?: string | null; is_late?: boolean; unapproved?: boolean; leave_type?: string | null; wfh_type?: string | null; early_departure?: boolean; short_hours?: boolean; client_meetings?: { from: string; to: string }[] }
 
 /** Working from home wins over present, so nobody is counted twice. "other" is a day off, a day still to come or nobody checked in yet. */
 export function dayGroup(d: DayRow | null | undefined): DayGroup {
@@ -21,5 +21,5 @@ export function dayLabel(d: DayRow | null | undefined): string {
 
 /** Extra marks shown beside the status. */
 export function dayNotes(d: DayRow | null | undefined): string[] {
-  return [d?.early_departure && "Early departure", d?.short_hours && "Below 4 hours"].filter(Boolean) as string[];
+  return [d?.client_meetings?.length && "Client meeting", d?.early_departure && "Early departure", d?.short_hours && "Below 4 hours"].filter(Boolean) as string[];
 }

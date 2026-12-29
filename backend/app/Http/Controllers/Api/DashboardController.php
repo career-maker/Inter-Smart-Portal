@@ -410,7 +410,7 @@ class DashboardController extends Controller
                 ->pluck('user_id')
                 ->toArray();
 
-            $presentUserIdsToday = array_values(array_unique(array_merge($attendanceUserIdsToday, $biometricUserIdsToday)));
+            $presentUserIdsToday = array_values(array_unique(array_merge($attendanceUserIdsToday, $biometricUserIdsToday, \App\Services\ClientMeetingService::startedToday())));
 
             $presentTodayList = User::whereIn('id', $presentUserIdsToday)
                 ->with('team:id,name')
@@ -742,6 +742,7 @@ class DashboardController extends Controller
         $userIds = $members->pluck('id');
         $in = \App\Models\Attendance::whereIn('user_id', $userIds)->where('date', $today)->whereNotNull('check_in_time')->pluck('user_id')
             ->merge(\App\Models\BiometricEvent::whereIn('user_id', $userIds)->whereDate('local_punch_time', $today)->where('direction', 'in')->pluck('user_id'))
+            ->merge(\App\Services\ClientMeetingService::startedToday())
             ->flip();
         $status = [];
         foreach (LeaveRequest::with('leaveType:id,name')->whereIn('user_id', $userIds)->where('status', 'Approved')

@@ -944,6 +944,7 @@ class ProjectTaskController extends Controller
             $ist = fn ($c) => $c ? \Carbon\Carbon::parse($c)->setTimezone('Asia/Kolkata')->format('h:i A') : '—';
             $hm = fn ($min) => $min === null ? '—' : intdiv((int) $min, 60) . 'h ' . ((int) $min % 60) . 'm';
 
+            $meetings = app(\App\Services\ClientMeetingService::class)->minutes($members->pluck('id')->all(), $targetDate, $targetDate);
             foreach ($members as $m) {
                 $att = $attendances->get($m->id);
                 $firstIn = $att?->check_in_time;
@@ -963,6 +964,10 @@ class ProjectTaskController extends Controller
                         $lastOut = $interp['is_currently_working'] ? null : ($interp['last_out'] ?: $lastOut);
                         $minutes = $interp['total_working_minutes'] ?? $minutes;
                     }
+                }
+
+                if ($extra = $meetings[$m->id][$targetDate] ?? 0) {
+                    $minutes = (int) $minutes + $extra;
                 }
 
                 $timeTrackingData[$m->id] = [

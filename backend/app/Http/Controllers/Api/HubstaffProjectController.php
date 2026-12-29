@@ -479,6 +479,12 @@ class HubstaffProjectController extends Controller
                 }
                 $floorByKey[$k] = ($floorByKey[$k] ?? 0) + $min * 60;
             }
+            foreach (app(\App\Services\ClientMeetingService::class)->minutes($portalIds, $startDate, $endDate) as $uid => $days) {
+                foreach ($days as $d => $min) {
+                    $k = $dateMode === 'range' ? "{$d}_user_{$uid}" : "user_{$uid}";
+                    $floorByKey[$k] = ($floorByKey[$k] ?? 0) + $min * 60;
+                }
+            }
         }
 
         // Mandatory time of each day (8 hours, less holidays and approved leave, plus extra working days).
@@ -836,6 +842,7 @@ class HubstaffProjectController extends Controller
         $maxMembersCount = 0;
 
         $unapproved = app(\App\Services\UnapprovedLeaveService::class)->forDate($date, $allUserIds);
+        $clientMeetings = app(\App\Services\ClientMeetingService::class)->minutes(collect($allUserIds)->all(), $date, $date);
         $isToday = $date === now('Asia/Kolkata')->toDateString();
         $timeline = app(\App\Services\BiometricTimelineService::class);
 
@@ -858,7 +865,8 @@ class HubstaffProjectController extends Controller
                 if ($att && $isToday) {
                     $floorMinutes = $timeline->liveWorkingMinutes($uId, $date) ?? $floorMinutes;
                 }
-                $hasBiometricCheckIn = $att && ($att->check_in_time || $floorMinutes > 0);
+                $floorMinutes += $clientMeetings[$uId][$date] ?? 0;
+                $hasBiometricCheckIn = $floorMinutes > 0 || ($att && $att->check_in_time);
 
                 // Floor Time resolution
                 $floorTimeStr = '-';

@@ -1,7 +1,7 @@
 import type React from "react";
 import {
   CalendarCheck, Briefcase, UserCircle, Download, Users, ShieldCheck, Wallet, TrendingUp,
-  ClipboardList, Layers, FolderKanban, Clock, Building2, HeartHandshake, HelpCircle, Puzzle, Laptop, BookOpen,
+  ClipboardList, Layers, FolderKanban, Clock, Building2, HeartHandshake, HelpCircle, Puzzle, Laptop, BookOpen, Handshake,
 } from "lucide-react";
 
 export const KNOWLEDGE_HUB_URL = "https://wp.intersmarthosting.in/PVKH";
@@ -51,6 +51,15 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/wfh",                     label: "WFH Requests" },
       { href: "/leaves/approvals?tab=wfh", label: "WFH Approvals", roles: ["Super Admin", "Team Lead"] },
+    ],
+  },
+  {
+    id: "client-meetings",
+    label: "Client Meetings",
+    shortLabel: "Clients",
+    icon: Handshake,
+    items: [
+      { href: "/client-meetings", label: "Client Meeting Requests" },
     ],
   },
   {

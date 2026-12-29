@@ -62,7 +62,7 @@ class HallController extends Controller
         // processed attendance yet.
         $checkedIn = \App\Models\Attendance::where('date', $todayStr)
             ->whereNotNull('check_in_time')
-            ->pluck('user_id')->flip();
+            ->pluck('user_id')->merge(\App\Services\ClientMeetingService::startedToday())->flip();
         $punchedIn = \App\Models\BiometricEvent::whereDate('local_punch_time', $todayStr)
             ->where('direction', 'in')
             ->whereNotNull('user_id')

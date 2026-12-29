@@ -13,5 +13,7 @@ assert.equal(dayLabel(row("H", { leave_type: "LOP" })), "Half day leave (LOP)");
 assert.equal(dayLabel(row("N")), "Not checked in");
 assert.equal(dayLabel(row("OFF")), "Day off");
 assert.deepEqual(dayNotes(row("H", { early_departure: true, short_hours: true })), ["Early departure", "Below 4 hours"]);
+assert.deepEqual(dayNotes(row("P", { client_meetings: [{ from: "15:00", to: "18:30" }] })), ["Client meeting"]);
+assert.deepEqual(dayNotes(row("P", { client_meetings: [] })), []);
 assert.deepEqual(dayNotes(null), []);
 console.log("dayStatus ok");

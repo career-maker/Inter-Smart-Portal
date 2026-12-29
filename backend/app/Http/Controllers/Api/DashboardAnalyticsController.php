@@ -50,6 +50,14 @@ class DashboardAnalyticsController extends Controller
             ->each(function ($r) use (&$present) {
                 $present[substr($r->date, 0, 10)][$r->user_id] ??= [null, null];
             });
+        // So do approved client meetings.
+        \App\Models\ClientMeeting::where('status', 'Approved')->whereBetween('date', [$ago(60), $ago(1)])
+            ->get(['user_id', 'date'])->each(function ($m) use (&$present) {
+                $present[$m->date->toDateString()][$m->user_id] ??= [null, null];
+            });
+        foreach (\App\Services\ClientMeetingService::startedToday() as $id) {
+            $present[$todayStr][$id] ??= [null, null];
+        }
 
         $dates = fn ($rows) => $rows->map(fn ($d) => Carbon::parse($d)->toDateString())->flip();
         $holidays = $dates(Holiday::whereBetween('date', [$ago(60), $todayStr])->pluck('date'));

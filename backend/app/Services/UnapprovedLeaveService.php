@@ -100,6 +100,17 @@ class UnapprovedLeaveService
                 }
             });
 
+        // An approved client meeting counts as arriving when it starts. Today one that starts later, after 11:00, says nothing yet.
+        $now = Carbon::now('Asia/Kolkata');
+        foreach (ClientMeetingService::windows($ids, $from, min($to, $now->toDateString())) as $uid => $days) {
+            foreach ($days as $day => $spans) {
+                $start = $spans[0]['start'];
+                if ($start->lte($now) || $start->format('H:i') <= self::HALF_AFTER) {
+                    $out[$uid][$day] = min($out[$uid][$day] ?? '24', $start->format('H:i:s'));
+                }
+            }
+        }
+
         // A Super Admin removed the automatic LOP of that day: '' is never deducted, so no screen or later run brings it back.
         LeaveRequest::whereIn('user_id', $ids)->where('is_auto', true)->where('status', 'Cancelled')
             ->whereBetween('start_date', [$from, $to])->get(['user_id', 'start_date'])

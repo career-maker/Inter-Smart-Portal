@@ -15,6 +15,7 @@ use App\Models\Holiday;
 use App\Models\WorkingDaysOverride;
 use App\Models\LeavePolicySetting;
 use App\Services\BiometricTimelineService;
+use App\Services\ClientMeetingService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -506,6 +507,8 @@ class ReportController extends Controller
             $rules = app(\App\Services\UnapprovedLeaveService::class);
             $arrivals = $rules->arrivals($employees, $start->toDateString(), $end->toDateString());
             $exemptIds = $rules->exemptIds();
+            $meetingWindows = ClientMeetingService::windows($employeeIds, $start->toDateString(), $end->toDateString());
+            $meetingMinutes = $meetingWindows ? app(ClientMeetingService::class)->minutes($employeeIds, $start->toDateString(), $end->toDateString()) : [];
             $nowIst = Carbon::now('Asia/Kolkata');
 
             // Load configured late threshold time (default 09:40) and calendar rules
@@ -662,6 +665,17 @@ class ReportController extends Controller
                         }
                     }
 
+                    // Approved client meeting: its time is working time, and somebody who went straight there is present
+                    $meetings = $meetingWindows[$emp->id][$dateStr] ?? [];
+                    $spanOnly = $totalWorkingMinutes !== null && $hasEssl && $employees->count() > 1 && !isset($attendance?->total_working_minutes); // first to last punch: the gap is in it already
+                    if (!$spanOnly && $extra = $meetingMinutes[$emp->id][$dateStr] ?? 0) {
+                        $totalWorkingMinutes = (int) ($totalWorkingMinutes ?? $attendance?->total_working_minutes) + $extra;
+                    }
+                    $atMeeting = $meetings && $meetings[0]['start']->lte($nowIst);
+                    if ($atMeeting && $dayStatus['status'] === 'A') {
+                        $dayStatus['status'] = 'P';
+                    }
+
                     // Biometric check-in found on a day without an attendance row: present
                     if ($checkInTime && in_array($dayStatus['status'], ['A', 'OFF'])) {
                         $dayStatus['status'] = 'P';
@@ -690,8 +704,12 @@ class ReportController extends Controller
 
                     // Check late arrival on working days or weekdays (Mon-Fri) for present employees not on WFH
                     $isWeekday = !in_array($dInfo['day_name'], ['Sat', 'Sun']);
-                    if ($effectiveCheckIn && $dayStatus['status'] === 'P' && !$wfh && ($isWorking || $isWeekday)) {
-                        $parsedCheckIn = Carbon::parse($effectiveCheckIn)->setTimezone('Asia/Kolkata');
+                    $arrivedAt = $effectiveCheckIn ? Carbon::parse($effectiveCheckIn)->setTimezone('Asia/Kolkata') : null;
+                    if ($atMeeting && (!$arrivedAt || $meetings[0]['start']->lt($arrivedAt))) {
+                        $arrivedAt = $meetings[0]['start'];
+                    }
+                    if ($arrivedAt && $dayStatus['status'] === 'P' && !$wfh && ($isWorking || $isWeekday)) {
+                        $parsedCheckIn = $arrivedAt;
                         if ($leave && $leave->duration_type && strpos($leave->duration_type, 'Half-Morning') !== false) {
                             $afternoonThreshold = Carbon::parse($dateStr . ' 14:30:00', 'Asia/Kolkata');
                             $dayStatus['is_late'] = $parsedCheckIn->greaterThan($afternoonThreshold);
@@ -714,6 +732,10 @@ class ReportController extends Controller
                         $bio = $biometricMap[$emp->id][$dateStr] ?? null;
                         $out = $bio ? ($bio->last_out === $bio->last_punch ? substr($bio->last_out, 11, 8) : null)
                             : ($effectiveCheckOut ? Carbon::parse($effectiveCheckOut)->setTimezone('Asia/Kolkata')->format('H:i:s') : null);
+                        // The day ends with the meeting when that is later than the last punch, or when there is no punch
+                        if ($meetings && ($out || !$bio)) {
+                            $out = max((string) $out, max(array_map(fn ($m) => $m['end']->format('H:i:s'), $meetings)));
+                        }
                         $departure = $rules::departure($out, $dateStr, $nowIst, $afternoonLeave || $afternoonWfh,
                             $afternoonLeave ? (int) ($totalWorkingMinutes ?? $attendance?->total_working_minutes) : null);
                     }
@@ -721,6 +743,7 @@ class ReportController extends Controller
                     $empData['daily_status'][] = [
                         'early_departure' => $departure['early'],
                         'short_hours' => $departure['short'],
+                        'client_meetings' => array_map(fn ($m) => ['from' => $m['start']->format('H:i'), 'to' => $m['end']->format('H:i')], $meetings),
                         'date' => $dateStr,
                         'day_name' => $dInfo['day_name'],
                         'status' => $dayStatus['status'],

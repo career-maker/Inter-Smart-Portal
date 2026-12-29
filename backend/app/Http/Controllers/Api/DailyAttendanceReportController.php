@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WfhRequest;
 use App\Models\WorkingDaysOverride;
 use App\Services\BiometricTimelineService;
+use App\Services\ClientMeetingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -69,9 +70,11 @@ class DailyAttendanceReportController extends Controller
         $rules = app(\App\Services\UnapprovedLeaveService::class);
         $arrivals = $rules->arrivals($users, $from, $to);
         $exempt = $rules->exemptIds();
+        $meetings = ClientMeetingService::windows($ids->all(), $from, $to);
+        $extra = $meetings ? app(ClientMeetingService::class)->minutes($ids->all(), $from, $to) : [];
         $now = Carbon::now('Asia/Kolkata');
 
-        $report = $users->map(function (User $u) use ($from, $to, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $covering, $rules, $arrivals, $exempt, $now) {
+        $report = $users->map(function (User $u) use ($from, $to, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $covering, $rules, $arrivals, $exempt, $now, $meetings, $extra) {
             $rows = [];
             $sum = ['minutes' => 0, 'present' => 0, 'leaves' => 0, 'holiday' => 0, 'absent' => 0, 'weekly_off' => 0];
             for ($d = Carbon::parse($from); $d->toDateString() <= $to; $d->addDay()) {
@@ -130,6 +133,15 @@ class DailyAttendanceReportController extends Controller
                     $status = '';
                 }
 
+                if ($met = $meetings[$u->id][$day] ?? null) {
+                    $calc = self::withMeetings($calc, $met, $extra[$u->id][$day] ?? 0);
+                    if ($status === '' && $met[0]['start']->lte($now)) {
+                        $status = 'Present';
+                        $sum['present']++;
+                    }
+                    $status = trim("$status (Client meeting)");
+                }
+
                 $sum['minutes'] += $calc['minutes'];
                 $rows[] = $calc + [
                     'date' => $d->format('d-M-Y'), 'shift' => self::SHIFT,
@@ -151,6 +163,19 @@ class DailyAttendanceReportController extends Controller
             'printed_on' => Carbon::now('Asia/Kolkata')->format('M d Y H:i'),
             'range' => Carbon::parse($from)->format('M d Y') . '  To  ' . Carbon::parse($to)->format('M d Y'),
         ]);
+    }
+
+    /** The hours of an approved client meeting; LateBy and EarlyGoingBy reckon with it like the arrival and departure rules. */
+    private static function withMeetings(array $calc, array $meetings, int $extra): array
+    {
+        $day = $meetings[0]['start']->toDateString();
+        $end = collect($meetings)->max('end');
+        $short = (int) floor(max(0, $end->diffInSeconds(Carbon::parse("$day " . self::SHIFT_OUT, 'Asia/Kolkata'), false)) / 60);
+        $start = $meetings[0]['start'];
+        $late = $start->format('H:i') > self::LATE_AFTER
+            ? (int) Carbon::parse("$day " . self::SHIFT_IN, 'Asia/Kolkata')->diffInMinutes($start) : 0;
+
+        return ['minutes' => $calc['minutes'] + $extra, 'late' => min($calc['late'], $late), 'early' => min($calc['early'], $short)] + $calc;
     }
 
     /**

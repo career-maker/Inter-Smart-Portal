@@ -188,8 +188,10 @@ export function AttendanceWidget({
   }, [isTimelineDrawerOpen]);
 
   useEffect(() => {
+    // approved client meeting time that the punches do not show
+    const meetingSeconds = (data?.client_meeting?.minutes || 0) * 60;
     if (!data?.attendance || data.status === "Not Checked In") {
-      setElapsedSeconds(0);
+      setElapsedSeconds(meetingSeconds);
       return;
     }
 
@@ -199,7 +201,7 @@ export function AttendanceWidget({
         data.attendance.total_working_minutes !== null &&
         data.attendance.total_working_minutes !== undefined
       ) {
-        setElapsedSeconds(data.attendance.total_working_minutes * 60);
+        setElapsedSeconds(data.attendance.total_working_minutes * 60 + meetingSeconds);
         return;
       }
 
@@ -223,7 +225,7 @@ export function AttendanceWidget({
       });
 
       const totalSeconds = Math.max(0, (end - checkIn) / 1000 - breakSeconds);
-      setElapsedSeconds(totalSeconds);
+      setElapsedSeconds(totalSeconds + meetingSeconds);
     };
 
     calcSeconds();
@@ -348,6 +350,7 @@ export function AttendanceWidget({
       totalBreakMins += Math.round(ongoingMins);
     }
   }
+  totalBreakMins = Math.max(0, totalBreakMins - (data?.client_meeting?.break_minutes || 0));
   const breakDurationStr = totalBreakMins > 0 ? `${Math.floor(totalBreakMins / 60)}h ${totalBreakMins % 60}m` : "0m";
 
   const todayFormatted = format(new Date(), "EEEE, d MMMM yyyy");

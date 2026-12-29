@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class AutoLopLeave extends Command
 {
-    protected $signature = 'leave:auto-lop {--date= : Day to process (YYYY-MM-DD), must be before today} {--dry-run : List only, change nothing}';
+    protected $signature = 'leave:auto-lop {--date= : Day to process (YYYY-MM-DD), must be before today} {--user= : Only this user id} {--dry-run : List only, change nothing}';
     protected $description = 'Add automatic LOP (full or half day) for people who did not come, or came after 11:00, without approved leave.';
 
     public function handle(UnapprovedLeaveService $rules): int
@@ -66,7 +66,7 @@ class AutoLopLeave extends Command
         if (!$dry) {
             $this->dropOutdated($rules, $d);
         }
-        $marks = $rules->forDate($d);
+        $marks = $rules->forDate($d, $this->option('user') ? [(int) $this->option('user')] : null);
         $users = User::whereIn('id', array_keys($marks))->orderBy('first_name')->get();
         $arrivals = $rules->arrivals($users, $d, $d);
         foreach ($users as $u) {

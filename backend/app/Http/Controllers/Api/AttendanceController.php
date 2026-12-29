@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Http\Resources\AttendanceResource;
 use App\Http\Resources\AttendanceBreakResource;
 use App\Services\BiometricTimelineService;
+use App\Services\ClientMeetingService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ class AttendanceController extends Controller
     use ScopesToActorTeams;
 
     public function __construct(
-        private readonly BiometricTimelineService $timeline
+        private readonly BiometricTimelineService $timeline,
+        private readonly ClientMeetingService $meetings
     ) {}
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -124,10 +126,15 @@ class AttendanceController extends Controller
             }
         }
 
+        // Approved client meeting time outside the office, and how much of it falls into the breaks shown
+        $meetingSpans = $this->meetings->spans([$user->id], $today, $today)[$user->id][$today] ?? [];
+        $meetingTime = ['minutes' => ClientMeetingService::length($meetingSpans), 'break_minutes' => 0];
+
         if (!$attendance) {
             return response()->json([
                 'status'                 => 'Not Checked In',
                 'attendance'             => null,
+                'client_meeting'         => $meetingTime,
                 'has_approved_wfh_today' => $hasApprovedWfhToday,
                 'is_wfh_session_active'  => $isWfhSessionActive,
                 'wfh_duration_type'      => $wfhDurationType,
@@ -160,10 +167,17 @@ class AttendanceController extends Controller
             }
         }
 
+        if ($attendance->check_in_time) {
+            $sinceArrival = [['start' => Carbon::parse($attendance->check_in_time), 'end' => Carbon::parse($attendance->check_out_time ?? now())]];
+            $outside = ClientMeetingService::subtract($meetingSpans, $sinceArrival);
+            $meetingTime['break_minutes'] = $meetingTime['minutes'] - ClientMeetingService::length($outside);
+        }
+
         $resource = new AttendanceResource($attendance);
 
         return response()->json([
             'status'                 => $status,
+            'client_meeting'         => $meetingTime,
             'attendance'             => $resource,
             'last_out'               => $resource->toArray($request)['last_out'] ?? null,
             'has_approved_wfh_today' => $hasApprovedWfhToday,
@@ -484,7 +498,9 @@ class AttendanceController extends Controller
 
         $targetUser = User::find($targetId);
 
-        if ($rawEvents->isEmpty() && !$attendance) {
+        $meetingSpans = $this->meetings->spans([(int) $targetId], $dateString, $dateString)[(int) $targetId][$dateString] ?? [];
+
+        if ($rawEvents->isEmpty() && !$attendance && !$meetingSpans) {
             return response()->json([
                 'date'     => $dateString,
                 'message'  => 'No biometric or attendance data found for this date.',
@@ -703,6 +719,25 @@ class AttendanceController extends Controller
         $isHybrid     = $hasBiometric && $hasManual;
         $isManualAttendance = in_array($attendance?->source, ['manual', 'wfh_manual'], true) || (empty($shiftedRawPunches) && (bool)$firstInOutput);
 
+        // Approved client meeting: working time, taken out of the breaks
+        if ($meetingSpans) {
+            foreach ($meetingSpans as $s) {
+                $sessionsOutput[] = ['start' => $shiftCarbon($s['start']), 'end' => $shiftCarbon($s['end']), 'minutes' => ClientMeetingService::length([$s]),
+                    'is_manual' => false, 'source' => 'client_meeting', 'label' => 'Client meeting'];
+            }
+            usort($sessionsOutput, fn ($a, $b) => strcmp($a['start'], $b['start']));
+            $breakSpans = array_map(fn ($b) => ['start' => Carbon::parse($b['start']), 'end' => Carbon::parse($b['end'])], array_filter($breaksOutput, fn ($b) => $b['end']));
+            $breaksOutput = array_map(fn ($b) => ['start' => $shiftCarbon($b['start']), 'end' => $shiftCarbon($b['end']), 'minutes' => ClientMeetingService::length([$b])],
+                array_values(ClientMeetingService::subtract($breakSpans, $meetingSpans)));
+            if ($openBreakOutput) {
+                $open = ClientMeetingService::subtract([['start' => Carbon::parse($openBreakOutput), 'end' => now()]], $meetingSpans);
+                $openBreakOutput = $open ? $shiftCarbon(end($open)['start']) : null;
+            }
+            if ($statusLabel === 'No Activity') {
+                $statusLabel = 'Client meeting';
+            }
+        }
+
         $isCurrentlyWorking = $interp['is_currently_working'] ?: ($attendance && $attendance->check_in_time && is_null($attendance->check_out_time));
 
         return response()->json([
@@ -723,7 +758,9 @@ class AttendanceController extends Controller
             'is_currently_working'   => $isCurrentlyWorking,
             'has_missing_punch_out'  => $interp['has_missing_punch_out'],
             'requires_review'        => $interp['requires_review'],
-            'total_working_minutes'  => $interp['total_working_minutes'] ?? $attendance?->total_working_minutes,
+            'total_working_minutes'  => $meetingSpans
+                ? (int) ($interp['total_working_minutes'] ?? $attendance?->total_working_minutes) + ClientMeetingService::length($meetingSpans)
+                : ($interp['total_working_minutes'] ?? $attendance?->total_working_minutes),
             'total_completed_break_minutes' => array_sum(
                 array_column($breaksOutput, 'minutes')
             ),

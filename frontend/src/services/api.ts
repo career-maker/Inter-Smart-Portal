@@ -22,6 +22,7 @@ const NO_CACHE_URLS = [
   '/users',
   '/teams',
   '/wfh-requests',
+  '/client-meetings',
   '/leave-requests',
   '/leaves',
   '/customization',

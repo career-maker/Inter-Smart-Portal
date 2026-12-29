@@ -191,6 +191,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('leave-requests/{leaveRequest}/cancel', [\App\Http\Controllers\Api\LeaveRequestController::class, 'cancel']);
     Route::apiResource('leave-requests', \App\Http\Controllers\Api\LeaveRequestController::class)->only(['index', 'store', 'destroy']);
     Route::post('leave-requests/{leaveRequest}/status', [\App\Http\Controllers\Api\LeaveRequestController::class, 'updateStatus']);
+    Route::get('client-meetings', [\App\Http\Controllers\Api\ClientMeetingController::class, 'index']);
+    Route::post('client-meetings', [\App\Http\Controllers\Api\ClientMeetingController::class, 'store']);
+    Route::post('client-meetings/{clientMeeting}/status', [\App\Http\Controllers\Api\ClientMeetingController::class, 'decide']);
+    Route::post('client-meetings/{clientMeeting}/cancel', [\App\Http\Controllers\Api\ClientMeetingController::class, 'cancel']);
     Route::post('wfh-requests/{wfhRequest}/cancel', [\App\Http\Controllers\Api\WfhRequestController::class, 'cancel']);
     Route::apiResource('wfh-requests', \App\Http\Controllers\Api\WfhRequestController::class)->only(['index', 'store', 'destroy']);
     Route::get('wfh-requests/{wfhRequest}/attachment', [\App\Http\Controllers\Api\WfhRequestController::class, 'attachment']);

@@ -175,6 +175,11 @@ class WorkTargetService
             }
             $out[$row->user_id][$date] = $minutes * 60;
         }
+        foreach (app(ClientMeetingService::class)->minutes($userIds, $start, $end) as $uid => $days) {
+            foreach ($days as $date => $minutes) {
+                $out[$uid][$date] = ($out[$uid][$date] ?? 0) + $minutes * 60;
+            }
+        }
 
         return $out;
     }
