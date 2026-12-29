@@ -201,13 +201,21 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
     // "jira" reuses the recent layout (data-ui-theme="recent") and restyles it through data-ui-skin.
     const themeId = conf.ui_theme || "recent";
-    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" ? "recent" : themeId);
-    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" ? "vercel" : "");
+    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" || themeId === "planner" ? "recent" : themeId);
+    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" || themeId === "planner" ? "vercel" : "");
     if (themeId === "bento-dark") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
     if (themeId === "desktop-os") root.setAttribute("data-desktop", "os"); else { root.removeAttribute("data-desktop"); root.removeAttribute("data-dos-wp"); }
     if (themeId === "media-vault") root.setAttribute("data-vault", "on"); else root.removeAttribute("data-vault");
     if (themeId === "register") root.setAttribute("data-register", "on"); else root.removeAttribute("data-register");
     if (themeId === "analytics-bento") root.setAttribute("data-analytics", "on"); else root.removeAttribute("data-analytics");
+    if (themeId === "planner") root.setAttribute("data-planner", "on"); else root.removeAttribute("data-planner");
+    if (themeId === "planner" && !document.getElementById("google-font-planner")) {
+      const plannerFont = document.createElement("link");
+      plannerFont.id = "google-font-planner";
+      plannerFont.rel = "stylesheet";
+      plannerFont.href = "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(plannerFont);
+    }
     if (themeId === "register" && !document.getElementById("google-font-register")) {
       const registerFont = document.createElement("link");
       registerFont.id = "google-font-register";

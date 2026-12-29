@@ -1,6 +1,6 @@
 import api from "./api";
 
-export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "analytics-bento" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
+export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "analytics-bento" | "planner" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
 
 export interface CustomizationSettings {
   id?: number;
@@ -128,10 +128,30 @@ export const ANALYTICS_COLORS: typeof ARMY_BLUE_COLORS = {
   muted_text_color: "#6B6B6B",
 };
 
+/** The Planner theme's own colours: cool white page, navy ink, ultramarine actions. */
+export const PLANNER_COLORS: typeof ARMY_BLUE_COLORS = {
+  sidebar_bg_color: "#FFFFFF",
+  sidebar_hover_color: "#F7F8FC",
+  sidebar_active_color: "#E8ECFF",
+  header_bg_color: "#F2F4FA",
+  primary_color: "#3451E8",
+  hover_color: "#2238C2",
+  active_color: "#3451E8",
+  dark_text_color: "#0E1530",
+  light_bg_color: "#F2F4FA",
+  card_bg_color: "#FFFFFF",
+  border_color: "#E4E7F1",
+  header_text_color: "#0E1530",
+  sub_header_active_color: "#3451E8",
+  secondary_text_color: "#4A5272",
+  muted_text_color: "#5F6786",
+};
+
 /** Themes that come with their own colours; picking one applies them, and every colour can still be changed. */
 export const THEME_COLORS: Partial<Record<UiTheme, typeof ARMY_BLUE_COLORS>> = {
   register: ARMY_BLUE_COLORS,
   "analytics-bento": ANALYTICS_COLORS,
+  planner: PLANNER_COLORS,
 };
 
 /** The portal's original colours. While these are still saved, a theme with colours of its own shows those instead. */

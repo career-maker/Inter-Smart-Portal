@@ -53,6 +53,7 @@ import { CardTones } from "@/components/dashboard/CardTones";
 import { RequestStepper } from "@/components/dashboard/RequestStepper";
 import { WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
+import { PlannerBoard, PlannerHero, PlannerTiles, PlannerWeek, employeeTiles, officeTiles, usePlannerDay } from "@/components/planner/PlannerHome";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
 import { LeaderboardWidget } from "@/components/dashboard/LeaderboardWidget";
@@ -108,6 +109,8 @@ export default function DashboardPage() {
   const [showRecognitionModal, setShowRecognitionModal] = useState(false);
   const [liveServiceStats, setLiveServiceStats] = useState<any>(null);
   const [teamId, setTeamId] = useState<number | null>(null);
+  const isPlanner = customizationSettings?.ui_theme === "planner";
+  const plannerDay = usePlannerDay(isPlanner && user?.role !== "Super Admin", true);
   const [selectedTeamMemberForPunches, setSelectedTeamMemberForPunches] = useState<any | null>(null);
 
   const leaveSummaryRef = useRef<HTMLDivElement>(null);
@@ -356,6 +359,27 @@ export default function DashboardPage() {
       {/* ─────────────────────────────────────────────────────────────────────────────
           WELCOME HERO BANNER (TOP OF DASHBOARD FOR ALL USERS)
       ───────────────────────────────────────────────────────────────────────────── */}
+      {isPlanner ? (
+        <>
+          <PlannerHero
+            day={plannerDay}
+            person={{ id: profile.id, first_name: profile.first_name, last_name: profile.last_name, photo: profile.profile_photo_path, designation: profile.designation, role: user?.role || profile.role }}
+            status={profile.attendance_status || "Not punched in"}
+            lead={profile.team_lead}
+            award={profile.active_recognition ? { title: profile.active_recognition.title, onOpen: () => setShowRecognitionModal(true) } : null}
+            off={widgets.today_off?.is_off ? widgets.today_off.name : null}
+            snow={isChristmas}
+            lines={[
+              plannerDay.tasks?.length ? `${plannerDay.tasks.length} open ${plannerDay.tasks.length === 1 ? "task" : "tasks"} on your list.` : "Good to see you back.",
+              ...(leave_metrics.pending_leaves ? [`${leave_metrics.pending_leaves} leave ${leave_metrics.pending_leaves === 1 ? "request is" : "requests are"} waiting for approval.`] : []),
+              ...(profile.service_duration ? [`You have been with Inter Smart for ${profile.service_duration}.`] : []),
+            ]}
+            action={{ href: "/leaves/apply", label: "Apply leave" }}
+          />
+          <PlannerTiles tiles={employeeTiles(plannerDay, leave_metrics, widgets.upcoming_holidays ?? [])} />
+          <PlannerBoard day={plannerDay} />
+        </>
+      ) : (
       <div
         id="welcome-hero-banner"
         className="relative rounded-2xl overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
@@ -535,9 +559,10 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+      )}
 
       {/* Employee Dashboard: Upcoming Holidays Banner */}
-      {user?.role === "Employee" && data?.widgets?.upcoming_holidays && data.widgets.upcoming_holidays.length > 0 && (
+      {!isPlanner && user?.role === "Employee" && data?.widgets?.upcoming_holidays && data.widgets.upcoming_holidays.length > 0 && (
         <div className="dash-card bg-rose-50 dark:bg-rose-950/20 border border-rose-200/90 dark:border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 animate-slideDown mb-6 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
@@ -1421,6 +1446,8 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
   const isChristmas = customizationSettings?.season_celebration === "christmas";
   const welcomeBannerMedia = isChristmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
   const isBannerVideo = isChristmas || customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
+  const isPlanner = customizationSettings?.ui_theme === "planner";
+  const plannerDay = usePlannerDay(isPlanner, false);
   const { profile, admin_data, widgets } = data;
   const { kpis, activity_feed } = admin_data;
   const [leaveModalData, setLeaveModalData] = useState<{title: string, list: any[]} | null>(null);
@@ -1461,6 +1488,26 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       {/* ─────────────────────────────────────────────────────────────────────────────
           SUPER ADMIN KEKA-STYLE WELCOME HERO BANNER (MATCHING ALL ROLES)
       ───────────────────────────────────────────────────────────────────────────── */}
+      {isPlanner ? (
+        <PlannerHero
+          day={plannerDay}
+          person={{ id: profile.id, first_name: profile.first_name, last_name: profile.last_name, photo: profile.profile_photo_path, designation: profile.designation, role: user?.role || profile.role }}
+          snow={isChristmas}
+          lines={[
+            kpis.pending_requests ? `${kpis.pending_requests} ${kpis.pending_requests === 1 ? "request is" : "requests are"} waiting for review.` : "Nothing is waiting for review.",
+            `${kpis.on_leave_today ?? 0} on leave and ${kpis.wfh_today ?? 0} working from home today.`,
+          ]}
+          office={{
+            total: kpis.total_employees ?? 0,
+            parts: [
+              { title: "ESSL entries", count: kpis.present_today ?? 0, tone: "green" },
+              { title: "Working from home", count: kpis.wfh_today ?? 0, tone: "sky" },
+              { title: "On leave", count: kpis.on_leave_today ?? 0, tone: "coral" },
+            ],
+          }}
+          action={{ href: "/leaves/approvals", label: `${kpis.pending_requests ?? 0} pending` }}
+        />
+      ) : (
       <div
         id="welcome-hero-banner-admin"
         className="relative rounded-2xl overflow-hidden p-4 sm:p-6 md:p-8 min-h-[175px] flex flex-col justify-between gap-6 select-none transition duration-300 bg-[#060c18] border border-[#1c3a63]/70 shadow-none"
@@ -1602,10 +1649,16 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
           </p>
         </div>
       </div>
+      )}
 
       {/* KPI Cards (4 cols); the Register theme shows the same figures as an attendance register */}
       {customizationSettings?.ui_theme === "register" ? (
         <TodayRegister kpis={kpis} onOpenList={(title, list) => setLeaveModalData({ title, list })} />
+      ) : isPlanner ? (
+        <>
+          <PlannerTiles tiles={officeTiles(kpis, (title, list) => setLeaveModalData({ title, list }))} />
+          <PlannerWeek />
+        </>
       ) : (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <KPICard title="Employees" value={kpis.total_employees} trend={kpis.trends.employees} icon={UserCircle} color="bg-blue-500" href="/employees" />

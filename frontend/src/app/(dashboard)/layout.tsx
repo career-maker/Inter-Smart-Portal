@@ -35,6 +35,7 @@ import { useCustomization } from "@/context/CustomizationContext";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
+import { PlannerBanner } from "@/components/planner/PlannerBanner";
 import { NAV_ITEM_ICONS } from "@/lib/navItemIcons";
 import { NAV_GROUPS, KNOWLEDGE_HUB_URL, applyMenuLayout, type NavGroup, type NavItem, type MenuLayout } from "@/lib/navGroups";
 import { playRecentSound, soundForElement } from "@/lib/recentSounds";
@@ -116,10 +117,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register", "analytics-bento"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register", "analytics-bento", "planner"].includes(customizationSettings?.ui_theme || "recent");
   const isVault = !isDark && customizationSettings?.ui_theme === "media-vault";
   // icon on every entry, menu open until the person collapses it
   const wideMenu = isVault || (!isDark && ["register", "analytics-bento"].includes(customizationSettings?.ui_theme || ""));
+  const isPlanner = !isDark && customizationSettings?.ui_theme === "planner";
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
@@ -649,7 +651,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={active ? "true" : "false"}
                       className="recent-nav-link"
                     >
-                      {(isModern || wideMenu) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
+                      {(isModern || wideMenu || isPlanner) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
                       {label}
                       {active && <span aria-hidden="true" className="recent-nav-dot" />}
                     </Link>
@@ -696,7 +698,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             ? pathname === item.href
                             : pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
                           const count = countFor(item.href);
-                          const ItemIcon = wideMenu ? NAV_ITEM_ICONS[item.href] || group.icon : null;
+                          const ItemIcon = wideMenu || isPlanner ? NAV_ITEM_ICONS[item.href] || group.icon : null;
                           const content = (
                             <>
                               {ItemIcon && <ItemIcon aria-hidden="true" className="w-4 h-4 shrink-0" />}
@@ -1425,6 +1427,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Page Content (Full width across wide displays, zero awkward side gaps) */}
         <main key={pathname} className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-14 sm:pb-16 w-full max-w-full relative z-0 [isolation:isolate]">
+          {isPlanner && <PlannerBanner pathname={pathname} />}
           {children}
         </main>
 
