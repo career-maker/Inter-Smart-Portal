@@ -518,6 +518,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { label: "Chat", href: "/chat" },
         { label: "Employee Management", href: "/employees" },
         { label: "Attendance Management", href: "/attendance/management" },
+        { label: "Calendar", href: "/calendar" },
         { label: "Hubstaff", href: "/project-management/hubstaff" },
         knowledgeHubTab,
       ];
@@ -529,6 +530,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { label: "Chat", href: "/chat" },
         { label: "Tasks", href: "/project-management/tasks" },
         { label: "Attendance", href: "/attendance" },
+        { label: "Calendar", href: "/calendar" },
         { label: "Hubstaff", href: "/project-management/hubstaff" },
         knowledgeHubTab,
       ];
@@ -540,6 +542,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       { label: "Chat", href: "/chat" },
       { label: "Tasks", href: canViewAllTasks ? "/project-management/tasks" : "/project-management/tasks/my" },
       { label: "Attendance", href: "/attendance" },
+      { label: "Calendar", href: "/calendar" },
       { label: "Hubstaff", href: "/project-management/hubstaff" },
       knowledgeHubTab,
     ];

@@ -70,29 +70,42 @@ export function EmergencyContactsCard({
     if (boxRef.current) boxRef.current.scrollTop = 0;
   }, [q]);
 
-  // Auto-scroll via scrollTop so the user can still scroll manually (wheel/touch/scrollbar).
-  // Pauses while hovering or for 3s after manual interaction.
+  // The list glides with a transform: scrollTop only moves in whole pixels, which looked like flicker at this speed.
+  // Hovering, or touching/scrolling in the last 3s, hands the position to scrollTop so the user can scroll by hand.
   useEffect(() => {
-    const box = boxRef.current;
-    if (!auto || !box) return;
+    const box = boxRef.current, el = listRef.current;
+    if (!auto || !box || !el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0, last = performance.now(), acc: number | null = null;
+    let raf = 0, last = performance.now(), shift = 0;
+    const settle = () => {
+      if (!shift) return;
+      el.style.transform = "";
+      box.scrollTop += shift;
+      shift = 0;
+    };
     const tick = (now: number) => {
-      const dt = now - last;
+      const dt = Math.min(now - last, 50); // no jump after the tab was in the background
       last = now;
       if (hover.current || now < holdUntil.current) {
-        acc = null;
+        settle();
       } else {
-        const half = box.scrollHeight / 2;
-        if (acc === null) acc = box.scrollTop;
-        acc += dt * 0.025; // ~25px/s
-        if (acc >= half) acc -= half;
-        box.scrollTop = acc;
+        // One full copy of the list: from the first row to the same row in the second copy
+        const loop = el.children[el.children.length / 2].getBoundingClientRect().top - el.children[0].getBoundingClientRect().top;
+        shift += dt * 0.025; // ~25px/s
+        const over = box.scrollTop + shift - loop;
+        if (over >= 0) {
+          box.scrollTop = 0;
+          shift = over;
+        }
+        el.style.transform = `translate3d(0, ${-shift}px, 0)`;
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      settle();
+    };
   }, [auto, filtered]);
 
   const hold = () => { holdUntil.current = performance.now() + 3000; };
@@ -318,7 +331,7 @@ export function EmergencyContactsCard({
             return (
               <div
                 key={`${contact.id || index}-${index}`}
-                className={`space-y-1.5 ${index > 0 ? "pt-3" : "pt-0"} pb-1`}
+                className={`space-y-1.5 ${index > 0 || auto ? "pt-3" : "pt-0"} pb-1`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
