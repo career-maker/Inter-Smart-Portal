@@ -391,6 +391,7 @@ class DashboardController extends Controller
 
         $isTeamLead = $user->hasRole('Team Lead') || \App\Models\Team::where('team_lead_id', $user->id)->exists();
 
+        $responseData['widgets']['my_requests'] = $user->hasRole('Super Admin') ? [] : $this->myRequests($user);
         $responseData['widgets']['teams'] = $user->hasRole('Super Admin') ? [] : $this->teamWidgets($user, $isTeamLead, $todayStr);
 
         if ($user->hasRole('Super Admin') || $isTeamLead) {
@@ -787,5 +788,63 @@ class DashboardController extends Controller
                 ];
             })
             ->sortByDesc('is_primary')->values()->all();
+    }
+
+    /**
+     * The person's newest leave and WFH requests with their approval stages, open requests first.
+     * A stage is completed, active, pending or rejected; a stage nobody has to decide is left out.
+     */
+    private function myRequests(User $user): array
+    {
+        $latest = fn ($query) => $query->with('approver:id,first_name,last_name')->where('user_id', $user->id)
+            ->where('status', '!=', 'Cancelled')->latest()->latest('id')->limit(5)->get();
+        $applicant = $user->withoutRelations(); // the dashboard's copy of the team has no team lead
+        $name = fn ($u) => trim("{$u->first_name} {$u->last_name}");
+
+        return $latest(LeaveRequest::with('leaveType:id,name'))->map(fn ($r) => ['leave', $r])
+            ->concat($latest(\App\Models\WfhRequest::query())->map(fn ($r) => ['wfh', $r]))
+            ->sortBy([fn ($a, $b) => ($b[1]->status === 'Pending') <=> ($a[1]->status === 'Pending'), fn ($a, $b) => $b[1]->created_at <=> $a[1]->created_at])
+            ->take(5)
+            ->map(function ($item) use ($applicant, $name) {
+                [$kind, $r] = $item;
+                $start = $r->start_date ?? $r->wfh_date;
+                $end = $r->end_date ?? $start;
+                $by = $r->approver ? 'By ' . $name($r->approver) : null;
+                $steps = [['title' => 'Request sent', 'state' => 'completed', 'at' => $r->created_at, 'detail' => null]];
+                $open = $r->status === 'Pending';
+
+                if ($r->tl_status && $r->tl_status !== 'Not Required' && ($open || $r->tl_status !== 'Pending')) {
+                    $waitingFor = null;
+                    if ($r->tl_status === 'Pending') {
+                        $action = $kind === 'wfh' ? 'wfh' : ($start === $end ? 'leave_single_day' : 'leave_multi_day');
+                        $ids = \App\Services\ApprovalRoutingService::resolve($applicant, $action, (float) ($kind === 'wfh' ? $r->days_count : $r->days))['approver_user_ids'] ?? [];
+                        $people = $ids ? User::whereIn('id', $ids)->get(['id', 'first_name', 'last_name']) : collect([$applicant->teamLead()])->filter();
+                        $waitingFor = $people->isNotEmpty() ? 'Waiting for ' . $people->map($name)->implode(' or ') : null;
+                    }
+                    $steps[] = [
+                        'title' => 'Team Lead approval',
+                        'state' => ['Approved' => 'completed', 'Rejected' => 'rejected'][$r->tl_status] ?? 'active',
+                        'at' => null,
+                        'detail' => $waitingFor ?? ($r->tl_status === 'Rejected' || $r->admin_status === 'Not Required' ? $by : null),
+                    ];
+                }
+                if ($r->admin_status !== 'Not Required' && $r->tl_status !== 'Rejected') {
+                    $first = $open && $r->tl_status === 'Pending';
+                    $steps[] = [
+                        'title' => 'Final approval',
+                        'state' => ['Approved' => 'completed', 'Rejected' => 'rejected'][$r->status] ?? ($first ? 'pending' : 'active'),
+                        'at' => null,
+                        'detail' => $open ? ($first ? 'After Team Lead approval' : 'Waiting for the Admin') : $by,
+                    ];
+                }
+
+                return [
+                    'id' => "{$kind}-{$r->id}",
+                    'title' => $kind === 'wfh' ? 'Work from home' : ($r->leaveType->name ?? 'Leave'),
+                    'start_date' => $start,
+                    'end_date' => $end,
+                    'steps' => $steps,
+                ];
+            })->values()->all();
     }
 }
