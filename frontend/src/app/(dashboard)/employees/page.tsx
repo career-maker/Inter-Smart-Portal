@@ -10,6 +10,7 @@ import { FavoriteButton } from "@/components/layout/FavoriteButton";
 import { SyncHubstaffUsersModal } from "@/components/employees/SyncHubstaffUsersModal";
 import { Link2 } from "lucide-react";
 import { useRefreshKey } from "@/hooks/useRefreshKey";
+import { format, parseISO } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -25,8 +26,41 @@ import {
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { SelectCompat } from "@/components/ui/SelectCompat";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const SORTS = [["newest", "Last added first"], ["oldest", "First added first"], ["name", "Name A to Z"], ["name_desc", "Name Z to A"]] as const;
+const day = (d?: string | null) => (d ? format(parseISO(d), "d MMM yyyy") : "Not set");
+
+/** First or last person added to the portal. `emp` is undefined while loading. */
+function AddedCard({ label, emp }: { label: string; emp?: any }) {
+  const name = emp ? `${emp.first_name} ${emp.last_name}` : "";
+  return (
+    <section aria-label={label} aria-busy={!emp} className="wave-card rounded-md border border-slate-200 bg-white p-5 dark:border-slate-700/60 dark:bg-slate-800">
+      <h2 className="text-sm font-medium text-slate-600 dark:text-slate-300">{label}</h2>
+      {emp ? (
+        <div className="mt-3 flex items-center gap-4">
+          <RoyalAvatar src={emp.profile_photo_path} name={name} userId={emp.id} employeeCode={emp.employee_code} className="h-12 w-12 shrink-0 rounded-full" />
+          <div className="min-w-0">
+            <RoyalName name={name} userId={emp.id} employeeCode={emp.employee_code} className="text-lg font-semibold text-slate-900 dark:text-white" />
+            <p className="truncate text-sm text-slate-600 dark:text-slate-300">{[emp.designation, emp.team?.name].filter(Boolean).join(", ") || emp.employee_code}</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Added {day(emp.created_at)}{emp.joining_date && `, joined ${day(emp.joining_date)}`}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 flex animate-pulse items-center gap-4 motion-reduce:animate-none">
+          <div className="h-12 w-12 shrink-0 rounded-full bg-slate-200 dark:bg-slate-700" />
+          <div className="space-y-2 py-1.5">
+            <div className="h-5 w-40 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-3 w-48 rounded bg-slate-200 dark:bg-slate-700" />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function EmployeesPage() {
   const router = useRouter();
@@ -35,6 +69,8 @@ export default function EmployeesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"" | "Disabled" | "Resigned">("");
+  const [sort, setSort] = useState<string>("newest");
+  const [ends, setEnds] = useState<{ first?: any; last?: any } | null>({}); // null: could not be loaded
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
@@ -45,7 +81,15 @@ export default function EmployeesPage() {
   useEffect(() => {
     setCurrentPage(1);
     fetchEmployees(1);
-  }, [search, status, refreshKey]);
+  }, [search, status, sort, refreshKey]);
+
+  const fetchEnds = () => Promise.all(["oldest", "newest"].map((s) => api.get(`/employees?per_page=1&sort=${s}`)))
+    .then(([first, last]) => setEnds({ first: first.data.data[0], last: last.data.data[0] }))
+    .catch(() => setEnds(null));
+
+  useEffect(() => {
+    fetchEnds();
+  }, [refreshKey]);
 
   useEffect(() => {
     fetchEmployees(currentPage);
@@ -54,7 +98,7 @@ export default function EmployeesPage() {
   const fetchEmployees = async (page: number = 1) => {
     setIsLoading(true);
     try {
-      const response = await api.get(`/employees?search=${encodeURIComponent(search)}&page=${page}${status ? `&status=${status}` : ""}`);
+      const response = await api.get(`/employees?search=${encodeURIComponent(search)}&page=${page}&sort=${sort}${status ? `&status=${status}` : ""}`);
       setEmployees(response.data.data);
       setTotalPages(response.data.meta?.last_page || 1);
       setCurrentPage(page);
@@ -87,6 +131,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
       try {
         await api.delete(`/employees/${id}`);
         fetchEmployees();
+        fetchEnds();
       } catch (e) {
         console.error(e);
       }
@@ -121,6 +166,13 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
         }
       />
 
+      {ends && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AddedCard label="First added employee" emp={ends.first} />
+          <AddedCard label="Last added employee" emp={ends.last} />
+        </div>
+      )}
+
       {/* Search Card */}
       <Card className="shadow-sm border-slate-200 dark:border-white/10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm">
         <CardContent className="pt-6">
@@ -140,7 +192,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                 ))}
               </div>
             )}
-            <div className="relative flex-1 max-w-sm">
+            <div className="relative w-full sm:w-auto sm:max-w-sm sm:flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-slate-500 dark:text-slate-400" />
               <input
                 type="search"
@@ -150,6 +202,9 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm transition-colors"
               />
             </div>
+            <SelectCompat aria-label="Sort employees" value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:w-48">
+              {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </SelectCompat>
           </div>
         </CardContent>
       </Card>
@@ -172,6 +227,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">ID</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Role</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Team</th>
+                    <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Added on</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Status</th>
                     {isSuperAdmin && (
                       <th className="text-right py-3 px-4 font-medium text-slate-500 text-xs">Actions</th>
@@ -212,6 +268,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                       <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">{emp.employee_code}</td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{emp.designation || 'N/A'}</td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{emp.team?.name ? emp.team.name : <span className="text-slate-400">Unassigned</span>}</td>
+                      <td className="whitespace-nowrap py-3 px-4 text-slate-600 dark:text-slate-300">{day(emp.created_at)}</td>
                       <td className="py-3 px-4">
                         <StatusBadge tone={emp.status === 'Active' ? 'success' : 'danger'}>
                           {emp.status || 'Active'}
