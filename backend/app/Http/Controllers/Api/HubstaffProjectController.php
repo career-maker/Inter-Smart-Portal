@@ -149,9 +149,8 @@ class HubstaffProjectController extends Controller
             || in_array(strtolower($user->role ?? ''), ['team lead'], true)
             || \App\Models\Team::where('team_lead_id', $user->id)->exists();
 
-        if (!$isSuperAdmin && !$isAdmin && !$isTeamLead) {
-            return response()->json(['message' => 'Unauthorized to view Hubstaff analytics.'], 403);
-        }
+        // Everyone else sees only their own Hubstaff time.
+        $ownOnly = !$isSuperAdmin && !$isAdmin && !$isTeamLead;
 
         // Date selection
         $dateMode = $request->input('date_mode', 'single');
@@ -170,7 +169,7 @@ class HubstaffProjectController extends Controller
             if ($request->filled('team_id') && $request->input('team_id') !== 'all') {
                 $selectedTeamId = (int) $request->input('team_id');
             }
-        } else {
+        } elseif (!$ownOnly) {
             // Team Lead
             $ledTeamIds = \App\Models\Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
             if ($user->team_id && !in_array($user->team_id, $ledTeamIds)) {
@@ -327,7 +326,11 @@ class HubstaffProjectController extends Controller
 
             // Filter by team scope: a member's own team, plus every team a lead leads.
             $uTeams = $teamIdsOf($hubstaffUserMap[$hsUid] ?? null);
-            if ($selectedTeamId) {
+            if ($ownOnly) {
+                if (($hubstaffUserMap[$hsUid] ?? null)?->id !== $user->id) {
+                    continue;
+                }
+            } elseif ($selectedTeamId) {
                 if (!in_array($selectedTeamId, $uTeams)) {
                     continue;
                 }
@@ -479,6 +482,10 @@ class HubstaffProjectController extends Controller
             }
         }
 
+        // Mandatory time of each day (8 hours, less holidays and approved leave, plus extra working days).
+        $requiredPerDay = app(\App\Services\WorkTargetService::class)
+            ->requiredPerDay(\App\Models\User::whereIn('id', $portalIds)->get(['id', 'joining_date']), $startDate, $endDate);
+
         // Format Users List
         $formattedUsers = [];
         foreach ($userMetrics as $uKey => $u) {
@@ -516,6 +523,7 @@ class HubstaffProjectController extends Controller
                 'team_ids' => $u['team_ids'] ?? [],
                 'team_name' => $u['team_name'],
                 'avatar' => $u['avatar'],
+                'required_seconds' => $requiredPerDay[$u['user_id']][$u['date']] ?? null,
                 'floor_seconds' => $floorSec ?? 0,
                 'floor_formatted' => $floorSec === null ? '-' : $fmtTime($floorSec),
                 'tracked_seconds' => $trackedSec,
@@ -633,6 +641,56 @@ class HubstaffProjectController extends Controller
         }
 
         return response()->json($response);
+    }
+
+    /**
+     * Mandatory hours against Hubstaff time and floor time for the day, week and month around a date.
+     * ?user_id= for one person (default: yourself), ?scope=team for everyone the viewer may see.
+     */
+    public function targets(Request $request)
+    {
+        $request->validate([
+            'date' => ['sometimes', 'date_format:Y-m-d'],
+            'user_id' => ['sometimes', 'integer'],
+            'scope' => ['sometimes', 'in:team'],
+        ]);
+        $actor = $request->user();
+        $query = \App\Models\User::with('team:id,name')->orderBy('first_name')->orderBy('last_name');
+
+        if ($request->input('scope') === 'team') {
+            $query->where('status', 'Active')->whereDoesntHave('roles', fn ($q) => $q->where('name', 'Super Admin'));
+        } else {
+            $query->where('id', $request->input('user_id', $actor->id));
+        }
+
+        if (!$actor->hasAnyRole(['Super Admin', 'Admin'])) {
+            $teamIds = \App\Models\Team::where('team_lead_id', $actor->id)->pluck('id');
+            if ($actor->hasRole('Team Lead') && $actor->team_id) {
+                $teamIds->push($actor->team_id);
+            }
+            $query->where(fn ($q) => $q->where('id', $actor->id)->orWhereIn('team_id', $teamIds));
+        }
+
+        $users = $query->get();
+        if ($users->isEmpty()) {
+            abort(403, 'You may only view your own mandatory hours.');
+        }
+
+        $byId = $users->keyBy('id');
+        $rows = app(\App\Services\WorkTargetService::class)
+            ->forUsers($users, $request->input('date', now('Asia/Kolkata')->toDateString()));
+
+        return response()->json(['data' => array_map(function ($row) use ($byId) {
+            $u = $byId[$row['user_id']];
+
+            return $row + [
+                'name' => trim("{$u->first_name} {$u->last_name}"),
+                'employee_code' => $u->employee_code,
+                'team_id' => $u->team_id,
+                'team_name' => $u->team?->name,
+                'avatar' => $u->profilePhotoUrl(),
+            ];
+        }, $rows)]);
     }
 
     /**

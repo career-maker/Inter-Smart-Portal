@@ -743,6 +743,7 @@ class AttendanceController extends Controller
             'orphan_event_ids'       => $build['orphan_event_ids'],
             'is_hybrid'              => $isHybrid,
             'is_manual'              => $isManualAttendance,
+            'wfh_type'               => $this->getWfhSessionInfo((int) $targetId, $dateString)['duration_type'],
             'source'                 => $attendance?->source ?? ($rawEvents->isNotEmpty() ? 'biometric' : 'manual'),
         ]);
     }

@@ -687,6 +687,10 @@ class ReportController extends Controller
                         'check_out' => $effectiveCheckOut,
                         'total_working_minutes' => $totalWorkingMinutes ?? $attendance?->total_working_minutes,
                         'is_working_day' => (bool) $isWorking,
+                        // approved WFH that day (Full / Half-Morning / Half-Afternoon), also when half-day leave decides the status
+                        'wfh_type' => $wfh ? ($wfh->duration_type ?: 'Full') : null,
+                        // the times above were clocked by hand in the portal (biometric times win when the day has both)
+                        'is_manual' => !$hasEssl && in_array($attendance?->source, ['manual', 'wfh_manual'], true),
                     ];
 
                     // Update daily stats

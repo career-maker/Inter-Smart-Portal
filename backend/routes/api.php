@@ -716,6 +716,7 @@ Route::middleware('auth:sanctum')->prefix('pm-task-catalog')->group(function () 
 });
 
 Route::middleware('auth:sanctum')->prefix('hubstaff')->group(function () {
+    Route::get('targets', [\App\Http\Controllers\Api\HubstaffProjectController::class, 'targets']);
     Route::get('analytics', [\App\Http\Controllers\Api\HubstaffProjectController::class, 'analytics']);
     Route::get('daily-report', [\App\Http\Controllers\Api\HubstaffProjectController::class, 'dailyReport']);
     Route::get('projects', [\App\Http\Controllers\Api\HubstaffProjectController::class, 'index']);

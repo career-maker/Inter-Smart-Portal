@@ -42,7 +42,7 @@ class WorkTimeStats
         }
         $email = strtolower(trim((string) $target->email));
         $name = strtolower(trim("{$target->first_name} {$target->last_name}"));
-        $this->members ??= $this->hubstaff->getMembersWithUsers()['users'] ?? [];
+        $this->members ??= \Illuminate\Support\Facades\Cache::remember('hubstaff_members_list', 3600, fn () => $this->hubstaff->getMembersWithUsers()['users'] ?? []);
         foreach ($this->members as $m) {
             if (empty($m['hubstaff_user_id'])) {
                 continue;
@@ -69,7 +69,9 @@ class WorkTimeStats
         while ($cursor->lte($stop)) {
             $chunkEnd = $cursor->copy()->endOfMonth()->min($stop);
             $res = $this->hubstaff->getDailyActivities($cursor->toDateString(), $chunkEnd->toDateString());
-            if (($res['configured'] ?? true) === false) {
+            // A failed call has no rows either: that is "unknown", not "nobody worked".
+            $failed = isset($res['error']) || (empty($res['activities']) && ($res['debug']['strategy_0_activities_daily']['status'] ?? 200) >= 400);
+            if (($res['configured'] ?? true) === false || $failed) {
                 return null;
             }
             foreach ($res['activities'] ?? [] as $act) {
