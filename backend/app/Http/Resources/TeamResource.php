@@ -23,6 +23,12 @@ class TeamResource extends JsonResource
                     'profile_photo_path' => $this->teamLead->profile_photo_path ? request()->getSchemeAndHttpHost() . '/api/photos/' . str_replace('\\', '/', $this->teamLead->profile_photo_path) : null,
                 ];
             }),
+            'secondary_leads' => $this->whenLoaded('secondaryLeads', fn () => $this->secondaryLeads->map(fn ($u) => [
+                'id' => $u->id,
+                'first_name' => $u->first_name,
+                'last_name' => $u->last_name,
+                'profile_photo_path' => $u->profilePhotoUrl(),
+            ])),
             'members_count' => $this->whenCounted('members'),
             'members' => $this->whenLoaded('members', function () {
                 return EmployeeResource::collection($this->members);

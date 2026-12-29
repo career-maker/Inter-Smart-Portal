@@ -313,7 +313,13 @@ class ReportController extends Controller
     {
         $employeesQuery = User::select('id', 'first_name', 'last_name', 'employee_code')
             ->where('status', 'Active');
-        $this->scopeUsersToActor($employeesQuery, $request->user());
+        $actor = $request->user();
+        $this->scopeUsersToActor($employeesQuery, $actor);
+        if (!$this->seesWholeCompany($actor) && !$actor->hasRole('Team Lead')) {
+            $watched = $actor->watchedTeamIds();
+            abort_unless($watched, 403, 'You may only view your own data.');
+            $employeesQuery->where(fn ($q) => $q->where('id', $actor->id)->orWhereIn('team_id', $watched));
+        }
         $employees = $employeesQuery
             ->orderBy('first_name')
             ->get()
@@ -357,9 +363,9 @@ class ReportController extends Controller
                 ->orderBy('first_name');
             $actor = $request->user();
             $this->scopeUsersToActor($query, $actor);
-            // Plain employees may only see their own attendance row.
+            // Plain employees see their own attendance row, secondary leads also their teams.
             if (!$this->seesWholeCompany($actor) && !$actor->hasRole('Team Lead')) {
-                $query->where('id', $actor->id);
+                $query->where(fn ($q) => $q->where('id', $actor->id)->orWhereIn('team_id', $actor->watchedTeamIds()));
             }
 
             if ($request->filled('user_id')) {

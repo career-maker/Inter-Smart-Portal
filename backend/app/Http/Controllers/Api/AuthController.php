@@ -95,6 +95,7 @@ class AuthController extends Controller
                 'role' => $user->primaryRoleName(),
                 'permissions' => $user->getAllPermissions()->pluck('name'),
                 'profile_photo_path' => $user->profilePhotoUrl(),
+                'is_secondary_lead' => (bool) $user->secondaryTeamIds(),
                 'is_approver' => \App\Services\ApprovalRoutingService::isUserAnyApprover($user),
                 'ui_sounds_off' => (bool) $user->ui_sounds_off,
             ]
@@ -126,6 +127,7 @@ class AuthController extends Controller
                 'role' => $user->primaryRoleName(),
                 'permissions' => $user->getAllPermissions()->pluck('name'),
                 'profile_photo_path' => $user->profilePhotoUrl(),
+                'is_secondary_lead' => (bool) $user->secondaryTeamIds(),
                 'is_approver' => \App\Services\ApprovalRoutingService::isUserAnyApprover($user),
                 'ui_sounds_off' => (bool) $user->ui_sounds_off,
             ]

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\AttendanceBreak;
 use App\Models\BiometricEvent;
-use App\Models\Team;
 use App\Models\User;
 use App\Http\Resources\AttendanceResource;
 use App\Http\Resources\AttendanceBreakResource;
@@ -402,21 +401,11 @@ class AttendanceController extends Controller
         $user  = $request->user();
         $query = Attendance::with(['breaks', 'user']);
 
-        if ($user->hasRole('Employee')) {
-            // Own records only
-            $query->where('user_id', $user->id);
+        if ($user->hasRole('Employee') || $user->hasRole('Team Lead')) {
+            // Own records + records of employees in teams they lead (primary or secondary)
+            $teamMemberIds = User::whereIn('team_id', $user->watchedTeamIds())->pluck('id')->all();
 
-        } elseif ($user->hasRole('Team Lead')) {
-            // Own records + records of employees in teams they actually lead
-            $ledTeamMemberIds = Team::where('team_lead_id', $user->id)
-                ->with('members')
-                ->get()
-                ->flatMap(fn($team) => $team->members->pluck('id'))
-                ->unique()
-                ->values()
-                ->toArray();
-
-            $query->whereIn('user_id', array_merge([$user->id], $ledTeamMemberIds));
+            $query->whereIn('user_id', array_merge([$user->id], $teamMemberIds));
 
         }
         // HR / Admin / Super Admin: no additional scope – see all records
@@ -463,7 +452,9 @@ class AttendanceController extends Controller
 
         // ── Authorization ───────────────────────────────────────────────────
         if ((int) $targetId !== $authUser->id) {
-            if ($authUser->hasRole('Employee')) {
+            // An employee who is a secondary lead may open the people of those teams.
+            if ($authUser->hasRole('Employee')
+                && !in_array((int) User::whereKey($targetId)->value('team_id'), $authUser->watchedTeamIds(), true)) {
                 abort(403, 'Employees may only view their own attendance details.');
             }
 

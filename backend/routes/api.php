@@ -87,7 +87,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
             Route::get('employees', [\App\Http\Controllers\Api\ReportController::class, 'employees']);
             Route::get('leaves', [\App\Http\Controllers\Api\ReportController::class, 'leaves']);
             Route::get('leave-balances', [\App\Http\Controllers\Api\ReportController::class, 'leaveBalances']);
-            Route::get('employee-list', [\App\Http\Controllers\Api\ReportController::class, 'allEmployeesForFilter']);
         });
     });
 
@@ -200,6 +199,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Attendance Routes
     // Open to every signed-in user; ReportController::attendanceSummary limits Employees to their own row
     // and Team Leads to their teams (attendance history for all roles, 25 Nov 2026).
+    Route::get('reports/employee-list', [\App\Http\Controllers\Api\ReportController::class, 'allEmployeesForFilter']);
     Route::get('reports/attendance-summary', [\App\Http\Controllers\Api\ReportController::class, 'attendanceSummary']);
     Route::middleware('role:Super Admin')->get('reports/daily-attendance', [\App\Http\Controllers\Api\DailyAttendanceReportController::class, 'index']);
     // Progress report card: access checked in the controller (Super Admin, progress_report_any, Team Lead for own team).

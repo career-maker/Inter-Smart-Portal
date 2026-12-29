@@ -391,6 +391,8 @@ class DashboardController extends Controller
 
         $isTeamLead = $user->hasRole('Team Lead') || \App\Models\Team::where('team_lead_id', $user->id)->exists();
 
+        $responseData['widgets']['teams'] = $user->hasRole('Super Admin') ? [] : $this->teamWidgets($user, $isTeamLead, $todayStr);
+
         if ($user->hasRole('Super Admin') || $isTeamLead) {
             $totalEmployees = User::where('status', 'Active')->count();
             $yesterdayStr = Carbon::yesterday()->toDateString();
@@ -524,123 +526,13 @@ class DashboardController extends Controller
                     $pendingGlobalRequests = 0;
                 }
             } elseif ($isTeamLead) {
-                try {
-                    $teamId = $user->team_id;
-
-                    // Fallback: if team_id not set, check if user is a team lead
-                    if (!$teamId) {
-                        $ownTeam = \App\Models\Team::where('team_lead_id', $user->id)->first();
-                        $teamId = $ownTeam?->id;
-                    }
-
-                    if (!$teamId) {
-                        \Log::warning('Team Lead has no team_id or team assigned', ['user_id' => $user->id]);
-                        $pendingGlobalRequests = 0;
-                        $responseData['widgets']['pending_approvals'] = [];
-                        $responseData['widgets']['team_members'] = [];
-                    } else {
-                        $pendingLeaves = LeaveRequest::whereHas('user', fn($q) => $q->where('team_id', $teamId))
-                            ->where('tl_status', 'Pending')
-                            ->where('status', 'Pending')->count();
-                        $pendingWfh = \App\Models\WfhRequest::whereHas('user', fn($q) => $q->where('team_id', $teamId))
-                            ->where('tl_status', 'Pending')
-                            ->where('status', 'Pending')->count();
-                        $pendingGlobalRequests = $pendingLeaves + $pendingWfh;
-
-                        // Fetch pending approvals for Team Lead
-                        $pendingApprovalsData = LeaveRequest::with('user:id,first_name,last_name', 'leaveType:id,name')
-                            ->whereHas('user', fn($q) => $q->where('team_id', $teamId))
-                            ->where('tl_status', 'Pending')
-                            ->where('status', 'Pending')
-                            ->orderBy('created_at', 'desc')
-                            ->take(5)
-                            ->get()
-                            ->map(function($req) {
-                                return [
-                                    'id' => $req->id,
-                                    'employee_name' => $req->user->first_name . ' ' . $req->user->last_name,
-                                    'leave_type' => $req->leaveType?->name ?? 'Leave',
-                                    'start_date' => $req->start_date,
-                                    'end_date' => $req->end_date,
-                                    'days' => (int)$req->days
-                                ];
-                            });
-
-                        // Fetch team members. Status lookups are done once for the whole team (audit M-07: it used to run ~4 queries per member).
-                        $teamUserIds = User::where('team_id', $teamId)->where('status', 'Active')->pluck('id');
-                        $checkedInIds = \App\Models\Attendance::whereIn('user_id', $teamUserIds)
-                            ->where('date', $todayStr)->whereNotNull('check_in_time')->pluck('user_id')->flip();
-                        $punchedInIds = \App\Models\BiometricEvent::whereIn('user_id', $teamUserIds)
-                            ->whereDate('local_punch_time', $todayStr)->where('direction', 'in')->pluck('user_id')->flip();
-                        $onLeaveIds = collect();
-                        $onWfhIds = collect();
-                        foreach (LeaveRequest::whereIn('user_id', $teamUserIds)->where('status', 'Approved')
-                            ->where('start_date', '<=', $todayStr)->where('end_date', '>=', $todayStr)
-                            ->with('leaveType:id,name')->get() as $lr) {
-                            $typeName = $lr->leaveType?->name;
-                            if ($typeName === null) {
-                                continue;
-                            }
-                            if (stripos($typeName, 'Work From Home') !== false || stripos($typeName, 'WFH') !== false) {
-                                $onWfhIds->put($lr->user_id, true);
-                            } else {
-                                $onLeaveIds->put($lr->user_id, true);
-                            }
-                        }
-
-                        $teamMembers = User::where('team_id', $teamId)
-                            ->where('status', 'Active')
-                            ->get(['id', 'first_name', 'last_name', 'employee_code', 'designation', 'profile_photo_path'])
-                            ->map(function($member) use ($checkedInIds, $punchedInIds, $onLeaveIds, $onWfhIds) {
-                                $hasCheckIn = $checkedInIds->has($member->id) || $punchedInIds->has($member->id);
-                                $isOnLeave = $onLeaveIds->has($member->id);
-                                $isWfh = $onWfhIds->has($member->id);
-
-                                $status = 'Not Checked In';
-                                if ($isOnLeave) {
-                                    $status = 'On Leave';
-                                } elseif ($isWfh) {
-                                    $status = 'WFH';
-                                } elseif ($hasCheckIn) {
-                                    $status = 'Present';
-                                }
-
-                                return [
-                                    'id' => $member->id,
-                                    'name' => $member->first_name . ' ' . $member->last_name,
-                                    'first_name' => $member->first_name,
-                                    'last_name' => $member->last_name,
-                                    'employee_code' => $member->employee_code,
-                                    'designation' => $member->designation,
-                                    'profile_photo_path' => $member->profilePhotoUrl(),
-                                    'status' => $status,
-                                    'checked_in' => $hasCheckIn,
-                                ];
-                            });
-
-                        $responseData['widgets']['pending_approvals'] = $pendingApprovalsData;
-                        $responseData['widgets']['team_members'] = $teamMembers;
-
-                        \Log::info('Team Lead dashboard data loaded', [
-                            'user_id' => $user->id,
-                            'team_id' => $teamId,
-                            'pending_approvals_count' => count($pendingApprovalsData),
-                            'team_members_count' => count($teamMembers)
-                        ]);
-                    }
-                } catch (\Exception $e) {
-                    \Log::error('Team Lead dashboard error: ' . $e->getMessage(), [
-                        'user_id' => $user->id,
-                        'team_id' => $teamId,
-                        'exception' => $e,
-                        'trace' => $e->getTraceAsString()
-                    ]);
-                    $pendingGlobalRequests = 0;
-                    $responseData['widgets']['pending_approvals'] = [];
-                    $responseData['widgets']['team_members'] = [];
-                }
+                $primary = collect($responseData['widgets']['teams'])->where('is_primary', true);
+                $pendingGlobalRequests = $primary->sum('pending_count');
+                $first = $primary->firstWhere('id', $user->team_id) ?? $primary->first();
+                $responseData['widgets']['pending_approvals'] = $first['pending_approvals'] ?? [];
+                $responseData['widgets']['team_members'] = $first['team_members'] ?? [];
             }
-            
+
             // Global Activity Feed (optimized with LIMIT)
             $twoDaysAgo = \Carbon\Carbon::today('Asia/Kolkata')->subDays(2);
 
@@ -820,5 +712,80 @@ class DashboardController extends Controller
         );
 
         return response()->json($paginatedItems);
+    }
+
+    /**
+     * Today's status and open requests of every team the person leads. Primary teams come first; the own team counts
+     * as primary for a Team Lead. Secondary teams are for information: someone else decides their requests.
+     */
+    private function teamWidgets(User $user, bool $isTeamLead, string $today): array
+    {
+        $secondary = $user->secondaryTeamIds();
+        $ids = $user->watchedTeamIds();
+        if ($isTeamLead && $user->team_id) {
+            $ids[] = (int) $user->team_id;
+        }
+        if (!$ids) {
+            return [];
+        }
+
+        $members = User::whereIn('team_id', $ids)->where('status', 'Active')->orderBy('first_name')
+            ->get(['id', 'team_id', 'first_name', 'last_name', 'employee_code', 'designation', 'profile_photo_path']);
+        $userIds = $members->pluck('id');
+        $in = \App\Models\Attendance::whereIn('user_id', $userIds)->where('date', $today)->whereNotNull('check_in_time')->pluck('user_id')
+            ->merge(\App\Models\BiometricEvent::whereIn('user_id', $userIds)->whereDate('local_punch_time', $today)->where('direction', 'in')->pluck('user_id'))
+            ->flip();
+        $status = [];
+        foreach (LeaveRequest::with('leaveType:id,name')->whereIn('user_id', $userIds)->where('status', 'Approved')
+            ->where('start_date', '<=', $today)->where('end_date', '>=', $today)->get() as $leave) {
+            $status[$leave->user_id] = preg_match('/wfh|work from home/i', $leave->leaveType->name ?? '') ? 'WFH' : 'On Leave';
+        }
+        foreach (\App\Models\WfhRequest::whereIn('user_id', $userIds)->where('status', 'Approved')
+            ->where(fn ($q) => $q->where(fn ($r) => $r->whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today))
+                ->orWhereDate('wfh_date', $today))->pluck('user_id') as $id) {
+            $status[$id] ??= 'WFH';
+        }
+
+        $row = fn ($r, string $type) => [
+            'id' => $r->id,
+            'user_id' => $r->user_id,
+            'employee_name' => trim("{$r->user->first_name} {$r->user->last_name}"),
+            'leave_type' => $type,
+            'start_date' => $r->start_date ?? $r->wfh_date,
+            'end_date' => $r->end_date ?? $r->wfh_date ?? $r->start_date,
+            'created_at' => $r->created_at,
+        ];
+        $open = fn ($query) => $query->with('user:id,first_name,last_name')->whereIn('user_id', $userIds)
+            ->where('tl_status', 'Pending')->where('status', 'Pending')->latest()->get();
+        $pending = $open(LeaveRequest::with('leaveType:id,name'))->map(fn ($r) => $row($r, $r->leaveType->name ?? 'Leave') + ['kind' => 'leave', 'days' => (float) $r->days])
+            ->concat($open(\App\Models\WfhRequest::query())->map(fn ($r) => $row($r, 'Work from home') + ['kind' => 'wfh', 'days' => (float) $r->days_count]))
+            ->sortByDesc('created_at');
+
+        return \App\Models\Team::with('teamLead:id,first_name,last_name')->whereIn('id', $ids)->orderBy('name')->get()
+            ->map(function ($team) use ($user, $secondary, $members, $in, $status, $pending) {
+                $mine = $members->where('team_id', $team->id);
+                $waiting = $pending->whereIn('user_id', $mine->pluck('id')->all());
+
+                return [
+                    'id' => $team->id,
+                    'name' => $team->name,
+                    'is_primary' => (int) $team->team_lead_id === $user->id || !in_array($team->id, $secondary, true),
+                    'team_lead' => $team->teamLead ? trim("{$team->teamLead->first_name} {$team->teamLead->last_name}") : null,
+                    'pending_count' => $waiting->count(),
+                    'pending_approvals' => $waiting->take(5)->values(),
+                    'team_members' => $mine->map(fn ($m) => [
+                        'id' => $m->id,
+                        'name' => "{$m->first_name} {$m->last_name}",
+                        'first_name' => $m->first_name,
+                        'last_name' => $m->last_name,
+                        'employee_code' => $m->employee_code,
+                        'designation' => $m->designation,
+                        'profile_photo_path' => $m->profilePhotoUrl(),
+                        'status' => $status[$m->id] ?? ($in->has($m->id) ? 'Present' : 'Not Checked In'),
+                        'checked_in' => $in->has($m->id),
+                    ])->values(),
+                ];
+            })
+            ->sortByDesc('is_primary')->values()->all();
     }
 }

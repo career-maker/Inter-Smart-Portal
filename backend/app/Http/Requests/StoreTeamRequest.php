@@ -17,6 +17,8 @@ class StoreTeamRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'unique:teams,name'],
             'description' => ['nullable', 'string'],
             'team_lead_id' => ['nullable', 'exists:users,id'],
+            'secondary_lead_ids' => ['sometimes', 'array'],
+            'secondary_lead_ids.*' => ['integer', 'exists:users,id'],
         ];
     }
 }

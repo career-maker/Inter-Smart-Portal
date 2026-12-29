@@ -85,16 +85,22 @@ class ProjectTaskController extends Controller
                 || strtolower($user->role ?? '') === 'team lead'
                 || \App\Models\Team::where('team_lead_id', $user->id)->exists();
 
-            $userTeamId = $user->team_id ?: \App\Models\Team::where('team_lead_id', $user->id)->value('id');
+            // Every team the person leads (primary or secondary), plus their own team for a Team Lead.
+            $userTeamIds = $user->watchedTeamIds();
+            if ($isTeamLead && $user->team_id) {
+                $userTeamIds[] = $user->team_id;
+            }
 
-            if ($userTeamId && $isTeamLead) {
-                $query->where(function ($q) use ($userTeamId, $user) {
-                    $q->where('team_id', $userTeamId)
-                      ->orWhereHas('assignees', fn ($a) => $a->where('users.team_id', $userTeamId)->orWhere('users.id', $user->id));
+            if ($userTeamIds && $isTeamLead) {
+                $query->where(function ($q) use ($userTeamIds, $user) {
+                    $q->whereIn('team_id', $userTeamIds)
+                      ->orWhereHas('assignees', fn ($a) => $a->whereIn('users.team_id', $userTeamIds)->orWhere('users.id', $user->id));
                 });
             } else {
-                $query->where(function ($q) use ($user) {
-                    $q->whereHas('assignees', fn ($a) => $a->where('users.id', $user->id))
+                $query->where(function ($q) use ($user, $userTeamIds) {
+                    $q->whereIn('team_id', $userTeamIds)
+                      ->orWhereHas('assignees', fn ($a) => $a->whereIn('users.team_id', $userTeamIds))
+                      ->orWhereHas('assignees', fn ($a) => $a->where('users.id', $user->id))
                       ->orWhere('coordinator_id', $user->id)
                       ->orWhereHas('project', function ($p) use ($user) {
                           $p->where('project_coordinator_id', $user->id)
@@ -678,6 +684,9 @@ class ProjectTaskController extends Controller
         $isTeamLead = $user->hasRole('Team Lead')
             || in_array(strtolower($user->role ?? ''), ['team lead'], true)
             || Team::where('team_lead_id', $user->id)->exists();
+        // A secondary lead reads the reports of the teams they were given, not of their own team.
+        $ownTeamId = $isTeamLead ? $user->team_id : null;
+        $isTeamLead = $isTeamLead || $user->secondaryTeamIds();
         $isEmployee = !$isSuperAdmin && !$isAdmin && !$isTeamLead;
 
         $date = $request->input('date') ?: now()->toDateString();
@@ -707,9 +716,9 @@ class ProjectTaskController extends Controller
         } elseif ($reportType === 'individual_member') {
             $targetUserId = (int) $request->input('user_id');
             if ($isTeamLead && !$isSuperAdmin && !$isAdmin) {
-                $ledTeamIds = Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
-                if ($user->team_id) {
-                    $ledTeamIds[] = $user->team_id;
+                $ledTeamIds = $user->watchedTeamIds();
+                if ($ownTeamId) {
+                    $ledTeamIds[] = $ownTeamId;
                 }
                 $targetUser = null;
                 if ($targetUserId > 0) {
@@ -732,10 +741,10 @@ class ProjectTaskController extends Controller
             // Team level report: full_team_daily, tomorrow_team, full_tracker
             $teamId = (int) $request->input('team_id');
             if ($isTeamLead && !$isSuperAdmin && !$isAdmin) {
-                $ledTeams = Team::where('team_lead_id', $user->id)->get();
+                $ledTeams = Team::whereIn('id', $user->watchedTeamIds())->get()->sortByDesc(fn ($t) => (int) $t->team_lead_id === $user->id);
                 $ledTeamIds = $ledTeams->pluck('id')->toArray();
-                if ($user->team_id && !in_array($user->team_id, $ledTeamIds)) {
-                    $ledTeamIds[] = $user->team_id;
+                if ($ownTeamId && !in_array($ownTeamId, $ledTeamIds)) {
+                    $ledTeamIds[] = $ownTeamId;
                 }
 
                 if ($teamId && in_array($teamId, $ledTeamIds, true)) {
@@ -766,9 +775,9 @@ class ProjectTaskController extends Controller
         $selectableMembers = $members;
         if ($reportType === 'individual_member' && !$isEmployee) {
             if ($isTeamLead && !$isSuperAdmin && !$isAdmin) {
-                $pickTeamIds = Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
-                if ($user->team_id) {
-                    $pickTeamIds[] = $user->team_id;
+                $pickTeamIds = $user->watchedTeamIds();
+                if ($ownTeamId) {
+                    $pickTeamIds[] = $ownTeamId;
                 }
             } else {
                 $pickTeamId = (int) $request->input('team_id') ?: ($selectedTeam?->id);
@@ -971,9 +980,9 @@ class ProjectTaskController extends Controller
         if ($isSuperAdmin || $isAdmin) {
             $availableTeams = Team::select('id', 'name', 'code')->get();
         } elseif ($isTeamLead) {
-            $ledTeamIds = Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
-            if ($user->team_id) {
-                $ledTeamIds[] = $user->team_id;
+            $ledTeamIds = $user->watchedTeamIds();
+            if ($ownTeamId) {
+                $ledTeamIds[] = $ownTeamId;
             }
             $availableTeams = Team::whereIn('id', array_unique($ledTeamIds))->select('id', 'name', 'code')->get();
         }

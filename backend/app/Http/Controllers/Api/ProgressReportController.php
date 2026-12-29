@@ -174,8 +174,8 @@ class ProgressReportController extends Controller
         if ($this->isSuperAdmin($user) || CustomTeamPermission::userHasPermission($user, 'progress_report_any')) {
             return $query;
         }
-        $ledTeamIds = Team::where('team_lead_id', $user->id)->pluck('id');
-        if ($ledTeamIds->isEmpty()) {
+        $ledTeamIds = $user->watchedTeamIds();
+        if (!$ledTeamIds) {
             return null;
         }
 

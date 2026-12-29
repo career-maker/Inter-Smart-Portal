@@ -20,6 +20,8 @@ class UpdateTeamRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', Rule::unique('teams')->ignore($teamId)],
             'description' => ['nullable', 'string'],
             'team_lead_id' => ['nullable', 'exists:users,id'],
+            'secondary_lead_ids' => ['sometimes', 'array'],
+            'secondary_lead_ids.*' => ['integer', 'exists:users,id'],
         ];
     }
 }

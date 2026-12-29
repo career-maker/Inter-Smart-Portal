@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Concerns;
 
-use App\Models\Team;
 use App\Models\User;
 
 /**
@@ -16,10 +15,10 @@ trait ScopesToActorTeams
         return (bool) $user?->hasAnyRole(['Super Admin', 'Admin', 'HR']);
     }
 
-    /** @return int[] team ids the user leads or belongs to */
+    /** @return int[] team ids the user leads (also as secondary lead) or belongs to */
     protected function actorTeamIds(User $user): array
     {
-        $ids = Team::where('team_lead_id', $user->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $ids = $user->watchedTeamIds();
         if ($user->team_id) {
             $ids[] = (int) $user->team_id;
         }

@@ -76,15 +76,19 @@ class CalendarController extends Controller
             $curr->addDay();
         }
 
-        // Whose leave/WFH to show: the user, plus active team members when the user is a Team Lead
+        // Whose leave/WFH to show: the user, plus the active members of every team the user leads (primary or secondary)
         $teamName = null;
         $memberIds = [];
         $isTeamLead = $user->hasRole('Team Lead') || Team::where('team_lead_id', $user->id)->exists();
-        if ($isTeamLead) {
-            $teamId = $user->team_id ?: Team::where('team_lead_id', $user->id)->value('id');
-            if ($teamId) {
-                $teamName = Team::where('id', $teamId)->value('name');
-                $memberIds = User::where('team_id', $teamId)
+        $teamIds = $user->watchedTeamIds();
+        if ($isTeamLead && $user->team_id) {
+            $teamIds[] = $user->team_id;
+        }
+        if ($teamIds) {
+            $teams = Team::whereIn('id', $teamIds)->orderBy('name')->pluck('name', 'id');
+            if ($teams->isNotEmpty()) {
+                $teamName = $teams->implode(', ');
+                $memberIds = User::whereIn('team_id', $teams->keys())
                     ->where('status', 'Active')
                     ->where('id', '!=', $user->id)
                     ->pluck('id')
@@ -149,7 +153,7 @@ class CalendarController extends Controller
         return response()->json([
             'data' => $events,
             'meta' => [
-                'is_team_view' => $isTeamLead && !empty($memberIds),
+                'is_team_view' => !empty($memberIds),
                 'team_name' => $teamName,
                 'member_count' => count($memberIds),
             ],

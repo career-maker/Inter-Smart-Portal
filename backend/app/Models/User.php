@@ -23,6 +23,21 @@ class User extends Authenticatable
         return $this->belongsTo(Team::class);
     }
 
+    /** Teams where this person is a secondary lead: view only, never approval or management rights. */
+    public function secondaryTeamIds(): array
+    {
+        return \Illuminate\Support\Facades\DB::table('team_secondary_leads')->where('user_id', $this->id)
+            ->pluck('team_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** Teams whose data this person may see as a primary or secondary lead. Use for reading only. */
+    public function watchedTeamIds(): array
+    {
+        $led = \App\Models\Team::where('team_lead_id', $this->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        return array_values(array_unique([...$led, ...$this->secondaryTeamIds()]));
+    }
+
     public function teamLead(): ?User
     {
         // 1. Check if user has delegated custom approvers (from EmailSetting)

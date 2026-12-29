@@ -149,7 +149,7 @@ class TeamPermissionController extends Controller
         $isSuperAdmin = $user->hasRole('Super Admin') || strtolower($user->role ?? '') === 'super admin';
 
         return response()->json([
-            'permissions' => $permissions,
+            'permissions' => $permissions + ['team_view' => (bool) $user->secondaryTeamIds()],
             'is_super_admin' => $isSuperAdmin,
             'is_approver' => (bool) ($permissions['is_approver'] ?? false),
         ]);

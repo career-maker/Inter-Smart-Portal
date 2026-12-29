@@ -14,7 +14,7 @@ class TeamController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Team::with(['teamLead', 'members'])->withCount('members');
+        $query = Team::with(['teamLead', 'members', 'secondaryLeads'])->withCount('members');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -36,7 +36,7 @@ class TeamController extends Controller
 
     public function store(StoreTeamRequest $request)
     {
-        $data = $request->validated();
+        $data = $request->safe()->except('secondary_lead_ids');
 
         // Auto-generate a unique team code from the name
         $base = strtoupper(preg_replace('/[^A-Za-z]/', '', $data['name']));
@@ -48,6 +48,7 @@ class TeamController extends Controller
         $data['code'] = $code;
 
         $team = Team::create($data);
+        $this->saveSecondaryLeads($request, $team);
 
         // Set the Team Lead's team_id to this team and assign role
         if (!empty($team->team_lead_id)) {
@@ -62,24 +63,25 @@ class TeamController extends Controller
             }
         }
 
-        return new TeamResource($team->load(['teamLead', 'members'])->loadCount('members'));
+        return new TeamResource($team->load(['teamLead', 'members', 'secondaryLeads'])->loadCount('members'));
     }
 
     public function show(Team $team)
     {
-        return new TeamResource($team->load(['teamLead', 'members'])->loadCount('members'));
+        return new TeamResource($team->load(['teamLead', 'members', 'secondaryLeads'])->loadCount('members'));
     }
 
     public function update(UpdateTeamRequest $request, Team $team)
     {
         $oldTeamLeadId = $team->team_lead_id ? (int)$team->team_lead_id : null;
-        $data = $request->validated();
+        $data = $request->safe()->except('secondary_lead_ids');
         $newTeamLeadId = isset($data['team_lead_id']) && $data['team_lead_id'] !== 'none' && $data['team_lead_id'] !== '' && !is_null($data['team_lead_id'])
             ? (int)$data['team_lead_id']
             : null;
         
         $data['team_lead_id'] = $newTeamLeadId;
         $team->update($data);
+        $this->saveSecondaryLeads($request, $team);
 
         // If Team Lead changed, update team_id and roles accordingly
         if ($newTeamLeadId !== $oldTeamLeadId) {
@@ -126,7 +128,7 @@ class TeamController extends Controller
             }
         }
 
-        return new TeamResource($team->load(['teamLead', 'members'])->loadCount('members'));
+        return new TeamResource($team->load(['teamLead', 'members', 'secondaryLeads'])->loadCount('members'));
     }
 
     public function destroy(Team $team)
@@ -151,6 +153,16 @@ class TeamController extends Controller
         }
         
         return response()->json(['message' => 'Team deleted successfully.']);
+    }
+
+    /** Left out of the request: unchanged. The primary lead is never listed as secondary too. */
+    private function saveSecondaryLeads(Request $request, Team $team): void
+    {
+        if ($request->has('secondary_lead_ids')) {
+            $team->secondaryLeads()->sync(array_diff(array_map('intval', $request->input('secondary_lead_ids') ?? []), [(int) $team->team_lead_id]));
+        } elseif ($team->team_lead_id) {
+            $team->secondaryLeads()->detach($team->team_lead_id);
+        }
     }
 
     public function syncMembers(Request $request, Team $team)

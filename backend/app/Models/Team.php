@@ -28,6 +28,11 @@ class Team extends Model
         return $this->belongsTo(User::class, 'team_lead_id');
     }
 
+    /** They see the team's data; approvals stay with teamLead unless the approval routing names them. */
+    public function secondaryLeads() {
+        return $this->belongsToMany(User::class, 'team_secondary_leads');
+    }
+
     public function members() {
         return $this->hasMany(User::class);
     }

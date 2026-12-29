@@ -148,9 +148,10 @@ class HubstaffProjectController extends Controller
         $isTeamLead = $user->hasRole('Team Lead')
             || in_array(strtolower($user->role ?? ''), ['team lead'], true)
             || \App\Models\Team::where('team_lead_id', $user->id)->exists();
+        $ledTeamIds = $user->watchedTeamIds();
 
-        // Everyone else sees only their own Hubstaff time.
-        $ownOnly = !$isSuperAdmin && !$isAdmin && !$isTeamLead;
+        // Everyone who leads no team (primary or secondary) sees only their own Hubstaff time.
+        $ownOnly = !$isSuperAdmin && !$isAdmin && !$isTeamLead && !$ledTeamIds;
 
         // Date selection
         $dateMode = $request->input('date_mode', 'single');
@@ -162,7 +163,6 @@ class HubstaffProjectController extends Controller
         // Resolve Team Scope & Security
         $allowedTeams = [];
         $selectedTeamId = null;
-        $ledTeamIds = [];
 
         if ($isSuperAdmin || $isAdmin) {
             $allowedTeams = \App\Models\Team::select('id', 'name', 'code')->get();
@@ -170,9 +170,8 @@ class HubstaffProjectController extends Controller
                 $selectedTeamId = (int) $request->input('team_id');
             }
         } elseif (!$ownOnly) {
-            // Team Lead
-            $ledTeamIds = \App\Models\Team::where('team_lead_id', $user->id)->pluck('id')->toArray();
-            if ($user->team_id && !in_array($user->team_id, $ledTeamIds)) {
+            // Team Lead (a secondary lead keeps to the teams they were given)
+            if ($isTeamLead && $user->team_id && !in_array($user->team_id, $ledTeamIds)) {
                 $ledTeamIds[] = $user->team_id;
             }
             $ledTeamIds = array_values(array_unique(array_filter($ledTeamIds)));
@@ -186,7 +185,7 @@ class HubstaffProjectController extends Controller
                 $selectedTeamId = $reqTeamId;
             } else {
                 // If Team Lead has only 1 team, set selectedTeamId to that team
-                if (count($ledTeamIds) === 1) {
+                if (count($ledTeamIds) === 1 && $ledTeamIds[0] === (int) $user->team_id) {
                     $selectedTeamId = $ledTeamIds[0];
                 } else {
                     $selectedTeamId = null; // View all led teams
@@ -335,7 +334,7 @@ class HubstaffProjectController extends Controller
                     continue;
                 }
             } elseif (!$isSuperAdmin && !$isAdmin && !empty($ledTeamIds)) {
-                if (!array_intersect($uTeams, $ledTeamIds)) {
+                if (!array_intersect($uTeams, $ledTeamIds) && ($hubstaffUserMap[$hsUid] ?? null)?->id !== $user->id) {
                     continue;
                 }
             }
@@ -664,9 +663,9 @@ class HubstaffProjectController extends Controller
         }
 
         if (!$actor->hasAnyRole(['Super Admin', 'Admin'])) {
-            $teamIds = \App\Models\Team::where('team_lead_id', $actor->id)->pluck('id');
+            $teamIds = $actor->watchedTeamIds();
             if ($actor->hasRole('Team Lead') && $actor->team_id) {
-                $teamIds->push($actor->team_id);
+                $teamIds[] = $actor->team_id;
             }
             $query->where(fn ($q) => $q->where('id', $actor->id)->orWhereIn('team_id', $teamIds));
         }
