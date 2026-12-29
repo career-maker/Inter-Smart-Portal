@@ -1,0 +1,51 @@
+/*
+ * From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/orange-newt-23
+ * MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
+ *
+ * Adapted: fluid width, dark mode, a rejected state, darker grey text for contrast, and steps that appear one after the other.
+ */
+.box { border-radius: 12px; padding: 32px; width: 100%; height: 100%; display: flex; flex-direction: column; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.steps { flex: 1; margin: 0; padding: 0; list-style: none; }
+.step { display: flex; margin-bottom: 32px; position: relative; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 140ms); }
+.step:last-child { margin-bottom: 0; }
+.line { position: absolute; left: 19px; top: 40px; bottom: -32px; width: 2px; background-color: #e2e8f0; z-index: 1; }
+.line::after { content: ""; position: absolute; inset: 0; background-color: #0f172a; transform: scaleY(0); transform-origin: top; }
+.completed .line::after { transform: none; animation: fill 0.5s ease-out backwards; animation-delay: calc(var(--i) * 140ms + 250ms); }
+.circle { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16px; z-index: 2; flex-shrink: 0; }
+.completed .circle { background-color: #0f172a; color: white; }
+.rejected .circle { background-color: #be123c; color: white; }
+.active .circle { border: 2px solid #0f172a; color: #0f172a; }
+.active .circle::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #1d4ed8; animation: ping 2.4s ease-out infinite; }
+.pending .circle { border: 2px solid #e2e8f0; color: #64748b; }
+.content { flex: 1; min-width: 0; }
+.title { font-weight: 600; margin-bottom: 4px; color: #0f172a; }
+.pending .title { color: #64748b; }
+.status { font-size: 13px; display: inline-block; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
+.completed .status { background-color: #dcfce7; color: #166534; }
+.active .status { background-color: #dbeafe; color: #1d4ed8; }
+.pending .status { background-color: #f1f5f9; color: #475569; }
+.rejected .status { background-color: #ffe4e6; color: #9f1239; }
+.time { font-size: 12px; color: #64748b; margin-top: 4px; }
+.controls { display: flex; justify-content: space-between; margin-top: 32px; }
+.controls .button { padding: 8px 16px; border-radius: 6px !important; border: 1px solid #e2e8f0 !important; background-color: white !important; color: #0f172a !important; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px; transition: transform 0.15s, opacity 0.15s; }
+.controls .primary { background-color: #0f172a !important; color: white !important; border-color: #0f172a !important; }
+.controls .button:active:not(:disabled) { transform: scale(0.97); }
+.controls .button:disabled { opacity: 0.45; cursor: not-allowed; }
+.controls .button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+
+:is(:global(.dark), :global([data-bento="dark"])) .title { color: #f1f5f9; }
+:is(:global(.dark), :global([data-bento="dark"])) :is(.pending .title, .time) { color: #a3b1c6; }
+:is(:global(.dark), :global([data-bento="dark"])) .line { background-color: #475569; }
+:is(:global(.dark), :global([data-bento="dark"])) .line::after { background-color: #f1f5f9; }
+:is(:global(.dark), :global([data-bento="dark"])) .completed .circle { background-color: #f1f5f9; color: #0f172a; }
+:is(:global(.dark), :global([data-bento="dark"])) .active .circle { border-color: #f1f5f9; color: #f1f5f9; }
+:is(:global(.dark), :global([data-bento="dark"])) .pending .circle { border-color: #475569; color: #a3b1c6; }
+:is(:global(.dark), :global([data-bento="dark"])) .controls .button { background-color: transparent !important; color: #f1f5f9 !important; border-color: #64748b !important; }
+:is(:global(.dark), :global([data-bento="dark"])) .controls .primary { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: #f1f5f9 !important; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fill { from { transform: scaleY(0); } }
+@keyframes ping { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+@media (max-width: 640px) { .box { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .step, .completed .line::after, .active .circle::after { animation: none; } }

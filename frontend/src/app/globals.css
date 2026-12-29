@@ -5624,3 +5624,9 @@ html .essl-sheet .essl-page th { font-weight: 700 !important; white-space: nowra
 /* the portal strips the last column border inside this layer; the eSSL sheet has one */
 @layer base { html .essl-sheet .essl-page table :is(th, td):last-child { border-right: 1.5px solid #000 !important; } }
 .essl-page .essl-total { margin: 6px 0 30px; padding-left: 8px; font-weight: 700; }
+
+/* Dashboard cards (marked by CardTones): soft lift on hover. Cards holding a pop-up stay put, a moved card would drag it along. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-dos-desk="1"]) main [data-dash-card] { transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s; }
+  html:not([data-dos-desk="1"]) main [data-dash-card]:hover:not(:has(.fixed, [role="dialog"])) { translate: 0 -4px; box-shadow: 0 16px 32px -14px rgb(15 23 42 / 0.28) !important; }
+}

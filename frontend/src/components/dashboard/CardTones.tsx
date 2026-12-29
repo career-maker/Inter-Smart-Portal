@@ -2,20 +2,44 @@
 
 import { useEffect } from "react";
 
-const CARD = '.dash-card, .wave-card, .premium-card, .ab-root section, :is(div, a)[class~="bg-white"][class~="rounded-md"][class~="border"]';
+const CARD = '.dash-card, .wave-card, .premium-card, .ab-root section, :is(div, a)[class~="bg-white"]:is([class~="rounded-md"], [class~="rounded-2xl"])[class~="border"]';
 const TONES = 12;
 
-/** Analytics Bento theme: numbers the dashboard cards in page order, so themes.css can give neighbours different colours. */
-export function CardTones() {
+/**
+ * Dashboard cards, in page order. Every theme: cards rise into place as they are scrolled to (hover lift is in globals.css).
+ * `tones` (Analytics Bento theme): also numbers them, so themes.css can give neighbours different colours.
+ */
+export function CardTones({ tones = false }: { tones?: boolean }) {
   useEffect(() => {
     const main = document.querySelector("main");
     if (!main) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const known = new WeakSet<Element>();
+
+    const shown = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        shown.unobserve(e.target);
+        // translate and scale as their own properties: the themes force `transform: none` on some cards
+        e.target.animate([{ opacity: 0, translate: "0 22px", scale: "0.97" }, { opacity: 1, translate: "0 0", scale: "1" }],
+          { duration: 520, delay: i * 70, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+      });
+    });
+
     const paint = () => {
       let n = 0;
       main.querySelectorAll<HTMLElement>(CARD).forEach((el) => {
         // only whole cards: nothing nested in another card, the welcome banner or a pop-up
-        if (el.parentElement?.closest(`${CARD}, #welcome-hero-banner, #welcome-hero-banner-admin, [role="dialog"], .fixed`)) return el.removeAttribute("data-tone");
-        el.setAttribute("data-tone", String((n++ % TONES) + 1));
+        if (el.parentElement?.closest(`${CARD}, #welcome-hero-banner, #welcome-hero-banner-admin, [role="dialog"], .fixed`)) {
+          el.removeAttribute("data-tone");
+          el.removeAttribute("data-dash-card");
+          return;
+        }
+        el.setAttribute("data-dash-card", "");
+        if (tones) el.setAttribute("data-tone", String((n++ % TONES) + 1));
+        if (!still && !known.has(el)) {
+          known.add(el);
+          shown.observe(el);
+        }
       });
     };
     paint();
@@ -24,8 +48,12 @@ export function CardTones() {
     seen.observe(main, { childList: true, subtree: true });
     return () => {
       seen.disconnect();
-      main.querySelectorAll("[data-tone]").forEach((el) => el.removeAttribute("data-tone"));
+      shown.disconnect();
+      main.querySelectorAll("[data-tone], [data-dash-card]").forEach((el) => {
+        el.removeAttribute("data-tone");
+        el.removeAttribute("data-dash-card");
+      });
     };
-  }, []);
+  }, [tones]);
   return null;
 }

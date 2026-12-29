@@ -128,7 +128,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
 
   return (
     <div className="flex items-center gap-4 sm:gap-6">
-      <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32">
+      <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32 @2xl:h-36 @2xl:w-36">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -180,7 +180,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
   );
 }
 
-const CARD = "wave-card rounded-md border border-slate-200 bg-white p-5 dark:border-slate-700/60 dark:bg-slate-800 sm:p-6";
+const CARD = "wave-card @container flex h-full flex-col rounded-md border border-slate-200 bg-white p-5 dark:border-slate-700/60 dark:bg-slate-800 sm:p-6";
 
 /** One person's completed and remaining mandatory hours for the day, week and month. */
 export function WorkTargetCard({ userId, name, date }: { userId?: number; name?: string; date?: string }) {
@@ -192,7 +192,7 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
     return (
       <div role="status" aria-label="Loading hours" className={`${CARD} motion-safe:animate-pulse`}>
         <div className="h-5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="my-auto grid gap-6 pt-6 @2xl:grid-cols-2">
           {[0, 1].map((i) => (
             <div key={i} className="flex items-center gap-6">
               <div className="h-28 w-28 shrink-0 rounded-full bg-slate-200 dark:bg-slate-700 sm:h-32 sm:w-32" />
@@ -232,12 +232,12 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
           ))}
         </div>
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="my-auto grid gap-6 pt-6 @2xl:grid-cols-2">
         <HoursPanel label="Hubstaff time" colors={["#38bdf8", "#4f46e5"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has}
           unavailable={row.hubstaff_linked === false ? "No Hubstaff account is linked." : "Hubstaff time is not available right now. Try again in a few minutes."} />
         <HoursPanel label="Floor time (ESSL)" colors={["#f0abfc", "#9333ea"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" />
       </div>
-      <p className="mt-5 text-xs text-slate-500 dark:text-slate-400">
+      <p className="pt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.
       </p>
     </section>

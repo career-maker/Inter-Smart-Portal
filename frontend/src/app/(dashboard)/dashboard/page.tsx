@@ -50,6 +50,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
 import { CardTones } from "@/components/dashboard/CardTones";
+import { RequestStepper } from "@/components/dashboard/RequestStepper";
 import { WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
@@ -352,7 +353,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      {customizationSettings?.ui_theme === "analytics-bento" && <CardTones />}
+      <CardTones tones={customizationSettings?.ui_theme === "analytics-bento"} />
       {/* ─────────────────────────────────────────────────────────────────────────────
           WELCOME HERO BANNER (TOP OF DASHBOARD FOR ALL USERS)
       ───────────────────────────────────────────────────────────────────────────── */}
@@ -588,7 +589,12 @@ Upcoming Celebration
       */}
       <div className="space-y-6">
         
-        <WorkTargetCard />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            <WorkTargetCard />
+          </div>
+          <RequestStepper requests={data.widgets?.my_requests ?? []} />
+        </div>
 
         {teams.length > 1 && (
           <div className="flex flex-wrap items-center gap-3">
@@ -1641,7 +1647,8 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       </div>
       )}
 
-      {customizationSettings?.ui_theme === "analytics-bento" && <><CardTones /><AttendanceAnalytics /></>}
+      <CardTones tones={customizationSettings?.ui_theme === "analytics-bento"} />
+      {customizationSettings?.ui_theme === "analytics-bento" && <AttendanceAnalytics />}
 
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
