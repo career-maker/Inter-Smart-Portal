@@ -6,7 +6,7 @@ use App\Models\Attendance;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\WfhRequest;
-use App\Services\HubstaffService;
+use App\Services\ProjectManagement\HubstaffService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -65,6 +65,12 @@ class HubstaffDailyReportTest extends TestCase
         $floor = fn ($team, $u) => collect($byTeam[$team]['members'])->firstWhere('user_id', $u->id)['floor_time'];
         $this->assertSame('W1', $floor('QA', $morning));
         $this->assertSame('W2', $floor('WEB', $afternoon));
+
+        // Today's report reads live punches (29 Dec 2026: it crashed for today only).
+        $today = now('Asia/Kolkata')->toDateString();
+        Attendance::create(['user_id' => $lead->id, 'date' => $today, 'check_in_time' => now(), 'total_working_minutes' => 120]);
+        $live = $this->getJson("/api/hubstaff/daily-report?date=$today", $token)->assertOk()->json('departments');
+        $this->assertSame('2:00:00', collect(collect($live)->firstWhere('name', 'QA')['members'])->firstWhere('user_id', $lead->id)['floor_time']);
 
         // Analytics: lead counts under both teams, ESSL floor time is returned.
         $users = $this->getJson("/api/hubstaff/analytics?date=$date&team_id={$web->id}", $token)->assertOk()->json('users');

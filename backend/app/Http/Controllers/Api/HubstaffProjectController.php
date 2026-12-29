@@ -782,7 +782,7 @@ class HubstaffProjectController extends Controller
         $timeline = app(\App\Services\BiometricTimelineService::class);
 
         $processTeam = function ($teamName, $teamCode, $members) use (
-            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount, $isToday, $timeline
+            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount, $isToday, $timeline, $date
         ) {
             $membersData = [];
             $sumFloorSeconds = 0;
