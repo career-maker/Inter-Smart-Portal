@@ -49,6 +49,7 @@ import { DotLottiePlayer } from "@dotlottie/react-player";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
+import { CardTones } from "@/components/dashboard/CardTones";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -346,6 +347,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
+      {customizationSettings?.ui_theme === "analytics-bento" && <CardTones />}
       {/* ─────────────────────────────────────────────────────────────────────────────
           WELCOME HERO BANNER (TOP OF DASHBOARD FOR ALL USERS)
       ───────────────────────────────────────────────────────────────────────────── */}
@@ -531,7 +533,7 @@ export default function DashboardPage() {
 
       {/* Employee Dashboard: Upcoming Holidays Banner */}
       {user?.role === "Employee" && data?.widgets?.upcoming_holidays && data.widgets.upcoming_holidays.length > 0 && (
-        <div className="bg-rose-50 dark:bg-rose-950/20 border border-rose-200/90 dark:border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 animate-slideDown mb-6 shadow-xs">
+        <div className="dash-card bg-rose-50 dark:bg-rose-950/20 border border-rose-200/90 dark:border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 animate-slideDown mb-6 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
               <p className="text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
@@ -1602,7 +1604,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       </div>
       )}
 
-      {customizationSettings?.ui_theme === "analytics-bento" && <AttendanceAnalytics />}
+      {customizationSettings?.ui_theme === "analytics-bento" && <><CardTones /><AttendanceAnalytics /></>}
 
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
