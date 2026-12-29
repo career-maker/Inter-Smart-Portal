@@ -143,7 +143,7 @@ export function PlannerHolidayCalendar({ date, setDate, holidays, overrides, peo
               return (
                 <div key={d.key} className={`group/day relative min-w-0 px-1 py-2.5 sm:px-2 ${i > 6 ? "border-t border-[var(--dl-line)]" : ""} ${month ? "min-h-[64px] sm:min-h-[104px]" : "min-h-[64px] sm:min-h-[320px]"}`}>
                   <div className="flex items-center justify-between max-sm:justify-center">
-                    <span aria-current={now ? "date" : undefined} className={`flex h-7 items-center text-[15px] font-semibold tabular-nums ${now ? "dl-on w-7 justify-center rounded-full" : d.holiday ? "text-[var(--dl-red)]" : d.off || out ? "text-[var(--dl-mute)]" : "text-[var(--dl-ink)]"}`}>{format(day, "d")}</span>
+                    <span aria-current={now ? "date" : undefined} className={`flex h-7 items-center text-[15px] font-semibold ${now ? "dl-on w-7 justify-center rounded-full" : d.holiday ? "text-[var(--dl-red)]" : d.off || out ? "text-[var(--dl-mute)]" : "text-[var(--dl-ink)]"}`}>{format(day, "d")}</span>
                     {canEdit && !out && (
                       <span className="flex gap-1 max-sm:hidden">
                         <button type="button" onClick={() => onAdd(d.key)} title="Add holiday" aria-label={`Add holiday on ${format(day, "d MMMM")}`} className={`${quiet} cursor-pointer rounded-full p-1 text-[var(--dl-primary)] hover:bg-[var(--dl-soft-blue)]`}><Plus className="h-4 w-4" /></button>

@@ -2352,7 +2352,6 @@ html {
   --dl-soft-sun: #fff3d1;
   --dl-soft-pink: #ffe6f3;
   --dl-soft-ink: #edf1f8;
-  --p-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --dl-on-primary: var(--k-on-primary, #ffffff); --dl-red: #c92f52; --dl-mute: #69728f;
 }
 html[data-bento="dark"] {
@@ -2373,6 +2372,8 @@ html[data-ui-skin="vercel"][data-planner] {
   --p-shadow: 0 1px 2px rgba(14, 21, 48, .04), 0 16px 36px -22px rgba(14, 21, 48, .22);
   --p-side: var(--cz-sidebar, #FFFFFF); --p-side-on: var(--cz-sidebar-on, #0E1530);
   --p-head: var(--cz-header, #FFFFFF); --p-head-on: var(--cz-header-on, #0E1530);
+  --p-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --p-w: 400; --p-head-size: 23px; --p-cal: 54px; --p-cal-phone: 42px; --p-group: 21px; --p-name: 20px;
   --p-ring: 0 0 0 3px color-mix(in srgb, var(--k-primary) 22%, transparent);
   --k-bg: #F2F4FA; --k-surface: #FFFFFF; --k-side: var(--p-side);
   --k-text: #0E1530; --k-sub: #4A5272; --k-faint: #5F6786;
@@ -2549,7 +2550,8 @@ html[data-planner][data-ui-theme] main [role="tab"] { border-radius: 999px !impo
 /* ── Type: serif titles and figures. In this layer because the portal sets one font and size on every element here. ── */
 @layer base {
 html[data-planner][data-ui-theme] main .dl-banner-title { position: absolute; left: 28px; top: 50%; z-index: 1; transform: translateY(-50%); color: #fff; font-size: 46px !important; line-height: 1 !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .5); }
-html[data-ui-theme][data-ui-theme] main .dl-display { font-family: var(--p-serif) !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
+html[data-ui-theme][data-ui-theme] main .dl-display { font-family: var(--p-serif, inherit) !important; font-weight: var(--p-w, 600) !important; letter-spacing: -.015em !important; }
+.dl-name { font-size: var(--p-name, 15px); }
 html[data-planner][data-ui-theme][data-ui-skin] main h1.dl-hello.dl-hello { font-family: var(--p-serif) !important; font-size: 50px !important; line-height: .98 !important; font-weight: 400 !important; letter-spacing: -.015em !important; color: #FFFFFF !important; }
 @media (min-width: 640px) { html[data-planner][data-ui-theme][data-ui-skin] main h1.dl-hello.dl-hello { font-size: clamp(44px, calc((100cqw - 376px) / 7.9), 68px) !important; } }
 html[data-ui-theme][data-ui-theme] main :is(.dl-hello, .dl-display) * { font-family: inherit !important; }
@@ -2632,7 +2634,7 @@ html[data-planner] body:has(.login-card) :is(.text-slate-400, .text-slate-300, .
 
 /* ── Planner: water, cakes, award bars ── */
 @layer base {
-  html[data-ui-theme][data-ui-theme][data-ui-skin] main h2.dl-head.dl-head { font-family: var(--p-serif) !important; font-size: 23px !important; line-height: 26px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--dl-ink) !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main h2.dl-head.dl-head { font-family: var(--p-serif, inherit) !important; font-size: var(--p-head-size, 16px) !important; line-height: 26px !important; font-weight: var(--p-w, 600) !important; letter-spacing: -.01em !important; color: var(--dl-ink) !important; }
 }
 .dl-badge { display: inline-flex; width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 12px; }
 @keyframes dl-swell { to { transform: translateX(80px); } }
@@ -2748,9 +2750,9 @@ html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-s
   html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-over p { color: #FFFFFF !important; text-shadow: 0 1px 12px rgba(10, 16, 48, .75); }
   html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table.dl-figures.dl-figures.dl-figures.dl-figures :is(th, td) { padding: 11px 0 !important; background: transparent !important; }
   html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button:is(:hover, :focus, :active) { background: transparent !important; color: #FFFFFF !important; }
-  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-family: var(--p-serif) !important; font-size: 54px !important; line-height: 56px !important; font-weight: 400 !important; letter-spacing: -.02em !important; color: #FFFFFF !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .4); }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-family: var(--p-serif, inherit) !important; font-size: var(--p-cal, 40px) !important; line-height: 56px !important; font-weight: var(--p-w, 600) !important; letter-spacing: -.02em !important; color: #FFFFFF !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .4); }
   html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title small { font-size: 30px !important; font-weight: 400 !important; color: #FFFFFF !important; }
-  @media (max-width: 640px) { html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-size: 42px !important; line-height: 44px !important; } }
+  @media (max-width: 640px) { html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-size: var(--p-cal-phone, 32px) !important; line-height: 44px !important; } }
   html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl .dl-on { background: var(--dl-primary) !important; color: var(--dl-on-primary) !important; }
   html[data-ui-theme][data-ui-theme][data-ui-skin] main button.dl-seg { background: transparent !important; color: #FFFFFF !important; border-radius: 999px !important; } html[data-ui-theme][data-ui-theme][data-ui-skin] main button.dl-seg.is-on { background: #FFFFFF !important; color: #0E1530 !important; }
 }
@@ -2768,7 +2770,7 @@ html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-s
   html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > thead > tr:not([data-custom]) > th { background: transparent !important; border-right: 0 !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--dl-ink-2) !important; }
   html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > tbody > tr > td { border-right: 0 !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 14px !important; font-variant-numeric: tabular-nums; }
   html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > tbody > tr:last-child > :is(td, th) { border-bottom: 0 !important; }
-  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) th[scope="colgroup"] { padding-top: 22px !important; font-family: var(--p-serif) !important; font-size: 21px !important; font-weight: 400 !important; color: var(--dl-ink) !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) th[scope="colgroup"] { padding-top: 22px !important; font-family: var(--p-serif, inherit) !important; font-size: var(--p-group, 16px) !important; font-weight: var(--p-w, 600) !important; color: var(--dl-ink) !important; }
 }
 html[data-ui-theme] main tbody > tr { transition: background-color .15s; }
 html[data-ui-theme] main table:not(.essl-page table) > tbody > tr:has(> td):hover > td { background-color: var(--dl-surface-2) !important; }

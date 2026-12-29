@@ -41,12 +41,12 @@ export function CelebrationRows({ people, onWish, empty }: { people: Celebrant[]
           <li key={p.id} className="dl-cake-row flex items-center gap-4 py-3">
             <CakeArt color={icing} lit={today} />
             <span className="min-w-0 flex-1">
-              <span className="dl-display block truncate text-[20px] leading-6 text-[var(--dl-ink)]"><RoyalName name={p.name} userId={p.id} /></span>
+              <span className="dl-display dl-name block truncate leading-6 text-[var(--dl-ink)]"><RoyalName name={p.name} userId={p.id} /></span>
               <span className="block truncate text-[13px] text-[var(--dl-ink-2)]">{[date, p.sub].filter(Boolean).join(", ")}</span>
             </span>
             {today
               ? <button type="button" onClick={() => onWish(p.id)} className="dl-btn !h-9 shrink-0 !px-4 text-white" style={{ background: TONE.pink.bg, backgroundColor: "#c23a80" }}><PartyPopper className="h-4 w-4" />Wish today</button>
-              : <span className="shrink-0 text-right"><span className="dl-display dl-days block text-[28px] leading-7 tabular-nums" style={{ "--c": ink, "--c-dark": icing } as React.CSSProperties}>{p.days}</span><span className="block text-[12px] text-[var(--dl-ink-2)]">{p.days === 1 ? "day" : "days"}</span></span>}
+              : <span className="shrink-0 text-right"><span className="dl-display dl-days block text-[28px] leading-7" style={{ "--c": ink, "--c-dark": icing } as React.CSSProperties}>{p.days}</span><span className="block text-[12px] text-[var(--dl-ink-2)]">{p.days === 1 ? "day" : "days"}</span></span>}
           </li>
         );
       })}
