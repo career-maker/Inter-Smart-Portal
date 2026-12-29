@@ -681,140 +681,151 @@ class EmployeeController extends Controller
             ->header('Content-Disposition', "attachment; filename=$filename");
     }
 
-    private function convertDateFormat($dateStr)
+    /** YYYY-MM-DD from the formats Excel saves here (YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY). False when it is not a real date. */
+    private function convertDateFormat(string $value): string|false|null
     {
-        if (empty($dateStr)) return null;
-
-        // Try parsing DD-MM-YYYY format
-        try {
-            $date = \Carbon\Carbon::createFromFormat('d-m-Y', $dateStr);
-            return $date->toDateString(); // Returns YYYY-MM-DD
-        } catch (\Exception $e) {
-            // Try YYYY-MM-DD format
-            try {
-                $date = \Carbon\Carbon::createFromFormat('Y-m-d', $dateStr);
-                return $date->toDateString();
-            } catch (\Exception $e2) {
-                return null;
-            }
+        if ($value === '') {
+            return null;
         }
+        if (preg_match('/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/', $value, $m)) {
+            [, $year, $month, $day] = $m;
+        } elseif (preg_match('/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/', $value, $m)) {
+            [, $day, $month, $year] = $m;
+        } else {
+            return false;
+        }
+
+        return checkdate((int) $month, (int) $day, (int) $year) ? sprintf('%04d-%02d-%02d', $year, $month, $day) : false;
     }
 
+    /** Rows of an uploaded CSV, keyed by line position. Handles Excel's BOM, non-UTF-8 text, ";" files and line breaks inside quotes. */
+    private function readCsv(string $path): array
+    {
+        $text = file_get_contents($path);
+        if (! mb_check_encoding($text, 'UTF-8')) {
+            $text = mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+        }
+        $text = preg_replace('/^\xEF\xBB\xBF/', '', $text);
+        $firstLine = strtok($text, "\r\n") ?: '';
+        $separator = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+
+        $handle = fopen('php://temp', 'r+');
+        fwrite($handle, $text);
+        rewind($handle);
+        $rows = [];
+        while (($row = fgetcsv($handle, null, $separator)) !== false) {
+            $rows[] = array_map(fn ($v) => trim((string) $v), $row);
+        }
+        fclose($handle);
+
+        return $rows;
+    }
+
+    /** Each row stands alone: a bad one is reported and skipped, the others are imported. */
     public function importCSV(Request $request)
     {
         $this->guardAccountChange($request, null, null, true);
-        $request->validate([
-            'file' => 'required|file|mimes:csv,txt|max:5120'
-        ]);
+        $request->validate(
+            ['file' => 'required|file|mimes:csv,txt|max:5120'],
+            ['file.mimes' => 'Please upload a CSV file. In Excel, use Save As and choose "CSV UTF-8".', 'file.max' => 'The file is larger than 5 MB.']
+        );
 
-        try {
-            $file = $request->file('file');
-            $path = $file->getRealPath();
-            $data = array_map('str_getcsv', file($path));
-            $headers = array_shift($data);
+        $rows = $this->readCsv($request->file('file')->getRealPath());
+        $headers = array_map(fn ($h) => preg_replace('/\s+/', '_', strtolower($h)), array_shift($rows) ?? []);
+        if (array_diff(['first_name', 'email'], $headers)) {
+            return response()->json(['message' => 'The first row must hold the column names, including first_name and email. Download the sample file to see the layout.'], 422);
+        }
 
-            $results = [
-                'imported' => 0,
-                'failed' => 0,
-                'errors' => []
-            ];
+        $rules = array_merge((new StoreEmployeeRequest())->rules(), ['employee_code' => ['nullable', 'string', 'max:50', 'unique:users,employee_code']]);
+        $messages = [
+            'email.unique' => 'This email already belongs to an employee.',
+            'employee_code.unique' => 'This employee code already belongs to an employee.',
+            'team_id.exists' => 'There is no department with this team_id.',
+            'role.exists' => 'There is no role with this name.',
+        ];
+        $imported = [];
+        $errors = [];
 
-            $validGenders = ['Male', 'Female', 'Other', 'male', 'female', 'other'];
+        foreach ($rows as $index => $row) {
+            if (implode('', $row) === '') {
+                continue;
+            }
+            while (count($row) > count($headers) && end($row) === '') {
+                array_pop($row);
+            }
+            $cells = array_combine($headers, array_pad(array_slice($row, 0, count($headers)), count($headers), ''));
+            $name = trim($cells['first_name'] . ' ' . ($cells['last_name'] ?? ''));
+            $fail = function (string $why) use (&$errors, $index, $name) {
+                $errors[] = 'Row ' . ($index + 2) . ($name !== '' ? " ({$name})" : '') . ": {$why}";
+            };
 
-            foreach ($data as $index => $row) {
-                if (empty(array_filter($row))) continue;
-
-                $employee = array_combine($headers, $row);
-
-                try {
-                    // Validate required fields
-                    $firstName = trim($employee['first_name'] ?? '');
-                    $email = trim($employee['email'] ?? '');
-
-                    if (empty($firstName) || empty($email)) {
-                        $results['errors'][] = "Row " . ($index + 2) . ": first_name and email are required";
-                        $results['failed']++;
-                        continue;
-                    }
-
-                    // Check if email already exists
-                    if (User::where('email', $email)->exists()) {
-                        $results['errors'][] = "Row " . ($index + 2) . ": Email already exists";
-                        $results['failed']++;
-                        continue;
-                    }
-
-                    // Convert date formats
-                    $joiningDate = $this->convertDateFormat($employee['joining_date'] ?? '');
-                    $dob = $this->convertDateFormat($employee['dob'] ?? '');
-
-                    // Validate and sanitize gender
-                    $gender = trim($employee['gender'] ?? '');
-                    if (!empty($gender) && !in_array($gender, $validGenders)) {
-                        $results['errors'][] = "Row " . ($index + 2) . ": Invalid gender. Must be Male, Female, or Other";
-                        $results['failed']++;
-                        continue;
-                    }
-
-                    // Prepare data
-                    $empData = [
-                        'first_name' => $firstName,
-                        'last_name' => trim($employee['last_name'] ?? '') ?: $firstName,
-                        'email' => $email,
-                        'personal_email' => trim($employee['personal_email'] ?? '') ?: null,
-                        'employee_code' => trim($employee['employee_code'] ?? '') ?: null,
-                        'designation' => trim($employee['designation'] ?? '') ?: null,
-                        'team_id' => !empty($employee['team_id']) ? intval($employee['team_id']) : null,
-                        'joining_date' => $joiningDate,
-                        'dob' => $dob,
-                        'gender' => !empty($gender) ? ucfirst($gender) : null,
-                        'blood_group' => trim($employee['blood_group'] ?? '') ?: null,
-                        'marital_status' => trim($employee['marital_status'] ?? '') ?: null,
-                        'contact_number' => trim($employee['contact_number'] ?? '') ?: null,
-                        'alternate_contact_number' => trim($employee['alternate_contact_number'] ?? '') ?: null,
-                        'permanent_address' => trim($employee['permanent_address'] ?? '') ?: null,
-                        'current_address' => trim($employee['current_address'] ?? '') ?: null,
-                        'password' => Hash::make(trim($employee['password'] ?? '') ?: \Illuminate\Support\Str::password(14)),
-                        'status' => 'Active'
-                    ];
-
-                    $user = User::create($empData);
-                    $role = trim($employee['role'] ?? 'Employee');
-                    if (in_array($role, ['Super Admin', 'HR'], true) && ! $request->user()->hasRole('Super Admin')) {
-                        $role = 'Employee'; // only a Super Admin can hand out these roles
-                    }
-                    $user->assignRole($role);
-
-                    \App\Models\LeaveBalance::firstOrCreate(
-                        ['user_id' => $user->id],
-                        [
-                            'casual_leave_balance' => 0,
-                            'sick_leave_balance' => 0,
-                            'cl_carry_forward' => 0,
-                            'total_leaves_taken' => 0,
-                            'probation_leaves_allocated' => false
-                        ]
-                    );
-
-                    $results['imported']++;
-                } catch (\Exception $e) {
-                    $results['errors'][] = "Row " . ($index + 2) . ": " . $e->getMessage();
-                    $results['failed']++;
-                }
+            if (count($row) > count($headers)) {
+                $fail('has more columns than the first row. Put text that contains a comma, such as an address, in double quotes.');
+                continue;
             }
 
-            return response()->json([
-                'status' => 'success',
-                'message' => "Imported {$results['imported']} employees, {$results['failed']} failed",
-                'results' => $results
-            ], $results['failed'] > 0 ? 207 : 200);
-        } catch (\Exception $e) {
-            \Log::error('CSV import error', ['error' => $e->getMessage()]);
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Error processing CSV: ' . $e->getMessage()
-            ], 500);
+            $data = array_map(fn ($v) => $v === '' ? null : $v, array_intersect_key($cells, $rules));
+            foreach (['joining_date', 'dob'] as $field) {
+                $data[$field] = $this->convertDateFormat($cells[$field] ?? '');
+                if ($data[$field] === false) {
+                    $fail("{$field} \"{$cells[$field]}\" is not a date. Use YYYY-MM-DD.");
+                    continue 2;
+                }
+            }
+            $data['gender'] = isset($data['gender']) ? ucfirst(strtolower($data['gender'])) : null;
+            $data['role'] ??= 'Employee';
+            unset($data['is_emergency_contact']);
+
+            $check = \Illuminate\Support\Facades\Validator::make($data, $rules, $messages);
+            if ($check->fails()) {
+                $fail(implode(' ', $check->errors()->all()));
+                continue;
+            }
+
+            $role = $data['role'];
+            if (in_array($role, ['Super Admin', 'HR'], true) && ! $request->user()->hasRole('Super Admin')) {
+                $role = 'Employee'; // only a Super Admin can hand out these roles
+            }
+            unset($data['role']);
+            $data['last_name'] ??= $data['first_name'];
+            $data['password'] = Hash::make($data['password'] ?? \Illuminate\Support\Str::password(14));
+            $data['status'] = 'Active';
+
+            try {
+                $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $role) {
+                    $user = User::create($data);
+                    $user->assignRole($role);
+                    \App\Models\LeaveBalance::firstOrCreate(['user_id' => $user->id], [
+                        'casual_leave_balance' => 0,
+                        'sick_leave_balance' => 0,
+                        'cl_carry_forward' => 0,
+                        'total_leaves_taken' => 0,
+                        'probation_leaves_allocated' => false,
+                    ]);
+
+                    return $user;
+                });
+                $imported[] = [
+                    'id' => $user->id,
+                    'name' => trim("{$user->first_name} {$user->last_name}"),
+                    'email' => $user->email,
+                    'employee_code' => $user->employee_code,
+                    'designation' => $user->designation,
+                    'role' => $role,
+                ];
+            } catch (\Throwable $e) {
+                \Log::error('Employee import row failed', ['row' => $index + 2, 'error' => $e->getMessage()]);
+                $fail('could not be saved. Please check the values in this row.');
+            }
         }
+
+        $results = ['imported' => count($imported), 'failed' => count($errors), 'employees' => $imported, 'errors' => $errors];
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Imported {$results['imported']} employees, {$results['failed']} failed",
+            'results' => $results,
+        ], $errors ? 207 : 200);
     }
 
     /**
