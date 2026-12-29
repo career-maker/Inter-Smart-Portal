@@ -65,8 +65,8 @@ export function AdminLeaveWfhModal({
   const fetchEmployees = async () => {
     setIsLoadingEmployees(true);
     try {
-      const res = await api.get("/employees?per_page=all").catch(async () => {
-        return api.get("/employees?per_page=300");
+      const res = await api.get("/employees?per_page=all&status=Active").catch(async () => {
+        return api.get("/employees?per_page=300&status=Active");
       });
       const list = res.data?.data || res.data || [];
       list.sort((a: any, b: any) => (a.first_name || "").localeCompare(b.first_name || ""));
