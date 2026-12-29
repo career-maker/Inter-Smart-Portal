@@ -23,6 +23,10 @@ class UnapprovedLeaveService
     public const DAY_START = '09:30';
     public const HALF_AFTER = '11:00';
     public const FULL_AFTER = '15:00';
+    /** Leaving before the end of the shift, or before 13:30 with an afternoon leave, is an early departure. */
+    public const DAY_END = '18:30';
+    public const MORNING_END = '13:30';
+    public const HALF_DAY_MINUTES = 240;
 
     /**
      * @param  ?string  $arrival  H:i[:s]; null = no punch at all, '' = punched but the arrival punch is missing (never deducted)
@@ -41,6 +45,26 @@ class UnapprovedLeaveService
         $at = substr($arrival, 0, 5);
 
         return $at > self::FULL_AFTER ? 'full' : ($at > self::HALF_AFTER ? 'half' : null);
+    }
+
+    /**
+     * Owner's rules of 30 Dec 2026 for people who worked in the office that day.
+     * Judged once the shift is over, so a break today is not taken for a departure.
+     *
+     * @param  ?string  $out  H:i[:s] of the last punch when it is an OUT, otherwise null
+     * @param  bool  $afternoonOff  afternoon leave (or afternoon WFH): the office day ends at 13:30
+     * @param  ?int  $halfDayMinutes  floor time to check against 4 hours, only for an afternoon leave
+     * @return array{early: bool, short: bool}
+     */
+    public static function departure(?string $out, string $date, Carbon $now, bool $afternoonOff = false, ?int $halfDayMinutes = null): array
+    {
+        $now = $now->copy()->setTimezone('Asia/Kolkata');
+        $end = $afternoonOff ? self::MORNING_END : self::DAY_END;
+        if (!$out || $date < self::START || $now->lt(Carbon::parse("$date $end", 'Asia/Kolkata'))) {
+            return ['early' => false, 'short' => false];
+        }
+
+        return ['early' => substr($out, 0, 5) < $end, 'short' => $halfDayMinutes !== null && $halfDayMinutes < self::HALF_DAY_MINUTES];
     }
 
     /** First arrival per person and day: [user_id => ['Y-m-d' => 'H:i:s' | '']]; no entry = no punch. */

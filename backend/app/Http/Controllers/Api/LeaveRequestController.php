@@ -147,6 +147,17 @@ class LeaveRequestController extends Controller
             $query->where('end_date', '<=', $request->to_date);
         }
 
+        // Filter by employee, department and how the entry was made; the role scope above still applies
+        if ($request->filled('employee_id')) {
+            $query->where('user_id', (int) $request->employee_id);
+        }
+        if ($request->filled('team_id')) {
+            $query->whereHas('user', fn ($q) => $q->where('team_id', (int) $request->team_id));
+        }
+        if (in_array($request->input('source'), ['auto', 'applied'], true)) {
+            $query->where('is_auto', $request->input('source') === 'auto');
+        }
+
         // Filter by Type (casual, sick, lop)
         if ($request->filled('type')) {
             $type = $request->type;

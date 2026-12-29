@@ -1,5 +1,6 @@
 "use client";
 
+import { dayNotes } from "@/lib/dayStatus";
 import React from "react";
 import { format, startOfMonth, endOfMonth, subMonths, subDays } from "date-fns";
 import {
@@ -376,6 +377,11 @@ export function EmployeeDateRangeView({
                               Not checked in
                             </span>
                           )}
+                          {dayNotes(day).map((note) => (
+                            <span key={note} className="ml-1.5 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300">
+                              {note}
+                            </span>
+                          ))}
                         </td>
 
                         {/* eSSL First In */}

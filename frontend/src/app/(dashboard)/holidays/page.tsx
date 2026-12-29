@@ -66,7 +66,7 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December"
 ];
 
-// Approved leave / WFH entries for the month (Super Admin only), from GET /calendar/overview
+// Approved leave / WFH entries for the month (Super Admin and leads), from GET /calendar/overview
 interface PeopleEvent {
   id: string;
   type: "Leave" | "WFH";
@@ -141,8 +141,8 @@ export default function HolidaysPage() {
     (user as any)?.roles?.some((r: any) => (r.name || r) === "Super Admin") ||
     user?.role === "HR";
 
-  // Per-day leave/WFH counts + side popup (backed by the Super Admin-only /calendar/overview)
-  const canViewPeople = isSuperAdmin;
+  // Per-day leave/WFH counts + side popup: the whole company for a Super Admin, their own teams for primary and secondary leads
+  const canViewPeople = isSuperAdmin || user?.role === "Team Lead" || !!user?.is_secondary_lead;
 
   // Date Navigation State
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -205,7 +205,7 @@ export default function HolidaysPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Load approved leave/WFH for the visible month (Super Admin only)
+  // Load approved leave/WFH for the visible month
   const viewYear = currentDate.getFullYear();
   const viewMonth = currentDate.getMonth();
   useEffect(() => {

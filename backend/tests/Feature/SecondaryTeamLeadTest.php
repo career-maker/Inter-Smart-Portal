@@ -79,6 +79,17 @@ class SecondaryTeamLeadTest extends TestCase
         $this->as($sam)->getJson('/api/calendar?month=1&year=2027')->assertOk()->assertJsonPath('meta.team_name', 'Alpha, Beta');
         $this->as($sam)->getJson('/api/project-tasks')->assertOk();
 
+        // Holiday Calendar: approved leave and WFH of the teams they lead, nobody else's.
+        foreach ([$annA, $bobB, $mateC] as $u) {
+            LeaveRequest::forceCreate(['user_id' => $u->id, 'leave_type_id' => $type->id, 'start_date' => '2027-02-09', 'end_date' => '2027-02-09', 'reason' => 'private', 'status' => 'Approved']);
+        }
+        WfhRequest::forceCreate(['user_id' => $annA->id, 'start_date' => '2027-02-10', 'end_date' => '2027-02-10', 'wfh_date' => '2027-02-10', 'reason' => 't', 'status' => 'Approved']);
+        $away = fn (User $u) => collect($this->as($u)->getJson('/api/calendar/overview?month=2&year=2027')->assertOk()->json('data'));
+        $this->assertEqualsCanonicalizing([$annA->id, $annA->id, $bobB->id], $away($sam)->pluck('user.id')->all());
+        $this->assertSame([null], $away($sam)->pluck('reason')->unique()->all());
+        $this->assertCount(4, $away($admin));
+        $this->as($annA)->getJson('/api/calendar/overview?month=2&year=2027')->assertStatus(403);
+
         // Deciding stays with the primary lead.
         foreach ([$sam, $leadA] as $viewer) {
             $this->as($viewer)->postJson("/api/leave-requests/{$leaveB->id}/status", ['status' => 'Approved'])->assertStatus(403);

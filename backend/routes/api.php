@@ -474,7 +474,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Calendar & Holidays (all authenticated users can view)
     Route::get('calendar', [\App\Http\Controllers\Api\CalendarController::class, 'index']);
-    Route::middleware('role:Super Admin')->get('calendar/overview', [\App\Http\Controllers\Api\CalendarController::class, 'overview']);
+    // Super Admin: whole company; primary and secondary leads: their teams (scoped in the controller)
+    Route::get('calendar/overview', [\App\Http\Controllers\Api\CalendarController::class, 'overview']);
     Route::get('holidays', [\App\Http\Controllers\Api\HolidayController::class, 'index']);
     Route::get('working-days-overrides', [\App\Http\Controllers\Api\HolidayController::class, 'getOverrides']);
     Route::get('employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'searchDirectory']);

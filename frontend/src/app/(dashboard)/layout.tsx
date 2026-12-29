@@ -72,6 +72,9 @@ function isItemVisible(item: NavItem, role: string, permissions: Record<string, 
   if (item.href === "/progress-report" && (permissions.progress_report_any || permissions.team_view)) {
     return true;
   }
+  if (item.href === "/holidays" && permissions.team_view) {
+    return true;
+  }
   if ((item.href === "/leaves/approvals" || item.href === "/leaves/approvals?tab=wfh") && permissions.is_approver) {
     return true;
   }

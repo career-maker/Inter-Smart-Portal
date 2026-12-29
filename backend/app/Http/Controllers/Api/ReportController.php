@@ -409,7 +409,7 @@ class ReportController extends Controller
 
             // 4. Batch load Biometric Aggregates via fast indexed SQL GROUP BY
             $biometricAggregates = DB::table('biometric_events')
-                ->selectRaw('COALESCE(user_id, 0) as user_id, employee_code, DATE(local_punch_time) as punch_date, MIN(local_punch_time) as first_punch, MAX(local_punch_time) as last_punch, COUNT(*) as punch_count')
+                ->selectRaw('COALESCE(user_id, 0) as user_id, employee_code, DATE(local_punch_time) as punch_date, MIN(local_punch_time) as first_punch, MAX(local_punch_time) as last_punch, MAX(CASE WHEN direction = \'out\' THEN local_punch_time END) as last_out, COUNT(*) as punch_count')
                 ->where(function ($q) use ($employeeIds, $employeeCodes) {
                     $q->whereIn('user_id', $employeeIds);
                     if (!empty($employeeCodes)) {
@@ -486,6 +486,7 @@ class ReportController extends Controller
                     $biometricMap[$uid][$dateKey] = (object)[
                         'first_punch' => $row->first_punch,
                         'last_punch'  => $row->last_punch,
+                        'last_out'    => $row->last_out,
                         'punch_count' => (int)$row->punch_count,
                     ];
                 } else {
@@ -496,6 +497,7 @@ class ReportController extends Controller
                     if ($row->last_punch > $existing->last_punch) {
                         $existing->last_punch = $row->last_punch;
                     }
+                    $existing->last_out = max($existing->last_out, $row->last_out);
                     $existing->punch_count += (int)$row->punch_count;
                 }
             }
@@ -703,7 +705,22 @@ class ReportController extends Controller
                         }
                     }
 
+                    // Early departure and, with an afternoon leave, less than 4 hours in the office
+                    $departure = ['early' => false, 'short' => false];
+                    $afternoonLeave = $leave && $leave->duration_type === 'Half-Afternoon';
+                    $afternoonWfh = $wfh && $wfh->duration_type === 'Half-Afternoon';
+                    $inOffice = in_array($dayStatus['status'], ['P', 'H'], true) || ($dayStatus['status'] === 'W' && $wfh && str_contains((string) $wfh->duration_type, 'Half'));
+                    if ($isWorking && $inOffice && !isset($exemptIds[$emp->id])) {
+                        $bio = $biometricMap[$emp->id][$dateStr] ?? null;
+                        $out = $bio ? ($bio->last_out === $bio->last_punch ? substr($bio->last_out, 11, 8) : null)
+                            : ($effectiveCheckOut ? Carbon::parse($effectiveCheckOut)->setTimezone('Asia/Kolkata')->format('H:i:s') : null);
+                        $departure = $rules::departure($out, $dateStr, $nowIst, $afternoonLeave || $afternoonWfh,
+                            $afternoonLeave ? (int) ($totalWorkingMinutes ?? $attendance?->total_working_minutes) : null);
+                    }
+
                     $empData['daily_status'][] = [
+                        'early_departure' => $departure['early'],
+                        'short_hours' => $departure['short'],
                         'date' => $dateStr,
                         'day_name' => $dInfo['day_name'],
                         'status' => $dayStatus['status'],

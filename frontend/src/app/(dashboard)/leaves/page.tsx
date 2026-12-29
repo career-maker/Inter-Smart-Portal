@@ -3,6 +3,7 @@
 import { slAfter } from "@/lib/slNo";
 import { RequestedAt } from "@/components/ui/RequestedAt";
 import { SelectCompat } from "@/components/ui/SelectCompat";
+import { UiverseSelect } from "@/components/ui/UiverseSelect";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -93,6 +94,12 @@ export default function LeavesPage() {
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [filterType, setFilterType] = useState("");
   const [filterFromDate, setFilterFromDate] = useState("");
+  // Super Admin only
+  const [filterEmployee, setFilterEmployee] = useState("");
+  const [filterTeam, setFilterTeam] = useState("");
+  const [filterSource, setFilterSource] = useState("");
+  const [people, setPeople] = useState<any[]>([]);
+  const [departments, setDepartments] = useState<any[]>([]);
   const [filterToDate, setFilterToDate] = useState("");
   const [filteredTotals, setFilteredTotals] = useState<any>(null);
 
@@ -142,13 +149,22 @@ export default function LeavesPage() {
 
   useEffect(() => {
     fetchData(currentPage);
-  }, [currentPage, filterStatus, filterType, filterFromDate, filterToDate, refreshKey]);
+  }, [currentPage, filterStatus, filterType, filterFromDate, filterToDate, filterEmployee, filterTeam, filterSource, refreshKey]);
+
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    api.get("/employees?per_page=all").then((r) => setPeople(r.data?.data || [])).catch(() => {});
+    api.get("/teams").then((r) => setDepartments(r.data?.data || [])).catch(() => {});
+  }, [isSuperAdmin]);
 
   const clearFilters = () => {
     setFilterStatus("All");
     setFilterType("");
     setFilterFromDate("");
     setFilterToDate("");
+    setFilterEmployee("");
+    setFilterTeam("");
+    setFilterSource("");
     setCurrentPage(1);
   };
 
@@ -158,6 +174,9 @@ export default function LeavesPage() {
       let queryParams = `page=${page}`;
       if (filterStatus && filterStatus !== "All") queryParams += `&status=${filterStatus}`;
       if (filterType) queryParams += `&type=${filterType}`;
+      if (filterEmployee) queryParams += `&employee_id=${filterEmployee}`;
+      if (filterTeam) queryParams += `&team_id=${filterTeam}`;
+      if (filterSource) queryParams += `&source=${filterSource}`;
       if (filterFromDate) queryParams += `&from_date=${filterFromDate}`;
       if (filterToDate) queryParams += `&to_date=${filterToDate}`;
 
@@ -304,14 +323,19 @@ export default function LeavesPage() {
   }, [allUserRequests]);
 
   const statusCounts = useMemo(() => {
+    // the tab numbers follow the employee, department and entry filters
+    const list = allUserRequests.filter((r) =>
+      (!filterEmployee || String(r.user_id) === filterEmployee) &&
+      (!filterTeam || String(r.user?.team_id) === filterTeam) &&
+      (!filterSource || !!r.is_auto === (filterSource === "auto")));
     const counts = {
-      All: allUserRequests.length,
+      All: list.length,
       Pending: 0,
       Approved: 0,
       Rejected: 0,
       Cancelled: 0,
     };
-    allUserRequests.forEach((r) => {
+    list.forEach((r) => {
       const s = r.status;
       if (s === "Pending") counts.Pending++;
       else if (s === "Approved") counts.Approved++;
@@ -319,7 +343,7 @@ export default function LeavesPage() {
       else if (s === "Cancelled") counts.Cancelled++;
     });
     return counts;
-  }, [allUserRequests]);
+  }, [allUserRequests, filterEmployee, filterTeam, filterSource]);
 
   const getStatusBadge = (req: any) => {
     if (req.status === "Cancelled")
@@ -703,6 +727,51 @@ export default function LeavesPage() {
           </div>
           
           <div className="flex flex-wrap items-center gap-3">
+            {isSuperAdmin && (
+              <>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-slate-500">Department</span>
+                  <UiverseSelect
+                    searchable
+                    size="sm"
+                    className="w-48"
+                    triggerClassName="w-full"
+                    value={filterTeam}
+                    options={[{ value: "", label: "All Departments" }, ...departments.map((t) => ({ value: String(t.id), label: t.name }))]}
+                    onChange={(v) => { setFilterTeam(String(v)); setFilterEmployee(""); setCurrentPage(1); }}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-slate-500">Employee</span>
+                  <UiverseSelect
+                    searchable
+                    size="sm"
+                    className="w-56"
+                    triggerClassName="w-full"
+                    value={filterEmployee}
+                    options={[
+                      { value: "", label: "All Employees" },
+                      ...people
+                        .filter((p) => !filterTeam || String(p.team_id ?? p.team?.id) === filterTeam)
+                        .map((p) => ({ value: String(p.id), label: `${p.first_name} ${p.last_name || ""} (${p.employee_code || "-"})${p.status && p.status !== "Active" ? `, ${p.status}` : ""}` })),
+                    ]}
+                    onChange={(v) => { setFilterEmployee(String(v)); setCurrentPage(1); }}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-slate-500">Added By</span>
+                  <SelectCompat
+                    value={filterSource}
+                    onChange={(e) => { setFilterSource(e.target.value); setCurrentPage(1); }}
+                    className="w-44 text-xs"
+                  >
+                    <option value="">All Entries</option>
+                    <option value="auto">Automatically added</option>
+                    <option value="applied">Applied or added by staff</option>
+                  </SelectCompat>
+                </div>
+              </>
+            )}
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-slate-500">Leave Category</label>
               <SelectCompat
@@ -737,7 +806,7 @@ export default function LeavesPage() {
               />
             </div>
             
-            {(filterStatus !== "All" || filterType || filterFromDate || filterToDate) && (
+            {(filterStatus !== "All" || filterType || filterFromDate || filterToDate || filterEmployee || filterTeam || filterSource) && (
               <button
                 onClick={clearFilters}
                 className="mt-4 text-xs font-semibold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"

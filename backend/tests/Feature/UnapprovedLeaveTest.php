@@ -200,6 +200,60 @@ class UnapprovedLeaveTest extends TestCase
         $this->assertSame(['L', false], [$this->day($u)['status'], $this->day($u)['unapproved']]);
     }
 
+    public function test_early_departure_and_short_half_day(): void
+    {
+        $out = fn (User $u, string $t, string $dir = 'out') => DB::table('biometric_events')->insert(['source_system' => 'essl', 'source_table' => 't', 'source_event_id' => "$u->id-$t",
+            'user_id' => $u->id, 'employee_code' => (string) $u->employee_code, 'device_id' => '20', 'direction' => $dir, 'local_punch_time' => self::DAY . " $t",
+            'source_timezone' => 'Asia/Kolkata', 'utc_punch_time' => self::DAY . " $t"]);
+        LeaveType::firstOrCreate(['name' => 'Half Day Casual Leave (Afternoon)']);
+        $half = function (User $u, string $part) {
+            LeaveRequest::create(['user_id' => $u->id, 'leave_type_id' => LeaveType::where('name', "Half Day Casual Leave ($part)")->value('id'), 'start_date' => self::DAY, 'end_date' => self::DAY, 'days' => 0.5, 'reason' => 'x', 'status' => 'Approved']);
+        };
+        $this->at(self::DAY . ' 18:25');
+        // [in, out, half day leave] => [early, below 4 hours]
+        $cases = [
+            ['09:22:00', '18:19:00', null, [true, false]],
+            ['09:22:00', '18:30:00', null, [false, false]],
+            ['14:00:00', '18:10:00', 'Morning', [true, false]],
+            ['09:10:00', '13:35:00', 'Afternoon', [false, false]],
+            ['09:10:00', '13:20:00', 'Afternoon', [true, false]],
+            ['09:50:00', '13:32:00', 'Afternoon', [false, true]],
+        ];
+        $people = [];
+        foreach ($cases as $i => [$in, $left, $part]) {
+            $people[$i] = $this->person($in);
+            $out($people[$i], $left);
+            $part && $half($people[$i], $part);
+        }
+        $inside = $this->person('09:22:00'); // came back in, never punched out
+        $out($inside, '13:00:00');
+        $out($inside, '14:00:00', 'in');
+        $notes = fn (User $u) => array_values(array_intersect_key($this->day($u), ['early_departure' => 1, 'short_hours' => 1]));
+
+        $this->assertSame([false, false], $notes($people[0])); // the shift is not over yet
+        $this->at(self::DAY . ' 19:00');
+        foreach ($cases as $i => $case) {
+            $this->assertSame($case[3], $notes($people[$i]), "case $i");
+        }
+        $this->assertSame([false, false], $notes($inside));
+    }
+
+    public function test_leave_list_filters_by_employee_department_and_source(): void
+    {
+        $this->at('2026-12-31 07:00');
+        $this->person('09:30:00');
+        [$a, $b] = [$this->person(), $this->person()];
+        $team = \App\Models\Team::create(['name' => 'SEO', 'code' => 'SEO-1', 'created_by' => $this->admin->id]);
+        $b->update(['team_id' => $team->id]);
+        $this->artisan('leave:auto-lop')->assertSuccessful();
+        LeaveRequest::create(['user_id' => $a->id, 'leave_type_id' => LeaveType::where('name', 'Sick Leave')->value('id'), 'start_date' => '2027-01-05', 'end_date' => '2027-01-05', 'days' => 1, 'reason' => 'x', 'status' => 'Pending']);
+        $count = fn (User $by, string $q) => $this->as($by)->getJson("/api/leave-requests?$q")->assertOk()->json('data.total');
+
+        $this->assertSame([3, 2, 1, 2, 1, 1], array_map(fn ($q) => $count($this->admin, $q),
+            ['', "employee_id={$a->id}", "team_id={$team->id}", 'source=auto', 'source=applied', "employee_id={$a->id}&source=auto"]));
+        $this->assertSame(0, $count($a, "employee_id={$b->id}")); // never widens what a person may see
+    }
+
     public function test_punches_that_arrive_late_withdraw_the_entry(): void
     {
         $this->at('2026-12-31 07:00');

@@ -79,11 +79,7 @@ class CalendarController extends Controller
         // Whose leave/WFH to show: the user, plus the active members of every team the user leads (primary or secondary)
         $teamName = null;
         $memberIds = [];
-        $isTeamLead = $user->hasRole('Team Lead') || Team::where('team_lead_id', $user->id)->exists();
-        $teamIds = $user->watchedTeamIds();
-        if ($isTeamLead && $user->team_id) {
-            $teamIds[] = $user->team_id;
-        }
+        $teamIds = $this->leadTeamIds($user);
         if ($teamIds) {
             $teams = Team::whereIn('id', $teamIds)->orderBy('name')->pluck('name', 'id');
             if ($teams->isNotEmpty()) {
@@ -107,7 +103,7 @@ class CalendarController extends Controller
             ->get();
 
         foreach ($leaves as $l) {
-            $title = $l->leaveType->name ?? 'Leave';
+            $title = $l->is_auto ? 'Leave (LOP)' : ($l->leaveType->name ?? 'Leave');
             $events[] = [
                 'id' => 'l_' . $l->id,
                 'title' => $title,
@@ -161,7 +157,7 @@ class CalendarController extends Controller
     }
 
     /**
-     * Company-wide approved leave/WFH for one month (Super Admin only).
+     * Approved leave/WFH for one month: the whole company for a Super Admin, their teams for primary and secondary leads.
      * Feeds the per-day counts and the day side popup on the Holiday Calendar.
      */
     public function overview(Request $request)
@@ -170,6 +166,12 @@ class CalendarController extends Controller
             'month' => 'nullable|integer|between:1,12',
             'year' => 'nullable|integer|between:2000,2100',
         ]);
+
+        $viewer = $request->user();
+        $wholeCompany = $viewer->hasRole('Super Admin');
+        $teamIds = $wholeCompany ? [] : $this->leadTeamIds($viewer);
+        abort_unless($wholeCompany || $teamIds, 403, 'Only leads can see who is away.');
+        $scope = fn ($q) => $q->unless($wholeCompany, fn ($r) => $r->whereHas('user', fn ($u) => $u->where('status', 'Active')->whereIn('team_id', $teamIds)));
 
         $month = (int) $request->query('month', Carbon::now()->month);
         $year = (int) $request->query('year', Carbon::now()->year);
@@ -182,7 +184,7 @@ class CalendarController extends Controller
         $events = [];
 
         // WFH-named leave types are excluded; WFH lives in wfh_requests (same rule as the dashboard).
-        $leaves = LeaveRequest::where('status', 'Approved')
+        $leaves = LeaveRequest::where('status', 'Approved')->tap($scope)
             ->where('start_date', '<=', $toStr)
             ->whereRaw('COALESCE(end_date, start_date) >= ?', [$fromStr])
             ->whereDoesntHave('leaveType', function ($q) {
@@ -199,17 +201,17 @@ class CalendarController extends Controller
             $events[] = [
                 'id' => 'l_' . $l->id,
                 'type' => 'Leave',
-                'title' => $l->leaveType->name ?? 'Leave',
+                'title' => $l->is_auto ? 'Leave (LOP)' : ($l->leaveType->name ?? 'Leave'),
                 'start_date' => Carbon::parse($l->start_date)->toDateString(),
                 'end_date' => Carbon::parse($l->end_date ?? $l->start_date)->toDateString(),
                 'days' => $l->days,
                 'duration' => $l->duration_type,
-                'reason' => $l->reason,
+                'reason' => $wholeCompany ? $l->reason : null, // may be medical; leads read it with the request itself
                 'user' => $this->overviewUserPayload($l->user),
             ];
         }
 
-        $wfhs = WfhRequest::where('status', 'Approved')
+        $wfhs = WfhRequest::where('status', 'Approved')->tap($scope)
             ->where(function ($q) use ($fromStr, $toStr) {
                 $q->where(function ($r) use ($fromStr, $toStr) {
                     $r->where('start_date', '<=', $toStr)
@@ -232,12 +234,23 @@ class CalendarController extends Controller
                 'end_date' => Carbon::parse($w->end_date ?? $start)->toDateString(),
                 'days' => $w->days_count,
                 'duration' => $w->duration_type,
-                'reason' => $w->reason,
+                'reason' => $wholeCompany ? $w->reason : null,
                 'user' => $this->overviewUserPayload($w->user),
             ];
         }
 
         return response()->json(['data' => $events]);
+    }
+
+    /** Teams whose people this user follows: led (primary or secondary), and a Team Lead's own team. */
+    private function leadTeamIds(User $user): array
+    {
+        $ids = $user->watchedTeamIds();
+        if ($user->team_id && ($user->hasRole('Team Lead') || Team::where('team_lead_id', $user->id)->exists())) {
+            $ids[] = (int) $user->team_id;
+        }
+
+        return array_values(array_unique($ids));
     }
 
     private function userPayload(?User $u, int $viewerId): ?array

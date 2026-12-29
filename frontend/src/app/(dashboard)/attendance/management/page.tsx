@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { DayFilter, type DayChoice } from "@/components/attendance/DayFilter";
-import { dayGroup, dayLabel, type DayGroup, type DayRow } from "@/lib/dayStatus";
+import { dayGroup, dayLabel, dayNotes, type DayGroup, type DayRow } from "@/lib/dayStatus";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -105,6 +105,8 @@ interface AttendanceDetails {
 const PILL: Record<string, string> = {
   Present: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
   "Late coming": "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  "Early departure": "bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300",
+  "Below 4 hours": "bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300",
   WFH: "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300",
   "Day off": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
   "Not checked in": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
@@ -305,6 +307,7 @@ export default function AttendanceManagementPage() {
                 first_in: dayData.check_in,
                 last_out: dayData.check_out,
                 status_label: dayLabel(dayData),
+                notes: dayNotes(dayData),
                 group: dayGroup(dayData),
                 total_working_minutes: dayData.total_working_minutes,
                 wfh_type: dayData.wfh_type,
@@ -357,7 +360,7 @@ export default function AttendanceManagementPage() {
         attendance.total_working_minutes
           ? formatMinutesToHours(attendance.total_working_minutes)
           : "--",
-        attendance.status_label || "Not checked in",
+        [attendance.status_label || "Not checked in", ...(attendance.notes || [])].join(", "),
         attendance.wfh_type || "",
         attendance.first_in ? (attendance.is_manual ? "Manual" : "Biometric") : "",
       ];
@@ -712,7 +715,7 @@ export default function AttendanceManagementPage() {
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          {today?.[emp.id] ? <DayStatusPill label={dayLabel(today[emp.id])} /> : <span className="text-slate-500 dark:text-slate-400">—</span>}
+                          {today?.[emp.id] ? <span className="inline-flex flex-wrap gap-1.5">{[dayLabel(today[emp.id]), ...dayNotes(today[emp.id])].map((l) => <DayStatusPill key={l} label={l} />)}</span> : <span className="text-slate-500 dark:text-slate-400">—</span>}
                         </td>
                         <td className="py-3.5 px-5 text-right">
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#00806E] dark:text-purple-400 group-hover:translate-x-0.5 transition-transform">
@@ -1309,6 +1312,7 @@ export default function AttendanceManagementPage() {
                               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                               <WfhBadge type={attendance.wfh_type} />
                               {!(attendance.wfh_type && attendance.status_label === "WFH") && <DayStatusPill label={attendance.status_label || "Not checked in"} />}
+                              {(attendance.notes || []).map((l: string) => <DayStatusPill key={l} label={l} />)}
                               </span>
                             </td>
                           </tr>
