@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -1097,7 +1098,7 @@ export default function LeavePolicyManagementPage() {
 
           <div className="overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] text-left text-xs border-collapse">
+              <table style={slAfter((ledgerPage - 1) * 20)} className="w-full min-w-[1000px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-xs">
                     <th className="py-3.5 px-4">Timestamp</th>

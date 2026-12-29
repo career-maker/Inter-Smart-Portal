@@ -361,7 +361,7 @@ export function DailyHubstaffReportModal({
 
   <!-- Header Row 1: Sl + Department Names -->
   <tr class="header-main">
-    <th rowspan="1">#</th>`;
+    <th rowspan="1">Sl. No</th>`;
 
       activeDepartments.forEach((dept) => {
         html += `
@@ -471,14 +471,14 @@ export function DailyHubstaffReportModal({
     rows.push([`DATE: ${date_formatted_short}`]);
 
     // Header 1
-    const header1: string[] = ["#"];
+    const header1: string[] = ["Sl. No"];
     activeDepartments.forEach((d) => {
       header1.push(d.name, "", "", "");
     });
     rows.push(header1);
 
     // Header 2
-    const header2: string[] = ["#"];
+    const header2: string[] = ["Sl. No"];
     activeDepartments.forEach((d) => {
       header2.push(d.name, "Floor Time", "HS TIME", "HS - %");
     });
@@ -788,7 +788,7 @@ export function DailyHubstaffReportModal({
                   fontFamily: '"Segoe UI", Calibri, Arial, sans-serif',
                 }}
               >
-                <table className="border-collapse text-xs border border-[#1b3d18] select-text">
+                <table className="own-numbers border-collapse text-xs border border-[#1b3d18] select-text">
                   {/* ── DATE BANNER ── */}
                   <thead>
                     <tr className="bg-[#1b3d18] text-white">
@@ -813,7 +813,7 @@ export function DailyHubstaffReportModal({
                         rowSpan={2}
                         className="border border-[#1b3d18] px-2.5 py-2 text-center text-xs font-semibold w-10 bg-[#94ca8d]"
                       >
-                        #
+                        Sl. No
                       </th>
                       {activeDepartments.map((dept) => (
                         <th

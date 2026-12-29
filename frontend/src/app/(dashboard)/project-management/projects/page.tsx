@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
@@ -352,15 +353,15 @@ export default function ProjectsListPage() {
         className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden"
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left border-collapse">
+          <table style={slAfter((currentPage - 1) * 20)} className="w-full min-w-[1000px] text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-500 dark:text-slate-400 font-semibold text-[12px] leading-[18px]">
-                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">PROJECT NAME</th>
-                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">DEPARTMENT</th>
-                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">COORDINATOR</th>
-                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">TIMELINE</th>
-                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">STATUS</th>
-                <th className="py-3.5 px-4 text-right min-w-[200px] break-words whitespace-normal leading-tight">ACTIONS</th>
+                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">Project name</th>
+                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">Department</th>
+                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">Coordinator</th>
+                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">Timeline</th>
+                <th className="py-3.5 px-4 border-r border-slate-200/90 dark:border-slate-800">Status</th>
+                <th className="py-3.5 px-4 text-right min-w-[200px] break-words whitespace-normal leading-tight">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">

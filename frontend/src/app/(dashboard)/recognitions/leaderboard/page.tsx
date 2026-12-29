@@ -309,15 +309,15 @@ export default function RecognitionLeaderboardPage() {
           return (
             <div className="overflow-x-auto">
               {isPlanner && <div className="px-5 pt-5 pb-6"><AwardBars leaders={awardedEntries.slice(0, 6)} /></div>}
-              <table className="w-full min-w-[1000px] text-sm text-left border-collapse">
+              <table className="own-numbers w-full min-w-[1000px] text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-900/40 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                    <th className="px-4 py-3.5 w-24">RANK</th>
-                    <th className="px-4 py-3.5">EMPLOYEE</th>
-                    <th className="px-4 py-3.5">DESIGNATION</th>
-                    <th className="px-4 py-3.5">DEPARTMENT</th>
-                    <th className="px-4 py-3.5 text-center">TOTAL AWARDS</th>
-                    <th className="px-4 py-3.5">LATEST AWARD</th>
+                    <th className="px-4 py-3.5 w-24">Rank</th>
+                    <th className="px-4 py-3.5">Employee</th>
+                    <th className="px-4 py-3.5">Designation</th>
+                    <th className="px-4 py-3.5">Department</th>
+                    <th className="px-4 py-3.5 text-center">Total awards</th>
+                    <th className="px-4 py-3.5">Latest award</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">

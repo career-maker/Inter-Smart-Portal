@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -228,6 +229,7 @@ export default function BugzillaBugsListPage() {
     if (bugs.length === 0) return;
 
     const headers = [
+      "Sl. No",
       "Bug Number",
       "Summary",
       "Project",
@@ -242,7 +244,8 @@ export default function BugzillaBugsListPage() {
       "Updated At",
     ];
 
-    const rows = bugs.map((b) => [
+    const rows = bugs.map((b, i) => [
+      (page - 1) * 25 + i + 1,
       `"${b.bug_number}"`,
       `"${(b.summary || "").replace(/"/g, '""')}"`,
       `"${b.project?.name || ""}"`,
@@ -517,7 +520,7 @@ export default function BugzillaBugsListPage() {
       {/* ── Bugs Data Table ── */}
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table style={slAfter((page - 1) * 25)} className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold">
                 {canDevelop && (

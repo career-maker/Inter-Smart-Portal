@@ -607,10 +607,10 @@ export function TAReceiptVoucherModal({
               </span>
 
               <div className="border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="own-numbers w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs">
-                      <th className="py-2.5 px-4 w-12 text-center">#</th>
+                      <th className="py-2.5 px-4 w-12 text-center">Sl. No</th>
                       <th className="py-2.5 px-4">Category</th>
                       <th className="py-2.5 px-4">Description / Details</th>
                       <th className="py-2.5 px-4 text-right">Amount</th>

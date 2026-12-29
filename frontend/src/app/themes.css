@@ -2004,20 +2004,6 @@ html[data-register] :is(#welcome-hero-banner, #welcome-hero-banner-admin) :is(h1
   @media (min-width: 768px) { html[data-register][data-ui-theme="recent"] main table :is(th, td):not(:last-child) { border-right: 1px solid #E1E6EE !important; } }
   html[data-register][data-ui-theme="recent"] main table th { font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #2B3646 !important; border-bottom: 1.5px solid #151D29 !important; }
   html[data-register][data-ui-theme="recent"] main table td { font-size: 14px !important; font-variant-numeric: tabular-nums; }
-  /* line numbers: tables with one header row; not calendars, fixed-width trackers, or tables that carry their own # column (.own-numbers) */
-  @media (min-width: 768px) {
-    html[data-register][data-ui-theme="recent"] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > :is(thead, tbody) > tr > :is(th, td):first-child:not([colspan], [rowspan]) { padding-left: 56px !important; }
-  }
-}
-@media (min-width: 768px) {
-html[data-register] main table > tbody { counter-reset: line; }
-html[data-register] main table > tbody > tr:not(:has(> td[colspan])) { counter-increment: line; }
-html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan]) { background-image: linear-gradient(90deg, #EDF0F5 43px, #D5DBE4 43px 44px, transparent 44px); }
-html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan], .sticky) { position: relative; }
-html[data-register] main table:has(> thead):not(.table-fixed, .task-tracker-table, .own-numbers, :has(> thead > tr:nth-child(2))) > tbody > tr > td:first-child:not([colspan], [rowspan])::before {
-  content: counter(line); position: absolute; left: 0; top: 50%; width: 34px; margin-top: -8px; text-align: right;
-  font: 400 12px/16px "IBM Plex Mono", monospace; color: #5B6677; pointer-events: none;
-}
 }
 
 /* ── Status: a flat tag led by a square mark ── */
@@ -2329,20 +2315,15 @@ html[data-analytics] .login-card .bg-amber-500 { background-color: var(--k-prima
 html[data-analytics] .login-card button[type="submit"] { border-radius: 10px; }
 html[data-analytics][data-ui-theme]:not([data-ui-theme="classic"]) main .uiverse-select > .selected { background: #FFFFFF !important; border-radius: 10px !important; }
 
-/* ═══════════════════════════════════════════════════════════
- * Planner theme (data-planner="on" on the vercel skin / recent layout).
- * The look of the "Day Planner" design on every page: paper-cut scenes, Instrument Serif titles with Geist text, a floating
- * white icon menu, 22px cards on a cool white page, pill buttons and ultramarine actions. Components: components/planner/.
- * Menu, header and action colours come from Add-ons > Customization. Visual layer only.
- * ═══════════════════════════════════════════════════════════ */
-html[data-ui-skin="vercel"][data-planner] {
+/* ── Planner pieces used by every theme (tables, calendars, birthdays): their colours. Loaded first so a theme may change them ── */
+html {
   --dl-bg: #f2f4fa;
   --dl-surface: #ffffff;
   --dl-surface-2: #f7f8fc;
   --dl-ink: #0e1530;
   --dl-ink-2: #4a5272;
   --dl-line: #e4e7f1;
-  --dl-primary: var(--cz-primary, #3451e8);
+  --dl-primary: var(--k-primary, var(--portal-primary-color, #3451e8));
   --dl-primary-2: var(--cz-primary-hover, #2238c2);
   --dl-primary-soft: #e8ecff;
   --dl-ai: linear-gradient(135deg, #3451e8 0%, #7c5cff 60%, #c55cf5 100%);
@@ -2372,6 +2353,21 @@ html[data-ui-skin="vercel"][data-planner] {
   --dl-soft-pink: #ffe6f3;
   --dl-soft-ink: #edf1f8;
   --p-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --dl-on-primary: var(--k-on-primary, #ffffff); --dl-red: #c92f52; --dl-mute: #69728f;
+}
+html[data-bento="dark"] {
+  color-scheme: dark; --dl-surface: var(--bn-card); --dl-surface-2: oklch(0.24 0 0); --dl-ink: var(--bn-fg); --dl-ink-2: oklch(0.78 0 0); --dl-line: oklch(1 0 0 / 12%); --dl-track: oklch(1 0 0 / 10%);
+  --dl-primary-soft: oklch(1 0 0 / 9%); --dl-hover-line: oklch(1 0 0 / 20%); --dl-shadow: none; --dl-on-primary: var(--bn-ink); --dl-red: #ff9db1; --dl-mute: oklch(0.7 0 0);
+  --dl-soft-pink: rgba(224, 85, 155, .2); --dl-soft-blue: oklch(1 0 0 / 10%); --dl-soft-coral: rgba(229, 72, 106, .2); --dl-tone-pink: #ff9ccf;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * Planner theme (data-planner="on" on the vercel skin / recent layout).
+ * The look of the "Day Planner" design on every page: paper-cut scenes, Instrument Serif titles with Geist text, a floating
+ * white icon menu, 22px cards on a cool white page, pill buttons and ultramarine actions. Components: components/planner/.
+ * Menu, header and action colours come from Add-ons > Customization. Visual layer only.
+ * ═══════════════════════════════════════════════════════════ */
+html[data-ui-skin="vercel"][data-planner] {
   --p-ink: #0E1530; --p-sub: #4A5272; --p-mut: #5F6786; --p-line: #E4E7F1; --p-muted: #F7F8FC;
   
   --p-shadow: 0 1px 2px rgba(14, 21, 48, .04), 0 16px 36px -22px rgba(14, 21, 48, .22);
@@ -2553,10 +2549,10 @@ html[data-planner][data-ui-theme] main [role="tab"] { border-radius: 999px !impo
 /* ── Type: serif titles and figures. In this layer because the portal sets one font and size on every element here. ── */
 @layer base {
 html[data-planner][data-ui-theme] main .dl-banner-title { position: absolute; left: 28px; top: 50%; z-index: 1; transform: translateY(-50%); color: #fff; font-size: 46px !important; line-height: 1 !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .5); }
-html[data-planner][data-ui-theme] main .dl-display { font-family: var(--p-serif) !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
+html[data-ui-theme][data-ui-theme] main .dl-display { font-family: var(--p-serif) !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
 html[data-planner][data-ui-theme][data-ui-skin] main h1.dl-hello.dl-hello { font-family: var(--p-serif) !important; font-size: 50px !important; line-height: .98 !important; font-weight: 400 !important; letter-spacing: -.015em !important; color: #FFFFFF !important; }
 @media (min-width: 640px) { html[data-planner][data-ui-theme][data-ui-skin] main h1.dl-hello.dl-hello { font-size: clamp(44px, calc((100cqw - 376px) / 7.9), 68px) !important; } }
-html[data-planner][data-ui-theme] main :is(.dl-hello, .dl-display) * { font-family: inherit !important; }
+html[data-ui-theme][data-ui-theme] main :is(.dl-hello, .dl-display) * { font-family: inherit !important; }
 html[data-planner][data-ui-theme][data-ui-skin] main h2.dl-title.dl-title { font-family: var(--p-serif) !important; font-size: 38px !important; line-height: 1 !important; font-weight: 400 !important; letter-spacing: -.015em !important; color: var(--dl-ink) !important; }
 html[data-planner][data-ui-theme][data-ui-skin] main h1:not(.dl *) { font-family: var(--p-serif) !important; font-size: 38px !important; line-height: 42px !important; font-weight: 400 !important; letter-spacing: -.015em !important; color: var(--p-ink) !important; }
 html[data-planner][data-ui-theme][data-ui-skin] :is(main, [role="dialog"]) :is(h2, .box-title, [data-slot="card-title"], [data-slot="dialog-title"]):not(.dl *, .dl-title) { font-family: var(--p-serif) !important; font-size: 23px !important; line-height: 28px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--p-ink); }
@@ -2574,14 +2570,6 @@ html[data-planner] main :is(.wave-card, .premium-card, .data-card, .bg-card, [da
 html[data-planner][data-ui-theme][data-ui-skin] main [data-dash-card] { border: 1px solid var(--p-line) !important; border-radius: 22px !important; box-shadow: var(--p-shadow); }
 html[data-planner] main [class*="bg-gradient-to"]:not(.dl *, [class*="text-white"], [class*="bg-clip-text"], [class*="from-black"]):is([class*="from-white"], [class*="via-white"], [class*="to-white"], [class*="-50"]) { background-image: none !important; background-color: #FFFFFF; }
 
-/* ── Tables: soft header band inside the card, roomy rows ── */
-@layer base {
-  html[data-planner][data-ui-theme="recent"] main table:not(.task-tracker-table) :is(th, td) { padding: 13px 14px !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.task-tracker-table) :is(th, td):first-child { padding-left: 22px !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.task-tracker-table) :is(th, td):last-child { padding-right: 22px !important; }
-  html[data-planner][data-ui-theme="recent"] main table th { background: #F7F8FC !important; font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #4A5272 !important; border-right: 0 !important; }
-  html[data-planner][data-ui-theme="recent"] main table td { font-size: 14px !important; font-variant-numeric: tabular-nums; border-right: 0 !important; }
-}
 
 /* ── People: one steady colour per initial (RoyalAvatar) ── */
 html[data-planner] .rounded-full[class~="bg-[#2563eb]"] { background-color: #3451E8; }
@@ -2644,7 +2632,7 @@ html[data-planner] body:has(.login-card) :is(.text-slate-400, .text-slate-300, .
 
 /* ── Planner: water, cakes, award bars ── */
 @layer base {
-  html[data-planner][data-ui-theme][data-ui-skin] main h2.dl-head.dl-head { font-family: var(--p-serif) !important; font-size: 23px !important; line-height: 26px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--dl-ink) !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main h2.dl-head.dl-head { font-family: var(--p-serif) !important; font-size: 23px !important; line-height: 26px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--dl-ink) !important; }
 }
 .dl-badge { display: inline-flex; width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 12px; }
 @keyframes dl-swell { to { transform: translateX(80px); } }
@@ -2666,36 +2654,24 @@ html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:
 html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-life-buoy, .lucide-phone, .lucide-shield-alert, .lucide-triangle-alert, .lucide-bug):first-child { background: var(--dl-soft-coral); color: var(--dl-tone-coral) !important; }
 html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-megaphone, .lucide-layers, .lucide-chart-pie, .lucide-chart-column, .lucide-refresh-cw):first-child { background: var(--dl-soft-violet); color: var(--dl-tone-violet) !important; }
 
-/* ── Planner: tables read like the planner's lists: no band, hairlines, a soft row under the pointer ── */
-@layer base {
-  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead, html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead tr { background: transparent !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead th { background: transparent !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 13px !important; font-weight: 500 !important; color: #4A5272 !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) tbody td { border-bottom: 1px solid var(--dl-line) !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) tbody tr:last-child td { border-bottom: 0 !important; }
-  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) th[scope="colgroup"] { padding-top: 22px !important; font-family: var(--p-serif) !important; font-size: 21px !important; font-weight: 400 !important; color: var(--dl-ink) !important; }
-}
-html[data-planner] main tbody > tr { transition: background-color .15s; }
-html[data-planner] main tbody > tr:has(> td):hover > td { background-color: #F7F8FC !important; }
-html[data-planner] main tbody > tr:has(> th[scope="colgroup"]) { background: transparent !important; }
-
-/* ── Planner: calendar as open rows with colour-barred entries ── */
-html[data-planner] [data-cal-head] { background: transparent !important; border: 0 !important; padding: 8px 10px 0; }
-html[data-planner] [data-cal-head] > div { padding: 10px 12px; text-align: left; font-size: 0 !important; }
-html[data-planner] [data-cal-head] > div::after { content: attr(data-day); font-size: 13px; font-weight: 500; color: #4A5272; }
-html[data-planner] [data-cal="month"] > div:last-child { padding: 0 10px 10px; }
-html[data-planner] [data-cal-cell] { border-right: 0 !important; border-bottom: 0 !important; border-top: 1px solid var(--dl-line); background: transparent !important; padding: 12px !important; }
-html[data-planner] [data-cal-cell]:nth-child(-n + 7) { border-top: 0; }
-html[data-planner] [data-cal-cell]:hover { background: #F7F8FC !important; filter: none !important; }
-html[data-planner] [data-cal-cell].ring-2 { border-radius: 16px; background: var(--dl-primary-soft) !important; --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; }
-html[data-planner] [data-cal-cell] > div:first-child { align-items: flex-start; }
-html[data-planner] [data-cal-cell] > div:first-child > span:first-child { font-size: 15px !important; line-height: 20px; color: #4A5272; }
-html[data-planner] [data-cal-cell="off"] > div:first-child > span:first-child { color: #C92F52 !important; }
-html[data-planner] [data-cal-cell="out"] > div:first-child > span:first-child { color: #8A91AB !important; }
-html[data-planner] [data-cal-cell="today"] > div:first-child > span:first-child { display: flex; width: 30px; height: 30px; margin: -5px 0 0 -5px; align-items: center; justify-content: center; border-radius: 50%; background: var(--k-primary); color: var(--k-on-primary) !important; }
-html[data-planner] [data-cal-weekend] { padding: 0 !important; background: transparent !important; color: #5F6786 !important; font-weight: 400 !important; }
-html[data-planner] [data-cal-chip] { padding: 1px 0 1px 9px !important; border: 0 !important; border-left: 3px solid var(--chip, #7C5CFF) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--dl-ink) !important; font-weight: 500 !important; }
-html[data-planner] [data-cal-chip] > svg { display: none; }
-html[data-planner] [data-cal-chip="holiday"] { --chip: #E5486A; } html[data-planner] [data-cal-chip="wfh"] { --chip: #1D8FE1; } html[data-planner] [data-cal-chip="leave"] { --chip: #0E9F6E; } html[data-planner] [data-cal-chip="waiting"] { --chip: #F5A700; }
+/* ── All themes: calendar as open rows with colour-barred entries ── */
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-head] { background: transparent !important; border: 0 !important; padding: 8px 10px 0; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-head] > div { padding: 10px 12px; text-align: left; font-size: 0 !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-head] > div::after { content: attr(data-day); font-size: 13px; font-weight: 500; color: var(--dl-ink-2); }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal="month"] > div:last-child { padding: 0 10px 10px; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell] { border-right: 0 !important; border-bottom: 0 !important; border-top: 1px solid var(--dl-line); background: transparent !important; box-shadow: none !important; padding: 12px !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell]:nth-child(-n + 7) { border-top: 0; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell]:hover { background: var(--dl-surface-2) !important; filter: none !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell].ring-2 { border-radius: 16px; background: var(--dl-primary-soft) !important; --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell] > div:first-child { align-items: flex-start; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell] > div:first-child > span:first-child { font-size: 15px !important; line-height: 20px; color: var(--dl-ink-2); }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell="off"] > div:first-child > span:first-child { color: var(--dl-red) !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell="out"] > div:first-child > span:first-child { color: var(--dl-mute) !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-cell="today"] > div:first-child > span:first-child { display: flex; width: 30px; height: 30px; margin: -5px 0 0 -5px; align-items: center; justify-content: center; border-radius: 50%; background: var(--dl-primary); color: var(--dl-on-primary) !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-weekend] { padding: 0 !important; background: transparent !important; color: var(--dl-ink-2) !important; font-weight: 400 !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip] { padding: 1px 0 1px 9px !important; border: 0 !important; border-left: 3px solid var(--chip, #7C5CFF) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--dl-ink) !important; font-weight: 500 !important; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip] > svg { display: none; }
+html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip="holiday"] { --chip: #E5486A; } html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip="wfh"] { --chip: #1D8FE1; } html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip="leave"] { --chip: #0E9F6E; } html[data-ui-theme][data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin][data-ui-skin] [data-cal-chip="waiting"] { --chip: #F5A700; }
 
 /* ── Planner: charts ── gradient shapes, round tops, dashed guides ── */
 html[data-planner] .recharts-wrapper [fill="#3b82f6"], html[data-planner] .recharts-wrapper [fill="#6366f1"] { fill: url(#dl-g-blue); }
@@ -2769,12 +2745,55 @@ html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-s
 .dl-figures :is(th, td) { border-bottom: 1px solid var(--dl-line); font-weight: 500; color: var(--dl-ink); }
 .dl-figures thead th { color: var(--dl-ink-2); } .dl-figures tbody tr:last-child > * { border-bottom: 0; }
 @layer base {
-  html[data-planner][data-ui-theme][data-ui-skin] main .dl-over p { color: #FFFFFF !important; text-shadow: 0 1px 12px rgba(10, 16, 48, .75); }
-  html[data-planner][data-ui-theme][data-ui-skin] main table.dl-figures :is(th, td):is(th, td) { padding: 11px 0 !important; background: transparent !important; }
-  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button:is(:hover, :focus, :active) { background: transparent !important; color: #FFFFFF !important; }
-  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-family: var(--p-serif) !important; font-size: 54px !important; line-height: 56px !important; font-weight: 400 !important; letter-spacing: -.02em !important; color: #FFFFFF !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .4); }
-  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title small { font-size: 30px !important; font-weight: 400 !important; color: #FFFFFF !important; }
-  @media (max-width: 640px) { html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-size: 42px !important; line-height: 44px !important; } }
-  html[data-planner][data-ui-theme][data-ui-skin] main .dl .dl-on { background: var(--k-primary) !important; color: var(--k-on-primary) !important; }
-  html[data-planner][data-ui-theme][data-ui-skin] main button.dl-seg { background: transparent !important; color: #FFFFFF !important; border-radius: 999px !important; } html[data-planner][data-ui-theme][data-ui-skin] main button.dl-seg.is-on { background: #FFFFFF !important; color: #0E1530 !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-over p { color: #FFFFFF !important; text-shadow: 0 1px 12px rgba(10, 16, 48, .75); }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table.dl-figures.dl-figures.dl-figures.dl-figures :is(th, td) { padding: 11px 0 !important; background: transparent !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button:is(:hover, :focus, :active) { background: transparent !important; color: #FFFFFF !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-family: var(--p-serif) !important; font-size: 54px !important; line-height: 56px !important; font-weight: 400 !important; letter-spacing: -.02em !important; color: #FFFFFF !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .4); }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title small { font-size: 30px !important; font-weight: 400 !important; color: #FFFFFF !important; }
+  @media (max-width: 640px) { html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-size: 42px !important; line-height: 44px !important; } }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl .dl-on { background: var(--dl-primary) !important; color: var(--dl-on-primary) !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main button.dl-seg { background: transparent !important; color: #FFFFFF !important; border-radius: 999px !important; } html[data-ui-theme][data-ui-theme][data-ui-skin] main button.dl-seg.is-on { background: #FFFFFF !important; color: #0E1530 !important; }
 }
+.dl-days { color: var(--c); } html[data-bento="dark"] .dl-days { color: var(--c-dark); }
+@layer base {
+  html[data-ui-theme][data-ui-theme][data-ui-skin] main .dl-days { color: var(--c) !important; } html[data-ui-theme][data-ui-theme][data-ui-skin][data-bento="dark"] main .dl-days { color: var(--c-dark) !important; }
+}
+
+/* ── All themes: tables read like the Planner's lists: no band, hairlines, a soft row under the pointer ── */
+@layer base {
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table):not(.task-tracker-table) :is(th, td) { padding: 13px 14px !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table):not(.task-tracker-table) :is(th, td):last-child { padding-right: 22px !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table).own-numbers :is(th, td):first-child { padding-left: 22px !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > thead, html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > thead > tr:not([data-custom]) { background: transparent !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > thead > tr:not([data-custom]) > th { background: transparent !important; border-right: 0 !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--dl-ink-2) !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > tbody > tr > td { border-right: 0 !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 14px !important; font-variant-numeric: tabular-nums; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) > tbody > tr:last-child > :is(td, th) { border-bottom: 0 !important; }
+  html[data-ui-theme][data-ui-theme][data-ui-skin][data-ui-skin] main table:not(.essl-page table) th[scope="colgroup"] { padding-top: 22px !important; font-family: var(--p-serif) !important; font-size: 21px !important; font-weight: 400 !important; color: var(--dl-ink) !important; }
+}
+html[data-ui-theme] main tbody > tr { transition: background-color .15s; }
+html[data-ui-theme] main table:not(.essl-page table) > tbody > tr:has(> td):hover > td { background-color: var(--dl-surface-2) !important; }
+html[data-ui-theme] main tbody > tr:has(> th[scope="colgroup"]) { background: transparent !important; }
+
+/* ── Sl. No on every table ──
+   A real first column drawn by the browser, so sorting, filters and paging keep it right without touching each table.
+   Pages of a longer list set --sl-from (lib/slNo.ts). Message, group and detail rows (colspan) are not counted. */
+table:has(> thead):not(.own-numbers, .essl-page table) { counter-reset: sl var(--sl-from, 0); }
+table:has(> thead):not(.own-numbers, .essl-page table) > :is(thead, tbody, tfoot) > tr::before { content: ""; display: table-cell; box-sizing: border-box; width: 72px; padding: 13px 8px 13px 22px; vertical-align: middle; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--dl-line); font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--dl-ink-2); }
+table:has(> thead):not(.own-numbers, .essl-page table) > thead > tr:first-child::before { content: "Sl. No"; font-size: 13px; font-weight: 500; }
+table:has(> thead):not(.own-numbers, .essl-page table) > tbody > tr:last-child::before { border-bottom: 0; }
+table:has(> thead):not(.own-numbers, .essl-page table) > tbody > tr:not(:has(> [colspan])) { counter-increment: sl; }
+table:has(> thead):not(.own-numbers, .essl-page table) > tbody > tr:not(:has(> [colspan]))::before { content: counter(sl); font-variant-numeric: tabular-nums; }
+table:has(> thead):not(.own-numbers, .essl-page table).task-tracker-table > :is(thead, tbody) > tr::before { width: 52px; padding: 8px 4px 8px 10px; font-size: 13px; }
+table:has(> thead):not(.own-numbers, .essl-page table).task-tracker-table > thead > tr[data-custom]::before { color: var(--pm-th-fg, inherit); }
+table:has(> thead):not(.own-numbers, .essl-page table).dl-figures > :is(thead, tbody) > tr::before { width: 52px; padding: 11px 0; }
+table:has(> thead):not(.own-numbers, .essl-page table):is([role="dialog"] *, .fixed *) > :is(thead, tbody) > tr::before { padding-left: 14px; }
+@media (max-width: 639px) {
+  table:has(> thead):not(.own-numbers, .essl-page table).m-cards > tbody > tr::before { display: block; width: auto; padding: 6px 0 0; border: 0; font-size: 12.5px; }
+  table:has(> thead):not(.own-numbers, .essl-page table).m-cards > tbody > tr:not(:has(> [colspan]))::before { content: "Sl. No " counter(sl); }
+  table:has(> thead):not(.own-numbers, .essl-page table).m-cards > tbody > tr:has(> [colspan])::before { display: none; }
+}
+
+/* Bento Dark: a light-mode table rule in globals.css painted text inside cells near-black */
+@layer base { html[data-bento="dark"] table td :is(a, div, span:not([class*="bg-"])) { color: inherit; } }
+html[data-bento="dark"] main [class~="text-[#0B1F4B]"] { color: var(--bn-fg); }
+html[data-bento="dark"] main [aria-label="Calendar view"] button[aria-pressed="false"] { color: var(--bn-fg) !important; background: oklch(1 0 0 / 8%) !important; }

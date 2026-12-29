@@ -73,13 +73,13 @@ export function PlannerHolidayCalendar({ date, setDate, holidays, overrides, peo
       {d.holiday && (
         <span className="flex min-w-0 items-center gap-1">
           <Entry tone="coral" label={canEdit ? `Edit ${d.holiday.name}` : d.holiday.name} onClick={canEdit ? () => onEdit(d.holiday!) : undefined}>{d.holiday.name}</Entry>
-          {canEdit && <button type="button" onClick={() => onDelete(d.holiday!.id)} aria-label={`Delete ${d.holiday.name}`} title="Delete holiday" className={`${quiet} shrink-0 cursor-pointer rounded-md p-1 text-[#c92f52] hover:bg-[var(--dl-soft-coral)]`}><Trash2 className="h-3.5 w-3.5" /></button>}
+          {canEdit && <button type="button" onClick={() => onDelete(d.holiday!.id)} aria-label={`Delete ${d.holiday.name}`} title="Delete holiday" className={`${quiet} shrink-0 cursor-pointer rounded-md p-1 text-[var(--dl-red)] hover:bg-[var(--dl-soft-coral)]`}><Trash2 className="h-3.5 w-3.5" /></button>}
         </span>
       )}
       {d.working && (
         <>
           <Entry tone="violet" label={d.working.reason || "Working day"}>{d.working.reason || "Working day"}</Entry>
-          {canEdit && <button type="button" onClick={() => onRevert(d.working!.id)} className={`${quiet} cursor-pointer text-left text-[12px] font-medium text-[#c92f52] hover:underline`}>Back to weekend</button>}
+          {canEdit && <button type="button" onClick={() => onRevert(d.working!.id)} className={`${quiet} cursor-pointer text-left text-[12px] font-medium text-[var(--dl-red)] hover:underline`}>Back to weekend</button>}
         </>
       )}
       {d.leave.length > 0 && <Entry tone="green" onClick={() => onPeople(d.key, "leave")} label={`${d.leave.length} on leave on ${format(day, "d MMMM")}`}>{month ? `${d.leave.length} on leave` : `On leave: ${d.leave.join(", ")}`}</Entry>}
@@ -90,7 +90,7 @@ export function PlannerHolidayCalendar({ date, setDate, holidays, overrides, peo
 
   return (
     <div className="dl space-y-5">
-      <header className="relative z-20 h-[236px] rounded-[28px] sm:h-[190px]">
+      <header className="relative z-20 max-sm:min-h-[236px] rounded-[28px] sm:h-[190px]">
         <DayScene still look={SEASON[date.getMonth()]} phase="day" minutes={600} className="!absolute inset-0 h-full" />
         <span aria-hidden="true" className="absolute inset-0 rounded-[28px] max-sm:bg-[#0b1030]/60 sm:bg-[linear-gradient(90deg,rgba(11,16,48,.78),rgba(11,16,48,.5)_38%,rgba(11,16,48,.1)_65%,rgba(11,16,48,.2))]" />
         <div className="relative flex h-full flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7">
@@ -143,7 +143,7 @@ export function PlannerHolidayCalendar({ date, setDate, holidays, overrides, peo
               return (
                 <div key={d.key} className={`group/day relative min-w-0 px-1 py-2.5 sm:px-2 ${i > 6 ? "border-t border-[var(--dl-line)]" : ""} ${month ? "min-h-[64px] sm:min-h-[104px]" : "min-h-[64px] sm:min-h-[320px]"}`}>
                   <div className="flex items-center justify-between max-sm:justify-center">
-                    <span aria-current={now ? "date" : undefined} className={`flex h-7 items-center text-[15px] font-semibold tabular-nums ${now ? "dl-on w-7 justify-center rounded-full" : d.holiday ? "text-[#c92f52]" : d.off || out ? "text-[#69728f]" : "text-[var(--dl-ink)]"}`}>{format(day, "d")}</span>
+                    <span aria-current={now ? "date" : undefined} className={`flex h-7 items-center text-[15px] font-semibold tabular-nums ${now ? "dl-on w-7 justify-center rounded-full" : d.holiday ? "text-[var(--dl-red)]" : d.off || out ? "text-[var(--dl-mute)]" : "text-[var(--dl-ink)]"}`}>{format(day, "d")}</span>
                     {canEdit && !out && (
                       <span className="flex gap-1 max-sm:hidden">
                         <button type="button" onClick={() => onAdd(d.key)} title="Add holiday" aria-label={`Add holiday on ${format(day, "d MMMM")}`} className={`${quiet} cursor-pointer rounded-full p-1 text-[var(--dl-primary)] hover:bg-[var(--dl-soft-blue)]`}><Plus className="h-4 w-4" /></button>
@@ -152,7 +152,7 @@ export function PlannerHolidayCalendar({ date, setDate, holidays, overrides, peo
                   </div>
                   <div className={`mt-1 flex flex-col gap-1.5 max-sm:hidden ${out ? "opacity-60" : ""}`}>
                     {entries(d, day)}
-                    {d.weekend && d.off && !d.holiday && <span className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-[#69728f]">Weekend{canEdit && !out && <button type="button" onClick={() => onWorking(d.key)} className={`${quiet} cursor-pointer text-[12px] font-medium text-[var(--dl-primary)] hover:underline`}>Mark working</button>}</span>}
+                    {d.weekend && d.off && !d.holiday && <span className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-[var(--dl-mute)]">Weekend{canEdit && !out && <button type="button" onClick={() => onWorking(d.key)} className={`${quiet} cursor-pointer text-[12px] font-medium text-[var(--dl-primary)] hover:underline`}>Mark working</button>}</span>}
                   </div>
                   {dots.length > 0 && <span aria-hidden="true" className="mt-1.5 flex justify-center gap-1 sm:hidden">{dots.map((t) => <i key={t} className="h-1.5 w-1.5 rounded-full" style={{ background: TONE[t].ink }} />)}</span>}
                 </div>

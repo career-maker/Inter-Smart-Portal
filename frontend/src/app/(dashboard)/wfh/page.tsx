@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { RequestedAt } from "@/components/ui/RequestedAt";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
@@ -550,8 +551,9 @@ export default function WfhPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] table-fixed text-sm text-left">
+              <table style={slAfter(((pagination?.current_page ?? 1) - 1) * 20)} className="w-full min-w-[1100px] table-fixed text-sm text-left">
                 <colgroup>
+                  <col className="w-[72px]" />{/* Sl. No */}
                   {isApprover && activeView !== "my" && (
                     <col className="w-[16%]" />
                   )}

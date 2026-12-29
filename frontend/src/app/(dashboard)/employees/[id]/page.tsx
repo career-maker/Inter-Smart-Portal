@@ -17,6 +17,24 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
+// The server takes JPEG, PNG or GIF up to 2 MB; phone photos are bigger, so anything else goes up as an 800px JPEG
+async function photoForUpload(file: File): Promise<File> {
+  if (file.size <= 2048 * 1024 && ["image/jpeg", "image/png", "image/gif"].includes(file.type)) return file;
+  const picture = await createImageBitmap(file).catch(() => { throw new Error("This file can't be opened as a picture. Please choose a JPEG or PNG."); });
+  const scale = Math.min(1, 800 / Math.max(picture.width, picture.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(picture.width * scale));
+  canvas.height = Math.max(1, Math.round(picture.height * scale));
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#ffffff"; // JPEG has no transparency
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  picture.close();
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.88));
+  if (!blob) throw new Error("This picture could not be made smaller. Please choose one under 2 MB.");
+  return new File([blob], "photo.jpg", { type: "image/jpeg" });
+}
+
 function convertGoogleDriveUrl(url: string): string {
   // Extract FILE_ID from any Google Drive sharing URL format
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?]+)/);
@@ -85,13 +103,14 @@ export default function EditEmployeePage() {
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0]) return;
-    
-    setPhotoLoading(true);
-    const formData = new FormData();
-    formData.append("photo", e.target.files[0]);
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
 
+    setPhotoLoading(true);
     try {
+      const formData = new FormData();
+      formData.append("photo", await photoForUpload(file));
       const response = await api.post(`/employees/${params.id}/photo`, formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
@@ -103,10 +122,12 @@ export default function EditEmployeePage() {
         authStore.updateUser({ profile_photo_path: response.data.profile_photo_path });
       }
       
+      setImgError(false);
       alert("Photo uploaded successfully");
     } catch (err: any) {
-      alert("Failed to upload photo");
+      alert(err.response?.data?.message || err.message || "Failed to upload photo");
     } finally {
+      input.value = ""; // so the same file can be chosen again
       setPhotoLoading(false);
     }
   };
@@ -217,7 +238,7 @@ export default function EditEmployeePage() {
             {photoMode === "upload" && (
               <div className="bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 rounded-2xl p-6">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Upload from device</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">JPEG, PNG or GIF · Max 2 MB</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Any picture. Large ones are made smaller for you</p>
                 <label className={`flex flex-col items-center justify-center gap-3 border-2 border-dashed rounded-xl p-8 cursor-pointer transition-colors ${photoLoading ? "opacity-50 cursor-not-allowed border-white/10" : "border-white/20 hover:border-amber-500/60 hover:bg-amber-500/5"}`}>
                   {photoLoading ? (
                     <>

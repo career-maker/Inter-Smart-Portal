@@ -680,10 +680,10 @@ export function ImportTasksModal({
                   </div>
 
                   <div className="max-h-48 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl scrollbar-thin">
-                    <table className="w-full text-left text-xs">
+                    <table className="own-numbers w-full text-left text-xs">
                       <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
                         <tr>
-                          <th className="py-2 px-3">#</th>
+                          <th className="py-2 px-3">Sl. No</th>
                           <th className="py-2 px-3">Title</th>
                           <th className="py-2 px-3">Project</th>
                           <th className="py-2 px-3">Sub-Phase</th>

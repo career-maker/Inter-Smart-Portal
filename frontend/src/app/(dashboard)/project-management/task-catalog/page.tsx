@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
@@ -302,7 +303,7 @@ export default function TaskCatalogPage() {
           </div>
         ) : (
           <div className="overflow-x-auto table-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <table className="w-full min-w-[1000px] text-left text-xs sm:text-sm">
+            <table style={slAfter((catalogData?.from ?? 1) - 1)} className="w-full min-w-[1000px] text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/30 text-slate-500 dark:text-slate-400 font-semibold text-xs">
                   <th className="py-3.5 px-5">Template Name</th>

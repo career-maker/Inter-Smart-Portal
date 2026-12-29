@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { useState, useMemo } from "react";
 import { ProjectTask, TaskStatus } from "@/types/pm";
 import {
@@ -238,15 +239,15 @@ export function PMAllTasksTable({
 
       {/* ── Table Content ── */}
       <div className="overflow-x-auto table-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <table className="w-full text-left text-xs border-collapse">
+        <table style={slAfter((currentPage - 1) * itemsPerPage)} className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-semibold text-xs">
-              <th className="py-3.5 px-4 min-w-[220px]">PROJECT</th>
-              <th className="py-3.5 px-4 min-w-[140px]">PHASE</th>
-              <th className="py-3.5 px-4 min-w-[130px]">STATUS</th>
-              <th className="py-3.5 px-4 min-w-[160px]">ASSIGNEES</th>
-              <th className="py-3.5 px-4 min-w-[130px]">TIMELINE</th>
-              <th className="py-3.5 px-4 min-w-[120px]">COMMENTS</th>
+              <th className="py-3.5 px-4 min-w-[220px]">Project</th>
+              <th className="py-3.5 px-4 min-w-[140px]">Phase</th>
+              <th className="py-3.5 px-4 min-w-[130px]">Status</th>
+              <th className="py-3.5 px-4 min-w-[160px]">Assignees</th>
+              <th className="py-3.5 px-4 min-w-[130px]">Timeline</th>
+              <th className="py-3.5 px-4 min-w-[120px]">Comments</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

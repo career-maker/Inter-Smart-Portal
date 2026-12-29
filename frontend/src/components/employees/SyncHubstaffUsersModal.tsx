@@ -358,10 +358,10 @@ export function SyncHubstaffUsersModal({ isOpen, onClose }: SyncHubstaffUsersMod
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold text-xs sm:text-xs">
-                    <th className="py-3 px-4 min-w-[220px]">HUBSTAFF USER</th>
-                    <th className="py-3 px-4 min-w-[280px]">LINKED HR PORTAL EMPLOYEE</th>
-                    <th className="py-3 px-4 min-w-[100px]">STATUS</th>
-                    <th className="py-3 px-4 text-right min-w-[90px]">ACTION</th>
+                    <th className="py-3 px-4 min-w-[220px]">Hubstaff user</th>
+                    <th className="py-3 px-4 min-w-[280px]">Linked HR portal employee</th>
+                    <th className="py-3 px-4 min-w-[100px]">Status</th>
+                    <th className="py-3 px-4 text-right min-w-[90px]">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">

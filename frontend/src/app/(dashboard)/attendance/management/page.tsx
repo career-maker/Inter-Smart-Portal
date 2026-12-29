@@ -331,6 +331,7 @@ export default function AttendanceManagementPage() {
     if (allEmployeesDateData.length === 0) return;
 
     const headers = [
+      "Sl. No",
       "Employee Name",
       "Employee Code",
       "Designation",
@@ -342,9 +343,10 @@ export default function AttendanceManagementPage() {
       "WFH",
       "Entry",
     ];
-    const rows = sortedEmployeesData().map((emp) => {
+    const rows = sortedEmployeesData().map((emp, i) => {
       const attendance = emp.attendance || {};
       return [
+        i + 1,
         `${emp.first_name} ${emp.last_name}`,
         emp.employee_code || "",
         emp.designation || "",

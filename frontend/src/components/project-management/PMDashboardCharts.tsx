@@ -143,7 +143,7 @@ export function PMDashboardCharts({ tasks }: PMDashboardChartsProps) {
   const handleExportResource = () => {
     const csvContent =
       "data:text/csv;charset=utf-8," +
-      ["Assignee,Active Tasks"].concat(resourceData.map((r) => `"${r.name}",${r.tasks}`)).join("\n");
+      ["Sl. No,Assignee,Active Tasks"].concat(resourceData.map((r, i) => `${i + 1},"${r.name}",${r.tasks}`)).join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -156,8 +156,8 @@ export function PMDashboardCharts({ tasks }: PMDashboardChartsProps) {
   const handleExportTrend = () => {
     const csvContent =
       "data:text/csv;charset=utf-8," +
-      ["Date,Total Deliverables,Completed Deliverables"]
-        .concat(trendData.map((r) => `"${r.name}",${r.total},${r.completed}`))
+      ["Sl. No,Date,Total Deliverables,Completed Deliverables"]
+        .concat(trendData.map((r, i) => `${i + 1},"${r.name}",${r.total},${r.completed}`))
         .join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");

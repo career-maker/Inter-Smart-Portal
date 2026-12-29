@@ -156,7 +156,7 @@ export default function DeptTracker({ projectId, kind }: { projectId: string | n
       )}
 
       <Card><CardContent className="p-0 overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="own-numbers w-full text-sm">
           <thead>
             <tr className="text-left text-slate-500 border-b">
               {kind === "frontend" && <th className="p-2 w-8" />}

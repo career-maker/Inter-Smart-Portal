@@ -129,8 +129,14 @@ const NOTE: Record<DayTone, { icon: typeof Smile; box: string }> = {
 };
 
 /** How today is going, in one friendly line. */
-function DayNote({ note, today }: { note: DayMessage; today: boolean }) {
+function DayNote({ note, today, wide }: { note: DayMessage; today: boolean; /** has half the card to itself */ wide?: boolean }) {
   const { icon: Icon, box } = NOTE[note.tone];
+  if (wide) return (
+    <div role="status" className={`flex h-full flex-col justify-center gap-2 rounded-2xl p-5 sm:p-6 ${box}`}>
+      <p className="flex items-center gap-2 text-sm font-semibold"><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />Today</p>
+      <p className="max-w-[46ch] text-base font-medium leading-relaxed">{note.text}</p>
+    </div>
+  );
   return (
     <p role="status" className={`flex max-w-xs items-start gap-2 rounded-lg px-3 py-2 text-sm font-medium ${box}`}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -219,7 +225,7 @@ const CARD = "wave-card @container flex h-full flex-col rounded-md border border
 /** One person's completed and remaining mandatory hours for the day, week and month. */
 export function WorkTargetCard({ userId, name, date }: { userId?: number; name?: string; date?: string }) {
   const { loading, rows, at } = useTargets({ user_id: userId, date }, 5 * 60_000);
-  const [period, setPeriod] = useState<PeriodName>("week");
+  const [period, setPeriod] = useState<PeriodName>("day");
   const row = rows?.[0];
 
   if (!row && loading) {
@@ -276,7 +282,8 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
             unavailable="Hubstaff time is not available right now. Try again in a few minutes." />
         )}
         <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" average={period === "day" ? null : p.floor_average}
-          note={note && <DayNote note={note} today={period !== "day"} />} />
+          note={note && usesHubstaff && <DayNote note={note} today={period !== "day"} />} />
+        {note && !usesHubstaff && <DayNote note={note} today wide />}
       </div>
       <p className="pt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.
@@ -288,7 +295,7 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
 /** Everyone the viewer may see, against their mandatory hours. */
 export function WorkTargetTable({ date, teamId }: { date?: string; teamId: number | "all" }) {
   const { loading, rows } = useTargets({ scope: "team", date });
-  const [period, setPeriod] = useState<PeriodName>("week");
+  const [period, setPeriod] = useState<PeriodName>("day");
   const [search, setSearch] = useState("");
   const [onlyBehind, setOnlyBehind] = useState(false);
 

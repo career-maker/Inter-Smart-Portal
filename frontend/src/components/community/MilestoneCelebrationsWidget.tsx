@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Cake, PartyPopper, UserPlus } from "lucide-react";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
-import { format } from "date-fns";
 import { CelebrationRows } from "@/components/planner/Celebrations";
-import { useCustomization } from "@/context/CustomizationContext";
 import { WishTargetPerson } from "./BirthdayWishDrawer";
 
 interface CelebrationsData {
@@ -25,7 +23,6 @@ export function MilestoneCelebrationsWidget({
   celebrations,
   onOpenWishDrawer,
 }: MilestoneCelebrationsWidgetProps) {
-  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const [activeTab, setActiveTab] = useState<"birthdays" | "anniversaries" | "joined">("birthdays");
 
   const bdayCount =
@@ -33,19 +30,6 @@ export function MilestoneCelebrationsWidget({
   const anniCount =
     (celebrations.anniversaries_today?.length || 0) + (celebrations.anniversaries_upcoming?.length || 0);
   const joinCount = celebrations.recently_joined?.length || 0;
-
-  // Helper to format celebration dates
-  const formatCelebrationDate = (dateStr?: string, daysRemaining?: number) => {
-    if (daysRemaining === 0) return "Today!";
-    if (!dateStr) return daysRemaining !== undefined ? `In ${daysRemaining}d` : "";
-    try {
-      const d = new Date(dateStr);
-      const formatted = format(d, "MMM d");
-      return daysRemaining !== undefined ? `${formatted} (in ${daysRemaining}d)` : formatted;
-    } catch {
-      return daysRemaining !== undefined ? `In ${daysRemaining}d` : dateStr;
-    }
-  };
 
   const allBirthdays = [
     ...(celebrations.birthdays_today || []).map((b) => ({ ...b, isToday: true })),
@@ -202,140 +186,26 @@ export function MilestoneCelebrationsWidget({
             {/* 1. BIRTHDAYS TAB */}
             {activeTab === "birthdays" && (
               <>
-                {isPlanner ? (
-                  <div className="max-h-[380px] overflow-y-auto">
-                    <CelebrationRows
-                      people={allBirthdays.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: p.designation }))}
-                      onWish={(id) => { const p = allBirthdays.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "birthday" }); }}
-                      empty="No birthdays in the next 30 days."
-                    />
-                  </div>
-                ) : allBirthdays.length === 0 ? (
-                  <div className="py-6 text-slate-400 dark:text-slate-500 text-xs italic">
-                    No upcoming birthdays in the next 30 days.
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 overflow-x-auto scrollbar-none pt-2 pb-3 -mt-2 -mb-2 px-1 -mx-1">
-                    {allBirthdays.map((person) => (
-                      <div
-                        key={person.id}
-                        className="w-36 sm:w-44 p-3.5 sm:p-4 rounded-2xl border border-purple-100/90 dark:border-purple-900/40 bg-[#FAF9FF] dark:bg-purple-950/15 flex flex-col items-center text-center shadow-2xs hover:shadow-xs transition shrink-0"
-                      >
-                        {/* Avatar (with purple background and bold initials matching screenshot) */}
-                        <div className="relative">
-                          <RoyalAvatar
-                            src={person.profile_photo_path}
-                            name={person.name}
-                            userId={person.id}
-                            className="w-12 h-12 rounded-full font-semibold text-sm ring-2 ring-purple-200/60 dark:ring-purple-800/50 bg-[var(--portal-primary-color)] text-white"
-                          />
-                        </div>
-
-                        {/* Name */}
-                        <p className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-white mt-2 truncate max-w-full">
-                          <RoyalName name={person.name} userId={person.id} />
-                        </p>
-
-                        {/* Role */}
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">
-                          {person.designation || "QA Analyst"}
-                        </p>
-
-                        {/* Date / Countdown */}
-                        <span className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-300 mt-2">
-                          {formatCelebrationDate(person.date, person.days_remaining)}
-                        </span>
-
-                        {/* Wish Button for Today's Birthday */}
-                        {person.days_remaining === 0 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenWishDrawer({
-                                id: person.id,
-                                name: person.name,
-                                designation: person.designation,
-                                profile_photo_path: person.profile_photo_path,
-                                type: "birthday",
-                              })
-                            }
-                            className="mt-2 w-full py-1 bg-[var(--portal-primary-color)] hover:bg-purple-800 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
-                          >
-                            Wish
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <div className="max-h-[380px] overflow-y-auto">
+                  <CelebrationRows
+                    people={allBirthdays.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: p.designation }))}
+                    onWish={(id) => { const p = allBirthdays.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "birthday" }); }}
+                    empty="No birthdays in the next 30 days."
+                  />
+                </div>
               </>
             )}
 
             {/* 2. ANNIVERSARIES TAB */}
             {activeTab === "anniversaries" && (
               <>
-                {isPlanner ? (
-                  <div className="max-h-[380px] overflow-y-auto">
-                    <CelebrationRows
-                      people={allAnniversaries.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: `${p.years} ${p.years === 1 ? "year" : "years"} with us` }))}
-                      onWish={(id) => { const p = allAnniversaries.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "anniversary", years: p.years }); }}
-                      empty="No work anniversaries in the next 30 days."
-                    />
-                  </div>
-                ) : allAnniversaries.length === 0 ? (
-                  <div className="py-6 text-slate-400 dark:text-slate-500 text-xs italic">
-                    No work anniversaries in the next 30 days.
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 overflow-x-auto scrollbar-none pt-2 pb-3 -mt-2 -mb-2 px-1 -mx-1">
-                    {allAnniversaries.map((person) => (
-                      <div
-                        key={person.id}
-                        className="w-36 sm:w-44 p-3.5 sm:p-4 rounded-2xl border border-pink-100/90 dark:border-pink-900/40 bg-[#FFF8FA] dark:bg-pink-950/15 flex flex-col items-center text-center shadow-2xs hover:shadow-xs transition shrink-0"
-                      >
-                        <div className="relative">
-                          <RoyalAvatar
-                            src={person.profile_photo_path}
-                            name={person.name}
-                            userId={person.id}
-                            className="w-12 h-12 rounded-full font-semibold text-sm ring-2 ring-pink-300/60 dark:ring-pink-800/50 bg-pink-600 text-white"
-                          />
-                        </div>
-
-                        <p className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-white mt-2 truncate max-w-full">
-                          <RoyalName name={person.name} userId={person.id} />
-                        </p>
-
-                        <p className="text-xs font-medium text-pink-600 dark:text-pink-400 mt-0.5 truncate max-w-full">
-                          {person.years} {person.years === 1 ? "Year" : "Years"} with Company
-                        </p>
-
-                        <span className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-300 mt-2">
-                          {formatCelebrationDate(person.date, person.days_remaining)}
-                        </span>
-
-                        {person.days_remaining === 0 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenWishDrawer({
-                                id: person.id,
-                                name: person.name,
-                                designation: person.designation,
-                                profile_photo_path: person.profile_photo_path,
-                                type: "anniversary",
-                                years: person.years,
-                              })
-                            }
-                            className="mt-2 w-full py-1 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
-                          >
-                            Wish
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <div className="max-h-[380px] overflow-y-auto">
+                  <CelebrationRows
+                    people={allAnniversaries.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: `${p.years} ${p.years === 1 ? "year" : "years"} with us` }))}
+                    onWish={(id) => { const p = allAnniversaries.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "anniversary", years: p.years }); }}
+                    empty="No work anniversaries in the next 30 days."
+                  />
+                </div>
               </>
             )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useEffect, useState, useMemo } from "react";
 import { PageLoader } from "@/components/ui/PageLoader";
@@ -39,12 +40,12 @@ function exportCSV(data: any[], filename: string, reportType?: string) {
     typeof exportData[0][h] !== 'object' || exportData[0][h] === null
   );
 
-  const rows = exportData.map(row => headers.map(h => {
+  const rows = exportData.map((row, i) => [i + 1, ...headers.map(h => {
     const val = row[h] ?? "";
     return `"${String(val).replace(/"/g, '""')}"`;
-  }).join(","));
+  })].join(","));
 
-  const csv = [headers.join(","), ...rows].join("\n");
+  const csv = [["Sl. No", ...headers].join(","), ...rows].join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -259,7 +260,7 @@ export default function ReportsPage() {
             <span className="text-xs text-slate-500 dark:text-slate-400">{filtered.length} record{filtered.length !== 1 ? "s" : ""}</span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] text-sm">
+            <table style={slAfter((page - 1) * perPage)} className="w-full min-w-[1000px] text-sm">
               <thead className="bg-white/5">
                 <tr>
                   {reportType === "employees" && <>

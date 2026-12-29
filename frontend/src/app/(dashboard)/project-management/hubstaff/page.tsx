@@ -341,26 +341,26 @@ export default function HubstaffAnalyticsPage() {
 
     if (activeTab === "projects") {
       csvContent += dateMode === "range"
-        ? "Date,Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n"
-        : "Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n";
-      filteredProjects.forEach((p: any) => {
+        ? "Sl. No,Date,Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n"
+        : "Sl. No,Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n";
+      filteredProjects.forEach((p: any, i: number) => {
         const hours = (p.tracked_seconds / 3600).toFixed(2);
         if (dateMode === "range") {
-          csvContent += `"${p.date_formatted || p.date || ""}","${p.name.replace(/"/g, '""')}",${hours},"${p.tracked_formatted}",${p.activity_percentage}%,${p.members_count}\n`;
+          csvContent += `${i + 1},"${p.date_formatted || p.date || ""}","${p.name.replace(/"/g, '""')}",${hours},"${p.tracked_formatted}",${p.activity_percentage}%,${p.members_count}\n`;
         } else {
-          csvContent += `"${p.name.replace(/"/g, '""')}",${hours},"${p.tracked_formatted}",${p.activity_percentage}%,${p.members_count}\n`;
+          csvContent += `${i + 1},"${p.name.replace(/"/g, '""')}",${hours},"${p.tracked_formatted}",${p.activity_percentage}%,${p.members_count}\n`;
         }
       });
     } else {
       csvContent += dateMode === "range"
-        ? "Date,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n"
-        : "Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n";
-      filteredUsers.forEach((u: any) => {
+        ? "Sl. No,Date,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n"
+        : "Sl. No,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n";
+      filteredUsers.forEach((u: any, i: number) => {
         const hours = (u.tracked_seconds / 3600).toFixed(2);
         if (dateMode === "range") {
-          csvContent += `"${u.date_formatted || u.date || ""}","${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
+          csvContent += `${i + 1},"${u.date_formatted || u.date || ""}","${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
         } else {
-          csvContent += `"${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
+          csvContent += `${i + 1},"${u.name.replace(/"/g, '""')}","${u.employee_code || ""}","${u.team_name || ""}","${u.floor_formatted || "-"}",${hours},"${u.tracked_formatted}",${u.activity_percentage}%,${u.activity_level},${u.projects_count}\n`;
         }
       });
     }

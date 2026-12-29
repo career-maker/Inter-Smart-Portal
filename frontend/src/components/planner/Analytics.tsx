@@ -42,7 +42,7 @@ export function PlannerAnalytics() {
         <Treemap data={byTeam} period={period} mono={FONT} tip={tip} neat />
         {byTeam.table && (
           <div className="mt-5 overflow-x-auto"><table data-no-cards className="dl-figures w-full table-fixed text-[14px]">
-            <colgroup><col className="w-[32%] sm:w-[43%]" /><col className="w-[20%] sm:w-[19%]" /><col className="w-[18%] sm:w-[17%]" /><col className="w-[30%] sm:w-[21%]" /></colgroup>
+            <colgroup><col className="w-[52px]" /><col className="w-[32%] sm:w-[43%]" /><col className="w-[20%] sm:w-[19%]" /><col className="w-[18%] sm:w-[17%]" /><col className="w-[30%] sm:w-[21%]" /></colgroup>
             <thead><tr>{byTeam.table.columns.map((h, i) => <th key={h} scope="col" className={i ? "text-right" : "text-left"}>{h}</th>)}</tr></thead>
             <tbody>{byTeam.table.rows.map((r) => <tr key={r.label}><th scope="row" className="truncate text-left" title={r.label}>{r.label}</th>{r.values.map((v, i) => <td key={i} className="text-right tabular-nums">{v}</td>)}</tr>)}</tbody>
           </table></div>

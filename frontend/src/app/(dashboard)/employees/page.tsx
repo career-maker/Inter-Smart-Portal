@@ -240,7 +240,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
             <EmptyState text={shown ? `No ${shown.toLowerCase()} employees found.` : "No employees found."} />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] text-sm">
+              <table className="own-numbers w-full min-w-[1000px] text-sm">
                 <thead className="border-b border-slate-200 dark:border-white/10">
                   <tr>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs whitespace-nowrap">Sl. No</th>

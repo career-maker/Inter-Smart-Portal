@@ -64,7 +64,7 @@ export default function UiPages({ projectId }: { projectId: string | number }) {
 
       <Card><CardContent className="p-0 overflow-x-auto">
         <table className="own-numbers w-full text-sm">
-          <thead><tr className="text-left text-slate-500 border-b"><th className="p-3">#</th><th className="p-3">Page</th><th className="p-3">Status</th><th className="p-3">Assigned to</th><th className="p-3">Sections</th><th className="p-3 text-right">Days</th><th className="p-3" /></tr></thead>
+          <thead><tr className="text-left text-slate-500 border-b"><th className="p-3">Sl. No</th><th className="p-3">Page</th><th className="p-3">Status</th><th className="p-3">Assigned to</th><th className="p-3">Sections</th><th className="p-3 text-right">Days</th><th className="p-3" /></tr></thead>
           <tbody>
             {d.pages.map((p: any) => (
               <tr key={p.id} className="border-b last:border-0">

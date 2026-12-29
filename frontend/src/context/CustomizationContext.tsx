@@ -209,7 +209,7 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
     if (themeId === "register") root.setAttribute("data-register", "on"); else root.removeAttribute("data-register");
     if (themeId === "analytics-bento") root.setAttribute("data-analytics", "on"); else root.removeAttribute("data-analytics");
     if (themeId === "planner") root.setAttribute("data-planner", "on"); else root.removeAttribute("data-planner");
-    if (themeId === "planner" && !document.getElementById("google-font-planner")) {
+    if (!document.getElementById("google-font-planner")) {
       const plannerFont = document.createElement("link");
       plannerFont.id = "google-font-planner";
       plannerFont.rel = "stylesheet";

@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { PriorityLegend, TaskPrioritySelect, TaskStatusSelect } from "@/components/project-management/priorityPalette";
 import { readableOn } from "@/lib/utils";
 import React, { useState, useMemo, useRef, useLayoutEffect } from "react";
@@ -645,8 +646,9 @@ export function TaskTrackerTable({
     <div className="w-full flex flex-col gap-2">
       {!hideLegend && <PriorityLegend />}
       <div className="w-full overflow-x-auto table-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <table data-no-cards className="w-full text-left border-collapse task-tracker-table" style={{ tableLayout: "fixed", minWidth: tableMinWidth }}>
+        <table data-no-cards className="w-full text-left border-collapse task-tracker-table" style={{ ...slAfter((tablePage - 1) * perPage), tableLayout: "fixed", minWidth: tableMinWidth + 52 }}>
           <colgroup>
+            <col style={{ width: 52 }} />
             {cols.map((k) => <col key={k} style={k === lastCol ? undefined : { width: colW(k) }} />)}
           </colgroup>
           <thead>

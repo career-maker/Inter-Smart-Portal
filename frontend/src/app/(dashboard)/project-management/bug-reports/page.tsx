@@ -1,5 +1,6 @@
 "use client";
 
+import { slAfter } from "@/lib/slNo";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -218,7 +219,7 @@ export default function BugReportsPage() {
       {/* ── Bug Reports Table ── */}
       <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left text-xs border-collapse">
+          <table style={slAfter((page - 1) * 20)} className="w-full min-w-[1000px] text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/75 dark:bg-slate-800/40 text-xs font-medium text-slate-500">
                 <th className="py-3 px-4">Task & Project</th>

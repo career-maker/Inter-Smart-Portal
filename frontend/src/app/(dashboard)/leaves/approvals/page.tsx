@@ -810,6 +810,7 @@ export default function ApprovalsPage() {
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden overflow-x-auto">
           <table className="w-full min-w-[1100px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
             <colgroup>
+              <col className="w-[72px]" />{/* Sl. No */}
               <col className="w-[16%]" />
               <col className="w-[11%]" />
               <col className="w-[13%]" />
@@ -1046,6 +1047,7 @@ export default function ApprovalsPage() {
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden overflow-x-auto">
           <table className="w-full min-w-[1100px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
             <colgroup>
+              <col className="w-[72px]" />{/* Sl. No */}
               <col className="w-[16%]" />
               <col className="w-[11%]" />
               <col className="w-[13%]" />
