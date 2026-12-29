@@ -60,13 +60,13 @@ function isItemVisible(item: NavItem, role: string, permissions: Record<string, 
       permissions.bugzilla_developer
     );
   }
-  if (item.href === "/project-management/tasks" && permissions.task_cross_team_view) {
+  if (item.href === "/project-management/tasks" && (permissions.task_cross_team_view || permissions.team_view)) {
     return true;
   }
   if (item.href === "/project-management/bug-reports" && permissions.bug_reports_cross_team) {
     return true;
   }
-  if (item.href === "/progress-report" && permissions.progress_report_any) {
+  if (item.href === "/progress-report" && (permissions.progress_report_any || permissions.team_view)) {
     return true;
   }
   if ((item.href === "/leaves/approvals" || item.href === "/leaves/approvals?tab=wfh") && permissions.is_approver) {
@@ -505,7 +505,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const userRoleStr = (userRole || "").toLowerCase();
     const isTeamLead = userRole === "Team Lead" || userRoleStr.includes("lead") || Boolean((user as any)?.is_lead);
     const isSuperAdmin = userRole === "Super Admin" || userRoleStr === "admin";
-    const canViewAllTasks = isSuperAdmin || isTeamLead || Boolean(userPermissions.task_cross_team_view);
+    const canViewAllTasks = isSuperAdmin || isTeamLead || Boolean(userPermissions.task_cross_team_view || userPermissions.team_view);
 
     if (isSuperAdmin || userRole === "HR") {
       return [

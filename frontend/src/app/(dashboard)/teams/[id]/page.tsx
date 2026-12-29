@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { PageLoader } from "@/components/ui/PageLoader";
+import { TeamEditSkeleton } from "@/components/teams/TeamEditSkeleton";
 import Link from "next/link";
 import { ArrowLeft, Users, Search, X, CheckSquare, Square, Filter, UserCheck, UserX } from "lucide-react";
 import api from "@/services/api";
@@ -24,7 +24,7 @@ export default function EditTeamPage() {
   const [membersLoading, setMembersLoading] = useState(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterMode, setFilterMode] = useState<"all" | "selected" | "unassigned" | "in_team">("all");
+  const [filterMode, setFilterMode] = useState<"all" | "selected" | "unassigned" | "in_team">("in_team");
 
   useEffect(() => {
     fetchTeamAndUsers();
@@ -139,7 +139,7 @@ export default function EditTeamPage() {
     }
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <TeamEditSkeleton />;
   if (!team) return <div className="p-8 text-center">Team not found.</div>;
 
   const inTeamCount = eligibleUsers.filter((u) => u.team_id === team.id).length;
@@ -164,7 +164,7 @@ export default function EditTeamPage() {
         </TabsList>
 
         <TabsContent value="details">
-          <TeamForm initialData={team} isEdit={true} />
+          <TeamForm initialData={team} isEdit={true} employees={allUsers} />
         </TabsContent>
 
         <TabsContent value="members">
@@ -211,6 +211,17 @@ export default function EditTeamPage() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={() => setFilterMode("in_team")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                        filterMode === "in_team"
+                          ? "bg-purple-600 text-white shadow-sm"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      In this Department ({inTeamCount})
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setFilterMode("all")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                         filterMode === "all"
@@ -230,17 +241,6 @@ export default function EditTeamPage() {
                       }`}
                     >
                       Selected ({selectedMemberIds.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFilterMode("in_team")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                        filterMode === "in_team"
-                          ? "bg-purple-600 text-white shadow-sm"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                      }`}
-                    >
-                      In this Department ({inTeamCount})
                     </button>
                     <button
                       type="button"

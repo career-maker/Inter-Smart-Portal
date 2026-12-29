@@ -21,7 +21,7 @@ const today = () => format(new Date(), "yyyy-MM-dd");
 
 export default function MyAttendancePage() {
   const { user } = useAuthStore();
-  const isTeamLead = user?.role === "Team Lead";
+  const isTeamLead = user?.role === "Team Lead" || !!user?.is_secondary_lead; // view only for a secondary lead
 
   const [people, setPeople] = useState<Person[]>([]);
   const [personId, setPersonId] = useState<number | null>(null);

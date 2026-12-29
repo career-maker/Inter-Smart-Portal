@@ -46,7 +46,7 @@ export function DailyReportModal({
   const { user } = useAuthStore();
   const isSuperAdmin = user?.role === "Super Admin";
   const isAdmin = user?.role === "Admin";
-  const isTeamLead = user?.role === "Team Lead";
+  const isTeamLead = user?.role === "Team Lead" || !!user?.is_secondary_lead; // view only for a secondary lead
   const isEmployee = !isSuperAdmin && !isAdmin && !isTeamLead;
   const loggedInUserName = user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "Employee";
 

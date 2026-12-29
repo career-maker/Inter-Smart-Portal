@@ -88,7 +88,7 @@ export default function HubstaffAnalyticsPage() {
   const { user } = useAuthStore();
   const isSuperAdmin = user?.role === "Super Admin";
   const isAdmin = user?.role === "Admin";
-  const isTeamLead = user?.role === "Team Lead";
+  const isTeamLead = user?.role === "Team Lead" || !!user?.is_secondary_lead; // view only for a secondary lead
   const seesOthers = isSuperAdmin || isAdmin || isTeamLead;
 
   // Navigation / Tabs

@@ -50,7 +50,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
 import { CardTones } from "@/components/dashboard/CardTones";
-import { WorkTargetCard } from "@/components/attendance/WorkTargets";
+import { WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -107,6 +107,7 @@ export default function DashboardPage() {
   const [currentRecognitionIndex, setCurrentRecognitionIndex] = useState(0);
   const [showRecognitionModal, setShowRecognitionModal] = useState(false);
   const [liveServiceStats, setLiveServiceStats] = useState<any>(null);
+  const [teamId, setTeamId] = useState<number | null>(null);
   const [selectedTeamMemberForPunches, setSelectedTeamMemberForPunches] = useState<any | null>(null);
 
   const leaveSummaryRef = useRef<HTMLDivElement>(null);
@@ -290,6 +291,9 @@ export default function DashboardPage() {
   else if (hour < 17) greeting = "Good Afternoon";
 
   const effectiveRole = data?.profile?.role || user?.role;
+  // every team this person leads, primary first; secondary teams are for viewing only
+  const teams: any[] = data.widgets?.teams ?? [];
+  const team = teams.find((t) => t.id === teamId) ?? teams[0];
 
   if (effectiveRole === "Super Admin" && data.admin_data) {
     return (
@@ -586,8 +590,29 @@ Upcoming Celebration
         
         <WorkTargetCard />
 
-        {/* ── ROW 1 (Team Lead only): Team Status Today + Pending Approvals ── */}
-        {user?.role === "Team Lead" && data && (
+        {teams.length > 1 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Your teams</h2>
+            <div role="group" aria-label="Choose a team" className="flex max-w-full flex-wrap gap-2">
+              {teams.map((t) => (
+                <button key={t.id} type="button" aria-pressed={t.id === team.id} onClick={() => setTeamId(t.id)}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    t.id === team.id
+                      ? "border-transparent bg-[var(--portal-primary-color)] text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  }`}>
+                  {t.name}
+                  <span className="text-xs opacity-80">
+                    {t.is_primary ? "Lead" : "Secondary"}{t.pending_count > 0 && `, ${t.pending_count} pending`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── ROW 1 (anyone who leads a team): Team Status Today + Pending Approvals ── */}
+        {team && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {/* Team Status Today Card */}
             <div className="lg:col-span-2 flex flex-col">
@@ -610,7 +635,7 @@ Upcoming Celebration
                           }}
                           className="box-title text-[#0f1824] dark:text-slate-100 tracking-tight"
                         >
-                          Team Status Today
+                          {teams.length > 1 || !team.is_primary ? `${team.name} today` : "Team Status Today"}
                         </h2>
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">
                           Daily attendance and availability breakdown
@@ -645,7 +670,7 @@ Upcoming Celebration
                       return <DayOffBanner type={todayOff.type === "weekend" ? "weekend" : "holiday"} name={todayOff.name} />;
                     }
 
-                    const teamMembers = data?.widgets?.team_members || [];
+                    const teamMembers = team.team_members;
                     const totalTeam = teamMembers.length;
                     const presentCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase() === "present").length;
                     const wfhCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase().includes("wfh")).length;
@@ -859,20 +884,22 @@ Upcoming Celebration
                     <div>
                       <h2 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white flex items-center gap-2 box-title">
                         <Clock className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-slate-200" />
-                        Pending Approvals
+                        {team.is_primary ? "Pending Approvals" : "Pending Requests"}
                       </h2>
                       <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
-                        Leave requests awaiting review
+                        {team.is_primary ? "Leave and WFH requests awaiting review" : `Waiting for ${team.team_lead || "approval"}`}
                       </p>
                     </div>
-                    <Link href="/leaves/approvals" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline flex items-center gap-1">
-                      View All <ChevronRight className="w-3 h-3" />
-                    </Link>
+                    {team.is_primary && (
+                      <Link href="/leaves/approvals" className="text-xs font-medium text-[var(--portal-primary-color)] dark:text-slate-200 hover:underline flex items-center gap-1">
+                        View All <ChevronRight className="w-3 h-3" />
+                      </Link>
+                    )}
                   </div>
-                  {data?.widgets?.pending_approvals && Array.isArray(data.widgets.pending_approvals) && data.widgets.pending_approvals.length > 0 ? (
+                  {team.pending_approvals.length > 0 ? (
                     <div className="space-y-2">
-                      {data.widgets.pending_approvals.slice(0, 3).map((approval: any) => (
-                        <div key={approval.id} className="bg-slate-50 dark:bg-white/5 rounded-md p-3 flex items-center justify-between hover:bg-slate-100 dark:hover:bg-white/10 transition-colors border border-slate-200/60 dark:border-transparent">
+                      {team.pending_approvals.slice(0, 3).map((approval: any) => (
+                        <div key={`${approval.kind}-${approval.id}`} className="bg-slate-50 dark:bg-white/5 rounded-md p-3 flex items-center justify-between hover:bg-slate-100 dark:hover:bg-white/10 transition-colors border border-slate-200/60 dark:border-transparent">
                           <div className="min-w-0">
                             <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{approval.employee_name}</p>
                             <p className="text-[12px] text-slate-500 dark:text-slate-400">{approval.leave_type} • {format(parseISO(approval.start_date), "MMM d")} to {format(parseISO(approval.end_date), "MMM d")}</p>
@@ -888,6 +915,13 @@ Upcoming Celebration
               </div>
             </div>
           </div>
+        )}
+
+        {team && (
+          <section aria-label={`${team.name} working hours`} className="space-y-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">{team.name} working hours</h2>
+            <WorkTargetTable teamId={team.id} />
+          </section>
         )}
 
         {/* ── MAIN DASHBOARD GRID (Zero Gaps: Left Column & Right Column Flow Seamlessly) ── */}

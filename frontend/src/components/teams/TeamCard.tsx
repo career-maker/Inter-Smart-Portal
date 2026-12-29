@@ -34,6 +34,7 @@ interface Team {
     profile_photo_path?: string;
     designation?: string;
   };
+  secondary_leads?: { id: number; first_name: string; last_name: string }[];
   members_count?: number;
   members?: any[];
   performance_metrics?: {
@@ -173,6 +174,13 @@ export function TeamCard({
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {!!team.secondary_leads?.length && (
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10">
+          <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Secondary Team Leads</p>
+          <p className="text-sm text-gray-900 dark:text-white">{team.secondary_leads.map((u) => `${u.first_name} ${u.last_name}`).join(", ")}</p>
         </div>
       )}
 

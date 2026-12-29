@@ -22,6 +22,8 @@ export interface User {
   state?: string;
   zip?: string;
   is_approver?: boolean;
+  /** Sees the data of one or more teams, without approving or managing. */
+  is_secondary_lead?: boolean;
   ui_sounds_off?: boolean;
 }
 

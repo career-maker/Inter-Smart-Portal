@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -88,63 +88,164 @@ function useTargets(params: Record<string, string | number | undefined>) {
   return { loading: result.key !== key, rows: result.key === key ? result.rows : null };
 }
 
-/** One person's mandatory hours for the day, week and month, with a notice that turns red when they are behind. */
+/** Runs from 0 (or the last value) to `value` in 0.8 s; jumps when the person prefers no motion. */
+function useCountUp(value: number) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const base = from.current;
+    let frame = requestAnimationFrame(function step(now) {
+      const t = still ? 1 : Math.min(1, (now - start) / 800);
+      from.current = base + (value - base) * (1 - (1 - t) ** 3);
+      setShown(from.current);
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
+}
+
+const RING = 2 * Math.PI * 42;
+
+/** Hubstaff or floor time of one period: ring with the share done, then what is completed and what is still to do. */
+function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
+  label: string;
+  colors: [string, string];
+  done: number | null;
+  required: number;
+  due: number;
+  has: string;
+  unavailable: string;
+}) {
+  const id = useId();
+  const state = stateOf(done, required, due);
+  const share = required ? Math.min(1, (done ?? 0) / required) : 0;
+  const shown = useCountUp(share);
+  const shownDone = useCountUp(done ?? 0);
+  const [from, to] = state === "done" ? ["#34d399", "#059669"] : colors;
+
+  return (
+    <div className="flex items-center gap-4 sm:gap-6">
+      <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32">
+        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={from} />
+              <stop offset="100%" stopColor={to} />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="42" style={{ fill: "none", stroke: to, strokeOpacity: 0.14, strokeWidth: 10 }} />
+          {shown > 0 && (
+            <circle cx="50" cy="50" r="42" strokeLinecap="round" strokeDasharray={`${shown * RING} ${RING}`} style={{ fill: "none", stroke: `url(#${id})`, strokeWidth: 10 }} />
+          )}
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold tabular-nums text-slate-900 dark:text-white">
+          {done === null || !required ? "-" : `${Math.floor(shown * 100)}%`}
+        </span>
+      </div>
+      <div className="min-w-0 space-y-2">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{label}</h3>
+        {done === null ? (
+          <p className="text-sm text-slate-600 dark:text-slate-300">{unavailable}</p>
+        ) : (
+          <>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {has} completed{" "}
+              <strong className="block text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{hours(shownDone)}</strong>
+            </p>
+            {required === 0 ? (
+              <p className="text-sm text-slate-600 dark:text-slate-300">No mandatory hours</p>
+            ) : state === "done" ? (
+              <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                All {hours(required)} done{done - required >= 60 && `, ${hours(done - required)} extra`}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Still to complete <strong className="font-semibold tabular-nums text-amber-700 dark:text-amber-300">{hours(required - done)}</strong> of {hours(required)}
+              </p>
+            )}
+            {state === "behind" && (
+              <p className="flex items-start gap-1.5 text-sm font-medium text-rose-700 dark:text-rose-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {hours(due - done)} to catch up
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const CARD = "wave-card rounded-md border border-slate-200 bg-white p-5 dark:border-slate-700/60 dark:bg-slate-800 sm:p-6";
+
+/** One person's completed and remaining mandatory hours for the day, week and month. */
 export function WorkTargetCard({ userId, name, date }: { userId?: number; name?: string; date?: string }) {
   const { loading, rows } = useTargets({ user_id: userId, date });
+  const [period, setPeriod] = useState<PeriodName>("week");
   const row = rows?.[0];
-  if (!row) {
+
+  if (!row && loading) {
     return (
-      <div role="status" className="wave-card rounded-md border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-700/60 dark:bg-slate-800 dark:text-slate-300">
-        {loading ? "Loading mandatory hours..." : "Mandatory hours could not be loaded. Refresh the page to try again."}
+      <div role="status" aria-label="Loading hours" className={`${CARD} motion-safe:animate-pulse`}>
+        <div className="h-5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-center gap-6">
+              <div className="h-28 w-28 shrink-0 rounded-full bg-slate-200 dark:bg-slate-700 sm:h-32 sm:w-32" />
+              <div className="flex-1 space-y-3">
+                <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-7 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-4 w-40 max-w-full rounded bg-slate-200 dark:bg-slate-700" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
+  if (!row) {
+    return <p role="status" className={`${CARD} text-sm text-slate-600 dark:text-slate-300`}>Hours could not be loaded. Refresh the page to try again.</p>;
+  }
 
-  const { day, week, month } = row.periods;
-  const who = name ? `${name} is` : "You are";
-  const behind = ([["this week", week], ["this month", month]] as const).flatMap(([when, p]) => [
-    p.tracked_seconds !== null && p.tracked_seconds < Math.min(p.due_seconds, p.required_seconds) ? `${hours(p.due_seconds - p.tracked_seconds)} behind on Hubstaff time ${when}` : "",
-    p.floor_seconds < Math.min(p.due_seconds, p.required_seconds) ? `${hours(p.due_seconds - p.floor_seconds)} behind on floor time ${when}` : "",
-  ]).filter(Boolean);
-  // the week is what people can still act on; the month only when the week is fine
-  const message = behind.some((b) => b.endsWith("week")) ? behind.filter((b) => b.endsWith("week")) : behind;
+  const p = row.periods[period];
+  const has = name ? `${name} has` : "You have";
+  const late = (k: PeriodName) => [row.periods[k].tracked_seconds, row.periods[k].floor_seconds].some((s) => stateOf(s, row.periods[k].required_seconds, row.periods[k].due_seconds) === "behind");
+  const label: Record<PeriodName, string> = date ? LABEL : { day: "Today", week: "This week", month: "This month" };
 
   return (
-    <section aria-label="Mandatory hours" className="wave-card rounded-md border border-slate-200 bg-white p-5 dark:border-slate-700/60 dark:bg-slate-800">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-        <Clock className="h-4 w-4" aria-hidden="true" /> Mandatory hours
-      </h2>
-      <p
-        role={message.length ? "alert" : "status"}
-        className={`mt-3 flex items-start gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
-          message.length
-            ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
-            : "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-        }`}
-      >
-        {message.length ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
-        <span>{message.length ? `${who} ${message.join(" and ")}.` : `${who} on track.`}</span>
-      </p>
-      <div className="mt-4 grid gap-5 sm:grid-cols-3">
-        {([["day", day], ["week", week], ["month", month]] as const).map(([k, p]) => (
-          <div key={k} className="space-y-3">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{LABEL[k]}</h3>
-            <HoursBar label="Hubstaff" done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} />
-            <HoursBar label="Floor time (ESSL)" done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} />
-          </div>
-        ))}
+    <section aria-label="Working hours" className={CARD}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+          <Clock className="h-4 w-4" aria-hidden="true" /> {name ? `${name}'s hours` : "Your hours"}
+        </h2>
+        <div role="group" aria-label="Period" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
+          {PERIODS.map((k) => (
+            <button key={k} type="button" aria-pressed={period === k} onClick={() => setPeriod(k)}
+              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors ${period === k ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-600 dark:text-slate-400"}`}>
+              {label[k]}
+              {late(k) && <svg width="6" height="6" role="img" aria-label="hours to catch up"><circle cx="3" cy="3" r="3" style={{ fill: "#e11d48" }} /></svg>}
+            </button>
+          ))}
+        </div>
       </div>
-      <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <HoursPanel label="Hubstaff time" colors={["#38bdf8", "#4f46e5"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has}
+          unavailable={row.hubstaff_linked === false ? "No Hubstaff account is linked." : "Hubstaff time is not available right now. Try again in a few minutes."} />
+        <HoursPanel label="Floor time (ESSL)" colors={["#f0abfc", "#9333ea"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" />
+      </div>
+      <p className="mt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.
-        {row.hubstaff_linked === false && " No Hubstaff account is linked, so Hubstaff time is not shown."}
-        {row.hubstaff_linked === null && " Hubstaff time is not available right now. Try again in a few minutes."}
       </p>
     </section>
   );
 }
 
 /** Everyone the viewer may see, against their mandatory hours. */
-export function WorkTargetTable({ date, teamId }: { date: string; teamId: number | "all" }) {
+export function WorkTargetTable({ date, teamId }: { date?: string; teamId: number | "all" }) {
   const { loading, rows } = useTargets({ scope: "team", date });
   const [period, setPeriod] = useState<PeriodName>("week");
   const [search, setSearch] = useState("");
@@ -175,7 +276,7 @@ export function WorkTargetTable({ date, teamId }: { date: string; teamId: number
           ))}
         </div>
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or code" aria-label="Search employees"
-          className="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:text-white" />
+          className="w-full rounded-lg sm:w-auto sm:flex-1 border border-slate-200 bg-transparent px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:text-white" />
         <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <input type="checkbox" checked={onlyBehind} onChange={(e) => setOnlyBehind(e.target.checked)} /> Only behind
         </label>
