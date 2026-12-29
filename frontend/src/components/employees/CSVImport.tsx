@@ -162,7 +162,9 @@ export function CSVImport() {
           <div>• gender (Male/Female/Other)</div>
           <div>• blood_group</div>
           <div>• marital_status</div>
-          <div>• contact_number</div>
+          <div>• official_number</div>
+          <div>• contact_number (personal)</div>
+          <div>• alternate_contact_name</div>
           <div>• alternate_contact_number</div>
           <div>• permanent_address</div>
           <div>• current_address</div>

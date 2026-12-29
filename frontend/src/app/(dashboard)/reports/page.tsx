@@ -454,6 +454,8 @@ function SingleEmployeeReport({ emp }: { emp: any }) {
             <InfoRow label="Date of Birth" value={fmtDate(emp.dob)} />
             <InfoRow label="Age" value={emp.age ? `${emp.age} years` : "—"} />
             <InfoRow label="Marital Status" value={emp.marital_status} />
+            {emp.spouse_name && <InfoRow label="Spouse" value={[emp.spouse_name, emp.spouse_occupation].filter(Boolean).join(", ")} />}
+            {Array.isArray(emp.children_ages) && <InfoRow label="Children" value={emp.children_ages.length ? `${emp.children_ages.length} (age ${emp.children_ages.join(", ")})` : "None"} />}
             <InfoRow label="Blood Group" value={emp.blood_group} />
             <InfoRow label="Department / Team" value={emp.team} />
             <InfoRow label="Designation" value={emp.designation} />
@@ -466,8 +468,9 @@ function SingleEmployeeReport({ emp }: { emp: any }) {
             <InfoRow label="Years with Company" value={`${emp.service_years} yr(s) • ${emp.service_days} days`} />
             <InfoRow label="Official Email" value={emp.email} />
             <InfoRow label="Personal Email" value={emp.personal_email} />
-            <InfoRow label="Contact Number" value={emp.contact_number} />
-            <InfoRow label="Emergency Contact" value={emp.alternate_contact_number} />
+            <InfoRow label="Official Number" value={emp.official_number} />
+            <InfoRow label="Personal Number" value={emp.contact_number} />
+            <InfoRow label="Emergency Contact" value={[emp.alternate_contact_name, emp.alternate_contact_number].filter(Boolean).join(", ")} />
             <InfoRow label="Current Address" value={emp.current_address} />
             <InfoRow label="Permanent Address" value={emp.permanent_address} />
             <InfoRow label="Employment Status" value={<StatusBadge status={emp.status} />} />

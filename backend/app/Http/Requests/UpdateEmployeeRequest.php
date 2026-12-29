@@ -38,6 +38,13 @@ class UpdateEmployeeRequest extends FormRequest
             'personal_email'             => ['sometimes', 'nullable', 'string', 'email', 'max:255'],
             'contact_number'             => ['sometimes', 'nullable', 'string', 'max:20'],
             'alternate_contact_number'   => ['sometimes', 'nullable', 'string', 'max:20'],
+            'official_number'            => ['sometimes', 'nullable', 'string', 'max:20'],
+            'alternate_contact_name'     => ['sometimes', 'nullable', 'string', 'max:100'],
+            'spouse_name'                => ['sometimes', 'nullable', 'string', 'max:100'],
+            'spouse_occupation'          => ['sometimes', 'nullable', 'string', 'max:100'],
+            // null: not said, []: no children, otherwise one age per child
+            'children_ages'              => ['sometimes', 'nullable', 'array', 'list', 'max:15'],
+            'children_ages.*'            => ['required', 'integer', 'min:0', 'max:80'],
             'designation'                => ['sometimes', 'nullable', 'string', 'max:100'],
             'joining_date'               => ['sometimes', 'nullable', 'date'],
             'dob'                        => ['sometimes', 'nullable', 'date'],
@@ -51,5 +58,10 @@ class UpdateEmployeeRequest extends FormRequest
             'status'                     => ['sometimes', 'nullable', 'string', 'in:Active,Disabled,Resigned,Terminated'],
             'is_emergency_contact'       => ['sometimes', 'nullable', 'boolean'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return (new StoreEmployeeRequest())->attributes();
     }
 }

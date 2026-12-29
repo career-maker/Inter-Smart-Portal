@@ -48,6 +48,13 @@ class StoreEmployeeRequest extends FormRequest
             'personal_email'             => ['nullable', 'email'],
             'contact_number'             => ['nullable', 'string', 'max:20'],
             'alternate_contact_number'   => ['nullable', 'string', 'max:20'],
+            'official_number'            => ['nullable', 'string', 'max:20'],
+            'alternate_contact_name'     => ['nullable', 'string', 'max:100'],
+            'spouse_name'                => ['nullable', 'string', 'max:100'],
+            'spouse_occupation'          => ['nullable', 'string', 'max:100'],
+            // null: not said, []: no children, otherwise one age per child
+            'children_ages'              => ['nullable', 'array', 'list', 'max:15'],
+            'children_ages.*'            => ['required', 'integer', 'min:0', 'max:80'],
             'designation'                => ['nullable', 'string', 'max:100'],
             'joining_date'               => ['nullable', 'date'],
             'dob'                        => ['nullable', 'date'],
@@ -61,5 +68,10 @@ class StoreEmployeeRequest extends FormRequest
             'password'                   => ['nullable', 'string', 'min:10'],
             'is_emergency_contact'       => ['sometimes', 'nullable', 'boolean'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['contact_number' => 'personal number', 'alternate_contact_number' => 'alternative contact number', 'alternate_contact_name' => 'alternative contact name', 'children_ages.*' => "child's age"];
     }
 }

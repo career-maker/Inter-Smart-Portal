@@ -193,6 +193,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        // family details: only EmployeeResource and the employee report give these out, after checking who is asking
+        'alternate_contact_name', 'spouse_name', 'spouse_occupation', 'children_ages',
     ];
 
     /**
@@ -206,6 +208,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_emergency_contact' => 'boolean',
+            'children_ages' => 'array',
         ];
     }
 }

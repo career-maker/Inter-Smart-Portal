@@ -23,7 +23,7 @@ class ReportController extends Controller
     use ScopesToActorTeams;
 
     /** Personal fields only HR/Admin may export (H-03). */
-    private const PERSONAL_FIELDS = ['gender', 'dob', 'age', 'marital_status', 'blood_group', 'personal_email', 'alternate_contact_number', 'current_address', 'permanent_address'];
+    private const PERSONAL_FIELDS = ['gender', 'dob', 'age', 'marital_status', 'spouse_name', 'spouse_occupation', 'children_ages', 'blood_group', 'personal_email', 'alternate_contact_name', 'alternate_contact_number', 'current_address', 'permanent_address'];
 
     public function __construct(
         private readonly BiometricTimelineService $timeline
@@ -141,7 +141,12 @@ class ReportController extends Controller
                 'email'                   => $emp->email,
                 'personal_email'          => $emp->personal_email,
                 'contact_number'          => $emp->contact_number,
+                'official_number'         => $emp->official_number,
+                'alternate_contact_name'  => $emp->alternate_contact_name,
                 'alternate_contact_number'=> $emp->alternate_contact_number,
+                'spouse_name'             => $emp->spouse_name,
+                'spouse_occupation'       => $emp->spouse_occupation,
+                'children_ages'           => $emp->children_ages,
                 'current_address'         => $emp->current_address,
                 'permanent_address'       => $emp->permanent_address,
                 'status'                  => $emp->status,

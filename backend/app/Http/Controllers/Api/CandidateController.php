@@ -24,7 +24,7 @@ class CandidateController extends Controller
     private const PROFILE_FIELDS = [
         'employee_code', 'personal_email', 'contact_number', 'alternate_contact_number', 'designation',
         'joining_date', 'dob', 'gender', 'blood_group', 'marital_status', 'permanent_address',
-        'current_address', 'team_id', 'role', 'is_emergency_contact',
+        'official_number', 'alternate_contact_name', 'spouse_name', 'spouse_occupation', 'children_ages', 'current_address', 'team_id', 'role', 'is_emergency_contact',
     ];
 
     private const OFFER_RULES = [

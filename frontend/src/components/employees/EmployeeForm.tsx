@@ -21,6 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -35,6 +36,10 @@ const formSchema = z.object({
   gender: z.string().optional(),
   blood_group: z.string().optional(),
   marital_status: z.string().optional(),
+  spouse_name: z.string().max(100).optional(),
+  spouse_occupation: z.string().max(100).optional(),
+  has_children: z.enum(["", "yes", "no"]),
+  children_ages: z.array(z.string()),
 
   // Address Info
   permanent_address: z.string().optional(),
@@ -51,14 +56,56 @@ const formSchema = z.object({
   // Contact Info
   email: z.string().email("Invalid email"),
   personal_email: z.string().email("Invalid email").optional().or(z.literal("")),
+  official_number: z.string().max(20, "At most 20 characters").optional(),
   contact_number: z.string().optional(),
+  alternate_contact_name: z.string().max(100).optional(),
   alternate_contact_number: z.string().optional(),
 
   // Emergency Contact Assignment
   is_emergency_contact: z.boolean().optional(),
   // Candidates only: the post they applied for
   applied_role: z.string().optional(),
+}).superRefine((v, ctx) => {
+  if (v.has_children !== "yes") return;
+  if (!v.children_ages.length) ctx.addIssue({ code: "custom", path: ["has_children"], message: "Enter the number of children" });
+  v.children_ages.forEach((age, i) => {
+    if (!/^\d{1,2}$/.test(age.trim()) || Number(age) > 80) ctx.addIssue({ code: "custom", path: ["children_ages", i], message: "Enter an age from 0 to 80" });
+  });
 });
+
+type FormValues = z.infer<typeof formSchema>;
+
+/** Saved employee or candidate to form values. children_ages: null = not said, [] = none. */
+const toForm = (d?: any): FormValues => ({
+  first_name: d?.first_name || "",
+  last_name: d?.last_name || "",
+  dob: d?.dob || "",
+  gender: d?.gender || "",
+  blood_group: d?.blood_group || "",
+  marital_status: d?.marital_status || "",
+  spouse_name: d?.spouse_name || "",
+  spouse_occupation: d?.spouse_occupation || "",
+  has_children: Array.isArray(d?.children_ages) ? (d.children_ages.length ? "yes" : "no") : "",
+  children_ages: Array.isArray(d?.children_ages) ? d.children_ages.map(String) : [],
+  permanent_address: d?.permanent_address || "",
+  current_address: d?.current_address || "",
+  employee_code: d?.employee_code || "",
+  designation: d?.designation || "",
+  team_id: d?.team_id ? d.team_id.toString() : "none",
+  joining_date: d?.joining_date || "",
+  role: d?.role || "Employee",
+  password: "",
+  email: d?.email || "",
+  personal_email: d?.personal_email || "",
+  official_number: d?.official_number || "",
+  contact_number: d?.contact_number || "",
+  alternate_contact_name: d?.alternate_contact_name || "",
+  alternate_contact_number: d?.alternate_contact_number || "",
+  is_emergency_contact: Boolean(d?.is_emergency_contact),
+  applied_role: d?.applied_role || "",
+});
+
+const MAX_CHILDREN = 15;
 
 type EmployeeFormProps = {
   initialData?: any;
@@ -86,62 +133,29 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
           (r.toLowerCase().includes("admin") || r.toLowerCase().includes("super"))
       ));
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      first_name: initialData?.first_name || "",
-      last_name: initialData?.last_name || "",
-      dob: initialData?.dob || "",
-      gender: initialData?.gender || "",
-      blood_group: initialData?.blood_group || "",
-      marital_status: initialData?.marital_status || "",
-      
-      permanent_address: initialData?.permanent_address || "",
-      current_address: initialData?.current_address || "",
-      
-      employee_code: initialData?.employee_code || "",
-      designation: initialData?.designation || "",
-      team_id: initialData?.team_id ? initialData.team_id.toString() : "none",
-      joining_date: initialData?.joining_date || "",
-      role: initialData?.role || "Employee",
-      password: "",
-      
-      email: initialData?.email || "",
-      personal_email: initialData?.personal_email || "",
-      contact_number: initialData?.contact_number || "",
-      alternate_contact_number: initialData?.alternate_contact_number || "",
-
-      is_emergency_contact: Boolean(initialData?.is_emergency_contact),
-      applied_role: initialData?.applied_role || "",
-    },
-  });
+  const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: toForm(initialData) });
+  // the current address follows the permanent one while this is ticked
+  const [sameAddress, setSameAddress] = useState(false);
 
   useEffect(() => {
-    if (initialData) {
-      form.reset({
-        first_name: initialData.first_name || "",
-        last_name: initialData.last_name || "",
-        dob: initialData.dob || "",
-        gender: initialData.gender || "",
-        blood_group: initialData.blood_group || "",
-        marital_status: initialData.marital_status || "",
-        permanent_address: initialData.permanent_address || "",
-        current_address: initialData.current_address || "",
-        employee_code: initialData.employee_code || "",
-        designation: initialData.designation || "",
-        team_id: initialData.team_id ? initialData.team_id.toString() : "none",
-        joining_date: initialData.joining_date || "",
-        role: initialData.role || "Employee",
-        password: "",
-        email: initialData.email || "",
-        personal_email: initialData.personal_email || "",
-        contact_number: initialData.contact_number || "",
-        alternate_contact_number: initialData.alternate_contact_number || "",
-        is_emergency_contact: Boolean(initialData.is_emergency_contact),
-        applied_role: initialData.applied_role || "",
-      });
-    }
+    if (!initialData) return;
+    form.reset(toForm(initialData));
+    setSameAddress(Boolean(initialData.permanent_address) && initialData.permanent_address === initialData.current_address);
   }, [initialData, form]);
+
+  const maritalStatus = useWatch({ control: form.control, name: "marital_status" });
+  const hasChildren = useWatch({ control: form.control, name: "has_children" });
+  const childrenAges = useWatch({ control: form.control, name: "children_ages" });
+  const permanentAddress = useWatch({ control: form.control, name: "permanent_address" });
+  useEffect(() => {
+    if (sameAddress) form.setValue("current_address", permanentAddress, { shouldDirty: true });
+  }, [sameAddress, permanentAddress, form]);
+
+  const setChildCount = (n: number) => {
+    const ages = form.getValues("children_ages");
+    form.setValue("children_ages", Array.from({ length: Math.max(0, Math.min(MAX_CHILDREN, n || 0)) }, (_, k) => ages[k] ?? ""), { shouldDirty: true });
+    form.clearErrors(["has_children", "children_ages"]);
+  };
 
   useEffect(() => {
     async function fetchTeams() {
@@ -168,7 +182,8 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
     }
   }, [dob]);
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(form_values: FormValues) {
+    const { has_children, children_ages, ...values } = form_values;
     if (candidate && !values.applied_role?.trim()) {
       form.setError("applied_role", { message: "Applied post is required" });
       return;
@@ -183,6 +198,9 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
         ...values,
         team_id: !values.team_id || values.team_id === "none" ? null : Number(values.team_id),
         is_emergency_contact: Boolean(values.is_emergency_contact),
+        spouse_name: values.marital_status === "Married" ? values.spouse_name : "",
+        spouse_occupation: values.marital_status === "Married" ? values.spouse_occupation : "",
+        children_ages: has_children === "yes" ? children_ages.map(Number) : has_children === "no" ? [] : null,
       };
 
       if (candidate) {
@@ -237,7 +255,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
             )} />
             
             <FormField control={form.control} name="dob" render={({ field }) => (
-              <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><DateInput {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             
             <FormItem>
@@ -281,6 +299,51 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
                 <FormMessage />
               </FormItem>
             )} />
+
+            {maritalStatus === "Married" && (
+              <>
+                <FormField control={form.control} name="spouse_name" render={({ field }) => (
+                  <FormItem className="md:col-start-1"><FormLabel>Spouse Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="spouse_occupation" render={({ field }) => (
+                  <FormItem><FormLabel>Spouse Occupation</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+              </>
+            )}
+
+            <FormField control={form.control} name="has_children" render={({ field }) => (
+              <FormItem className="md:col-start-1">
+                <FormLabel>Children</FormLabel>
+                <Select value={field.value} onValueChange={(v) => { field.onChange(v ?? ""); if (v === "yes" && !childrenAges.length) setChildCount(1); }}>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Does the employee have children?">{(v: string) => (v === "yes" ? "Yes" : v === "no" ? "No" : "Does the employee have children?")}</SelectValue></SelectTrigger></FormControl>
+                  <SelectContent>
+                    <SelectItem value="yes">Yes</SelectItem>
+                    <SelectItem value="no">No</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )} />
+
+            {hasChildren === "yes" && (
+              <>
+                <FormItem>
+                  <FormLabel>Number of Children</FormLabel>
+                  <FormControl>
+                    <Input type="number" inputMode="numeric" min={1} max={MAX_CHILDREN} value={childrenAges.length || ""} onChange={(e) => setChildCount(parseInt(e.target.value, 10))} />
+                  </FormControl>
+                </FormItem>
+                {childrenAges.length > 0 && (
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:col-span-2 md:grid-cols-4">
+                    {childrenAges.map((_, k) => (
+                      <FormField key={k} control={form.control} name={`children_ages.${k}`} render={({ field }) => (
+                        <FormItem><FormLabel>Child {k + 1} Age</FormLabel><FormControl><Input type="number" inputMode="numeric" min={0} max={80} placeholder="Years" {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -294,7 +357,15 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
               <FormItem><FormLabel>Permanent Address</FormLabel><FormControl><Textarea className="resize-none" rows={3} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="current_address" render={({ field }) => (
-              <FormItem><FormLabel>Current Address</FormLabel><FormControl><Textarea className="resize-none" rows={3} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem>
+                <FormLabel>Current Address</FormLabel>
+                <FormControl><Textarea className="resize-none" rows={3} {...field} readOnly={sameAddress} /></FormControl>
+                <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-[var(--portal-primary-color)]" checked={sameAddress} onChange={(e) => setSameAddress(e.target.checked)} />
+                  Same as permanent address
+                </label>
+                <FormMessage />
+              </FormItem>
             )} />
           </CardContent>
         </Card>
@@ -351,7 +422,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
             <div className="md:col-span-2 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField control={form.control} name="joining_date" render={({ field }) => (
-                  <FormItem><FormLabel>Joining Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Joining Date</FormLabel><FormControl><DateInput {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
               </div>
             </div>
@@ -376,8 +447,14 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
             <FormField control={form.control} name="personal_email" render={({ field }) => (
               <FormItem><FormLabel>Personal Email ID</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <FormField control={form.control} name="official_number" render={({ field }) => (
+              <FormItem><FormLabel>Official Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
             <FormField control={form.control} name="contact_number" render={({ field }) => (
-              <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Personal Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="alternate_contact_name" render={({ field }) => (
+              <FormItem><FormLabel>Alternative Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="alternate_contact_number" render={({ field }) => (
               <FormItem><FormLabel>Alternative Contact Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
