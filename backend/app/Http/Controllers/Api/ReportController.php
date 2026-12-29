@@ -500,6 +500,12 @@ class ReportController extends Controller
                 }
             }
 
+            // Working days without approved leave or WFH are judged by the arrival time
+            $rules = app(\App\Services\UnapprovedLeaveService::class);
+            $arrivals = $rules->arrivals($employees, $start->toDateString(), $end->toDateString());
+            $exemptIds = $rules->exemptIds();
+            $nowIst = Carbon::now('Asia/Kolkata');
+
             // Load configured late threshold time (default 09:40) and calendar rules
             $policySetting = LeavePolicySetting::current();
             $lateThresholdConfig = $policySetting->late_threshold_time ?: '09:40';
@@ -654,14 +660,26 @@ class ReportController extends Controller
                         }
                     }
 
-                    // If biometric check-in is found but dayStatus says Absent or OFF, override to Present
+                    // Biometric check-in found on a day without an attendance row: present
                     if ($checkInTime && in_array($dayStatus['status'], ['A', 'OFF'])) {
                         $dayStatus['status'] = 'P';
                     }
 
-                    // A day that has not happened yet is not an absence: 'U' = upcoming (not counted).
-                    if ($dayStatus['status'] === 'A' && $dateStr > $todayStr) {
-                        $dayStatus['status'] = 'U';
+                    // No approval for this day: unpaid leave by the arrival rules. 'U' = upcoming and 'N' = not checked in
+                    // (before 9:30, not yet joined, or a person the rules do not apply to) are not counted.
+                    $unapproved = (bool) $leave?->is_auto;
+                    $joined = $emp->joining_date ? Carbon::parse($emp->joining_date)->toDateString() : null;
+                    $judged = $isWorking && !isset($exemptIds[$emp->id]) && !($joined && $joined > $dateStr);
+                    $verdict = $judged && in_array($dayStatus['status'], ['A', 'P'], true)
+                        ? $rules::verdict($arrivals[$emp->id][$dateStr] ?? null, $dateStr, $nowIst) : null;
+                    if (in_array($verdict, ['full', 'half'], true)) {
+                        $dayStatus = ['status' => $verdict === 'full' ? 'L' : 'H', 'leave_type' => 'LOP', 'is_late' => false];
+                        $unapproved = true;
+                    } elseif ($dayStatus['status'] === 'A') {
+                        $dayStatus['status'] = $dateStr > $todayStr ? 'U' : 'N';
+                    }
+                    if ($unapproved) {
+                        $dayStatus['is_late'] = false;
                     }
 
                     // Accurate check-in/check-out timestamps (biometric timeline first, fallback to stored attendance)
@@ -691,6 +709,7 @@ class ReportController extends Controller
                         'status' => $dayStatus['status'],
                         'leave_type' => $dayStatus['leave_type'] ?? null,
                         'is_late' => $dayStatus['is_late'],
+                        'unapproved' => $unapproved, // LOP because nothing was approved, not a leave somebody granted
                         'has_essl' => $hasEssl,
                         'essl_first_in' => $checkInTime,
                         'essl_last_out' => $checkOutTime,
@@ -705,8 +724,9 @@ class ReportController extends Controller
                     ];
 
                     // Update daily stats
-                    if ($dayStatus['status'] === 'A') $dayStats['absent']++;
-                    elseif ($dayStatus['status'] === 'OFF') $dayStats['holidays']++;
+                    // 'absent' = LOP days that are not in the leave history (the recorded ones are in lop_count)
+                    if ($unapproved && !$leave) $dayStats['absent'] += $dayStatus['status'] === 'H' ? 0.5 : 1;
+                    if ($dayStatus['status'] === 'OFF') $dayStats['holidays']++;
                     elseif ($dayStatus['status'] === 'W') {
                         $dayStats['wfh']++;
                         // wfh_count = WFH days in range (a request can span many days)
@@ -761,7 +781,7 @@ class ReportController extends Controller
 
     /**
      * Calculate day status for an employee
-     * Returns: 'P' = Present, 'A' = Absent, 'L' = Leave, 'W' = WFH, 'H' = Half Day
+     * Returns: 'P' = Present, 'A' = no attendance (attendanceSummary turns it into LOP leave), 'L' = Leave, 'W' = WFH, 'H' = Half Day
      * is_late: true if employee is marked as late
      *
      * Late logic:
@@ -824,7 +844,7 @@ class ReportController extends Controller
             ];
         }
 
-        // No attendance record = Absent on working days, or OFF on weekends/holidays
+        // No attendance record: 'A' on working days, OFF on weekends/holidays
         if (!$attendance) {
             return [
                 'status' => $isWorking ? 'A' : 'OFF',

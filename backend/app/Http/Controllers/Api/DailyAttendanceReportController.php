@@ -63,11 +63,15 @@ class DailyAttendanceReportController extends Controller
         $days = fn ($model) => $model::pluck('date')->map(fn ($d) => Carbon::parse($d)->toDateString())->flip();
         $holidays = $days(Holiday::class)->forget('2026-09-04'); // a working day, as in ReportController::attendanceSummary
         $overrides = $days(WorkingDaysOverride::class);
-        $today = Carbon::today('Asia/Kolkata')->toDateString();
         $covering = fn ($rows, string $day) => $rows?->first(fn ($r) => Carbon::parse($r->start_date)->toDateString() <= $day
             && Carbon::parse($r->end_date)->toDateString() >= $day);
 
-        $report = $users->map(function (User $u) use ($from, $to, $today, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $covering) {
+        $rules = app(\App\Services\UnapprovedLeaveService::class);
+        $arrivals = $rules->arrivals($users, $from, $to);
+        $exempt = $rules->exemptIds();
+        $now = Carbon::now('Asia/Kolkata');
+
+        $report = $users->map(function (User $u) use ($from, $to, $punches, $leaves, $wfh, $attendance, $holidays, $overrides, $covering, $rules, $arrivals, $exempt, $now) {
             $rows = [];
             $sum = ['minutes' => 0, 'present' => 0, 'leaves' => 0, 'holiday' => 0, 'absent' => 0, 'weekly_off' => 0];
             for ($d = Carbon::parse($from); $d->toDateString() <= $to; $d->addDay()) {
@@ -78,6 +82,15 @@ class DailyAttendanceReportController extends Controller
                 $list = $punches[$u->id][$day] ?? [];
                 $calc = self::calculate($list, $working, $day);
                 $leave = $working ? $covering($leaves->get($u->id), $day) : null;
+                // Without approval the arrival rules decide; an automatic entry in the leave history is the same thing.
+                $joined = ! $u->joining_date || Carbon::parse($u->joining_date)->toDateString() <= $day;
+                $lop = null;
+                if ($leave?->is_auto) {
+                    $lop = str_contains((string) $leave->duration_type, 'Half') ? 'half' : 'full';
+                    $leave = null;
+                } elseif ($working && ! $leave && $joined && ! isset($exempt[$u->id]) && ! $covering($wfh->get($u->id), $day)) {
+                    $lop = $rules::verdict($arrivals[$u->id][$day] ?? null, $day, $now);
+                }
                 $half = $leave && str_contains((string) $leave->duration_type, 'Half') ? 0.5 : 1;
 
                 if ($list) {
@@ -87,7 +100,11 @@ class DailyAttendanceReportController extends Controller
                         $status .= $half === 0.5 ? ' (Half day leave)' : ' (On leave)';
                         $sum['leaves'] += $half;
                     }
-                    $sum['present'] += $leave && $half === 0.5 ? 0.5 : 1;
+                    if ($lop) {
+                        $status .= $lop === 'half' ? ' (Half day LOP)' : ' (Full day LOP)';
+                        $sum['absent'] += $lop === 'half' ? 0.5 : 1;
+                    }
+                    $sum['present'] += $lop === 'full' ? 0 : ($lop === 'half' || ($leave && $half === 0.5) ? 0.5 : 1);
                 } elseif ($isHoliday) {
                     $status = 'Holiday';
                     $sum['holiday']++;
@@ -106,11 +123,11 @@ class DailyAttendanceReportController extends Controller
                         'minutes' => (int) ($a?->total_working_minutes ?? 0), 'late' => 0, 'early' => 0];
                     $status = 'Work From Home';
                     $sum['present']++;
-                } elseif ($day > $today) {
-                    $status = '';
+                } elseif (in_array($lop, ['full', 'half'], true)) {
+                    $status = $lop === 'half' ? 'Half Day Leave (LOP)' : 'On Leave (LOP)';
+                    $sum['absent'] += $lop === 'half' ? 0.5 : 1; // days without approval, printed as "LOP Days"
                 } else {
-                    $status = 'Absent';
-                    $sum['absent']++;
+                    $status = '';
                 }
 
                 $sum['minutes'] += $calc['minutes'];

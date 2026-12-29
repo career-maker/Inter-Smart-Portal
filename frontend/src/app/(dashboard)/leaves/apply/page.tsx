@@ -15,12 +15,15 @@ const CalendarDatePicker = ({
   selectedDate,
   onSelect,
   minDate,
+  earliest,
   disabledDates,
   holidayDates,
 }: {
   selectedDate: string;
   onSelect: (dateStr: string) => void;
   minDate?: string;
+  /** first day that can be chosen; today unless given */
+  earliest?: string;
   disabledDates: string[];
   holidayDates: string[];
 }) => {
@@ -63,7 +66,7 @@ const CalendarDatePicker = ({
           let isDisabled = false;
           if (minDate && dStr < minDate) isDisabled = true;
           const todayStr = format(new Date(), "yyyy-MM-dd");
-          if (dStr < todayStr) isDisabled = true;
+          if (dStr < (earliest ?? todayStr)) isDisabled = true;
           if (disabledDates.includes(dStr)) isDisabled = true;
 
           let btnClass = "text-xs h-7 w-7 flex items-center justify-center rounded-lg transition-colors cursor-pointer ";
@@ -182,7 +185,7 @@ export default function ApplyLeavePage() {
   }, []);
 
   const appliedDates = existingLeaves.reduce((acc: string[], r: any) => {
-    if (r.status !== "Approved" && r.status !== "Pending") return acc;
+    if (r.is_auto || (r.status !== "Approved" && r.status !== "Pending")) return acc;
     let curr = new Date(r.start_date);
     const end = new Date(r.end_date);
     while (curr <= end) {
@@ -203,7 +206,7 @@ export default function ApplyLeavePage() {
     const e = new Date(endDate || startDate);
 
     const overlap = existingLeaves.find((r: any) => {
-      if (r.status !== "Approved" && r.status !== "Pending") return false;
+      if (r.is_auto || (r.status !== "Approved" && r.status !== "Pending")) return false;
       const rs = new Date(r.start_date);
       const re = new Date(r.end_date);
       return (s <= re && e >= rs);
@@ -339,6 +342,8 @@ export default function ApplyLeavePage() {
 
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
   const selectedType = leaveTypes.find((t: any) => t.id.toString() === leaveTypeId?.toString());
+  // sick leave can be applied up to 7 days later, to replace an automatic LOP day
+  const earliest = selectedType?.name?.toLowerCase().includes("sick") ? format(new Date(Date.now() - 7 * 86400000), "yyyy-MM-dd") : undefined;
   const isHalfDayType = selectedType?.name?.toLowerCase().includes("half");
   const isMorningOrAfternoonSpecified = selectedType?.name?.toLowerCase().includes("morning") || selectedType?.name?.toLowerCase().includes("afternoon");
   const showDurationSelector = isHalfDayType && !isMorningOrAfternoonSpecified;
@@ -449,6 +454,7 @@ export default function ApplyLeavePage() {
                           handleStartDateChange(date);
                           setShowStartCalendar(false);
                         }}
+                        earliest={earliest}
                         disabledDates={appliedDates}
                         holidayDates={holidayDates}
                       />
@@ -481,6 +487,7 @@ export default function ApplyLeavePage() {
                             setShowEndCalendar(false);
                           }}
                           minDate={startDate}
+                          earliest={earliest}
                           disabledDates={appliedDates}
                           holidayDates={holidayDates}
                         />

@@ -450,18 +450,20 @@ class ChatController extends Controller
                 $presentCount = 0;
                 $leaveCount = 0;
                 $wfhCount = 0;
-                $absentCount = 0;
+                $notInCount = 0;
+                $unapprovedToday = app(\App\Services\UnapprovedLeaveService::class)->forDate($todayStr);
 
                 $empRows = $employees->map(function ($emp) use (
                     $attendancesToday,
                     $biometricInToday,
                     $approvedLeavesToday,
                     $approvedWfhToday,
+                    $unapprovedToday,
                     $userTasksMap,
                     &$presentCount,
                     &$leaveCount,
                     &$wfhCount,
-                    &$absentCount
+                    &$notInCount
                 ) {
                     $att = $attendancesToday->get($emp->id);
                     $bioPunches = $biometricInToday->get($emp->id);
@@ -515,9 +517,12 @@ class ChatController extends Controller
                         $durationText = "{$hours} hours and {$mins} minutes worked so far today";
 
                         $status = "Present in Office (Biometric Punch-In at {$firstPunch} IST | Duration so far: {$durationText})";
+                    } elseif (($unapprovedToday[$emp->id] ?? null) === 'full') {
+                        $leaveCount++;
+                        $status = "On Leave (LOP, no approved leave)";
                     } else {
-                        $absentCount++;
-                        $status = "Absent / Not Checked In Yet Today";
+                        $notInCount++;
+                        $status = "Not Checked In Yet Today";
                     }
 
                     $teamName = $emp->team ? $emp->team->name : 'General';
@@ -530,7 +535,7 @@ class ChatController extends Controller
                 })->toArray();
 
                 $totalEmp = count($employees);
-                $summaryText = "Company Attendance Summary Today ({$todayStr}): Total Active: {$totalEmp}, Present: {$presentCount}, On Leave: {$leaveCount}, WFH: {$wfhCount}, Absent/Not Checked In: {$absentCount}.";
+                $summaryText = "Company Attendance Summary Today ({$todayStr}): Total Active: {$totalEmp}, Present: {$presentCount}, On Leave: {$leaveCount}, WFH: {$wfhCount}, Not Checked In Yet: {$notInCount}.";
                 $rosterSection = "\n6. ALL COMPANY EMPLOYEES: TODAY'S LIVE ATTENDANCE STATUS & ACTIVE TASKS:\n{$summaryText}\n" . implode("\n", $empRows) . "\n";
 
             } elseif ($isTeamLead) {
@@ -579,7 +584,9 @@ class ChatController extends Controller
                     $approvedLeavesToday = [];
                 }
 
+                $unapprovedToday = app(\App\Services\UnapprovedLeaveService::class)->forDate($todayStr, $teammates->pluck('id')->all());
                 $empRows = $teammates->map(function ($emp) use (
+                    $unapprovedToday,
                     $attendancesToday,
                     $biometricInToday,
                     $approvedLeavesToday,
@@ -630,8 +637,10 @@ class ChatController extends Controller
                         $durationText = "{$hours} hours and {$mins} minutes worked so far today";
 
                         $status = "Present in Office (Biometric In at {$firstPunch} IST | Duration so far: {$durationText})";
+                    } elseif (($unapprovedToday[$emp->id] ?? null) === 'full') {
+                        $status = "On Leave (LOP, no approved leave)";
                     } else {
-                        $status = "Absent / Not Checked In Yet Today";
+                        $status = "Not Checked In Yet Today";
                     }
 
                     $tasks = $userTasksMap[$emp->id] ?? [];
@@ -739,11 +748,11 @@ SUPER ADMIN UNRESTRICTED ACCESS (TOP PRIORITY - NO RESTRICTIONS):
   * 'what is [Name]\'s duration today?' or 'how long has [Name] worked today?'
   * 'is [Name] present / in office today?' or 'what time did [Name] punch in?'
   * 'what are [Name]\'s tasks or projects?'
-  * 'who is absent today?' or 'who is on leave today?' or 'how many employees are present?'
+  * 'who is on leave today?' or 'who has not come in today?' or 'how many employees are present?'
   * ANY question about any staff member:
   1. Look up the employee in Section 6 ('ALL COMPANY EMPLOYEES: TODAY\'S LIVE ATTENDANCE STATUS & ACTIVE TASKS') and Section 8 ('Active Tasks & Assignments'). Matching can be by first name, last name, or nickname (e.g., 'aswathi' matches 'Aswathi M Ashok', 'abhiram' matches 'Abhiram P Mohan' or 'Abhiram M V').
   2. Answer directly and informatively:
-     - Their live attendance status today (Checked in at X:XX AM IST, Checked out at X:XX PM IST, working duration today, or on leave, or absent).
+     - Their live attendance status today (Checked in at X:XX AM IST, Checked out at X:XX PM IST, working duration today, or on leave, or not checked in yet). Never use the word 'absent': say 'on leave' or 'not checked in yet'.
      - Their designation and department/team.
      - Their currently assigned active task(s) and project(s).
   3. NEVER decline to answer, never give privacy disclaimers, and never say 'attendance status is unavailable'. All timestamps are in Indian Standard Time (IST). Report their current punch/attendance status and active tasks directly.";
@@ -758,7 +767,7 @@ TEAM LEAD AUTHORIZATION:
 - The user is a verified Team Lead.
 - Team Leads ARE FULLY AUTHORIZED to see their teammates' tasks, projects, attendance, and leave status.
 - Teammates in their team are listed in Section 6 ('YOUR DIRECT TEAM MEMBERS') and tasks in Section 8 ('Active Tasks & Assignments').
-- When the Team Lead asks questions about their teammates (for example: 'what task is assigned to aswathy', 'is aswathy absent today', 'what is aswathy's duration today'):
+- When the Team Lead asks questions about their teammates (for example: 'what task is assigned to aswathy', 'is aswathy on leave today', 'what is aswathy's duration today'):
   1. Look up the teammate by name (matching first name, last name, or nickname).
   2. Answer directly with their tasks, task statuses, projects, and attendance status in Indian Standard Time (IST)!
   3. DO NOT refuse to answer questions about their direct teammates.

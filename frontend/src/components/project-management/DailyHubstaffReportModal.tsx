@@ -25,7 +25,7 @@ interface MemberReportRow {
   full_name: string;
   employee_code?: string;
   floor_time: string;
-  floor_status: "normal" | "wfh" | "leave" | "absent" | "present";
+  floor_status: "normal" | "wfh" | "leave" | "present";
   hs_time: string;
   hs_seconds: number;
   hs_percent: string;
@@ -887,7 +887,7 @@ export function DailyHubstaffReportModal({
                                 className={`border border-[#1b3d18] px-2 py-1.5 text-center whitespace-nowrap font-semibold ${
                                   m.floor_status === "wfh"
                                     ? "text-blue-700 font-extrabold bg-blue-50/50"
-                                    : m.floor_time === "A"
+                                    : m.floor_time === "LOP"
                                     ? "text-rose-700 font-extrabold bg-rose-50/50"
                                     : m.floor_status === "leave"
                                     ? "text-amber-700 font-extrabold bg-amber-50/50"

@@ -68,6 +68,8 @@ class HallController extends Controller
             ->whereNotNull('user_id')
             ->pluck('user_id')->flip();
 
+        $unapproved = app(\App\Services\UnapprovedLeaveService::class)->forDate($todayStr);
+
         $hallData = [];
         $summary = [
             'total' => $employees->count(),
@@ -76,7 +78,7 @@ class HallController extends Controller
             'wfh' => 0,
             'half_day' => 0,
             'holiday' => 0,
-            'absent' => 0,
+            'not_checked_in' => 0,
         ];
 
         foreach ($employees as $emp) {
@@ -98,9 +100,11 @@ class HallController extends Controller
                 }
             }
 
-            // Working day, no leave/WFH, but never checked in = Absent (matches dashboard).
-            if ($status === 'Working' && !$checkedIn->has($emp->id) && !$punchedIn->has($emp->id)) {
-                $status = 'Absent';
+            // Working day without approval: LOP leave by the arrival rules; before 9:30 simply not checked in yet.
+            if ($status === 'Working' && isset($unapproved[$emp->id])) {
+                $status = $unapproved[$emp->id] === 'half' ? 'Half Day Leave' : 'Leave (LOP)';
+            } elseif ($status === 'Working' && !$checkedIn->has($emp->id) && !$punchedIn->has($emp->id)) {
+                $status = 'Not Checked In';
             }
 
             // Update summary
@@ -110,8 +114,8 @@ class HallController extends Controller
                 $summary['half_day']++;
             } elseif ($status === 'WFH') {
                 $summary['wfh']++;
-            } elseif ($status === 'Absent') {
-                $summary['absent']++;
+            } elseif ($status === 'Not Checked In') {
+                $summary['not_checked_in']++;
             } elseif ($status !== 'Working') {
                 $summary['on_leave']++;
             } else {

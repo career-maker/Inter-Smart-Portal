@@ -461,6 +461,13 @@ class DashboardController extends Controller
                 ->get()
                 ->unique('user_id');
 
+            // From 9:30 on, people without a punch and without approval are on leave (LOP); arriving takes them off the list.
+            $unapprovedIds = array_keys(app(\App\Services\UnapprovedLeaveService::class)->forDate($todayStr), 'full', true);
+            $unapprovedLeave = User::whereIn('id', $unapprovedIds)->with('team:id,name')->orderBy('first_name')->get()
+                ->map(fn ($u) => (new LeaveRequest(['user_id' => $u->id]))->setRelation('user', $u)
+                    ->setRelation('leaveType', new \App\Models\LeaveType(['name' => 'Leave (LOP)'])));
+            $onLeaveTodayRequests = $onLeaveTodayRequests->toBase()->concat($unapprovedLeave);
+
             $onLeaveToday = $onLeaveTodayRequests->count();
             $onLeaveTodayList = $onLeaveTodayRequests->map(function ($req) {
                 $u = $req->user;
@@ -587,10 +594,10 @@ class DashboardController extends Controller
                     // Critical Alerts
                     $criticalAlerts = [];
                     $absenceRate = ($totalEmployees > 0) ? round((($totalEmployees - $presentToday) / $totalEmployees) * 100) : 0;
-                    if ($absenceRate > 30) {
+                    if ($absenceRate > 30 && Carbon::now('Asia/Kolkata')->format('H:i') >= \App\Services\UnapprovedLeaveService::DAY_START) {
                         $criticalAlerts[] = [
                             'id' => 'absence_high',
-                            'message' => "High absence rate: {$absenceRate}% of employees absent today"
+                            'message' => "Low attendance: {$absenceRate}% of employees have not checked in today"
                         ];
                     }
                     if ($pendingGlobalRequests > 10) {
@@ -620,7 +627,7 @@ class DashboardController extends Controller
                     $responseData['widgets']['recent_audit_logs'] = $auditLogs;
                     $responseData['widgets']['total_employees'] = $totalEmployees;
                     $responseData['widgets']['active_employees'] = $presentToday;
-                    $responseData['widgets']['absent_today'] = $totalEmployees - $presentToday;
+                    $responseData['widgets']['on_leave_today'] = $onLeaveToday;
                     $responseData['widgets']['pending_leave_requests'] = $pendingGlobalRequests;
                 } catch (\Exception $e) {
                     \Log::error('Super Admin dashboard widgets error: ' . $e->getMessage(), [
@@ -745,6 +752,10 @@ class DashboardController extends Controller
             ->where(fn ($q) => $q->where(fn ($r) => $r->whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today))
                 ->orWhereDate('wfh_date', $today))->pluck('user_id') as $id) {
             $status[$id] ??= 'WFH';
+        }
+
+        foreach (app(\App\Services\UnapprovedLeaveService::class)->forDate($today, $userIds->all()) as $id => $portion) {
+            $status[$id] ??= $portion === 'half' ? 'Half Day Leave (LOP)' : 'On Leave (LOP)';
         }
 
         $row = fn ($r, string $type) => [

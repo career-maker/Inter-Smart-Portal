@@ -186,7 +186,7 @@ function ReportCard({ r }: { r: any }) {
         <h3 className="text-sm font-semibold mb-1">Scores</h3>
         <ScoreRow label="Task completion" value={s.task_completion} detail={`${t.completed} of ${t.total_due - t.open_not_yet_due} due tasks completed`} />
         <ScoreRow label="Overdue" value={s.overdue} detail={`${t.completed_with_overdue} completed with overdue, ${t.open_overdue} still open past due`} />
-        <ScoreRow label="Attendance" value={s.attendance} detail={`${a.absent} absent of ${a.present + a.wfh + a.half_day + a.absent} working days (approved leave not counted)`} />
+        <ScoreRow label="Attendance" value={s.attendance} detail={`${a.absent} on leave without approval, of ${a.present + a.wfh + a.half_day + a.absent} working days (approved leave not counted)`} />
         <ScoreRow label="Floor time, 8 hours a day" value={s.floor_time} detail={`${f.days_short} of ${f.days_judged} full office days under 8 hours`} />
         <ScoreRow label={`Hubstaff activity, min ${h.min_activity}%`} value={s.hubstaff} detail={h.has_hubstaff && !h.note ? `${h.days_met} of ${h.days_judged} present days at or above ${h.min_activity}%` : h.note || "No days to judge"} />
         <ScoreRow label="Badges earned" value={s.badges ?? null} detail={b.note || `${b.count} of ${b.possible} possible badges (2 per full week, 2 per full month)`} />
@@ -208,7 +208,7 @@ function ReportCard({ r }: { r: any }) {
           <Fact label="Work from home" value={a.wfh} />
           <Fact label="Half days" value={a.half_day} />
           <Fact label="Leave days" value={a.leave} />
-          <Fact label="Absent" value={a.absent} />
+          <Fact label="Leave without approval (LOP)" value={a.absent} />
           <Fact label="Late coming" value={a.late} />
         </section>
         <section>

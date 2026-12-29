@@ -547,6 +547,7 @@ class LeaveRequestController extends Controller
 
         $overlap = LeaveRequest::where('user_id', $targetUser->id)
             ->whereIn('status', ['Pending', 'Approved'])
+            ->where('is_auto', false) // an automatic LOP day can still be applied for
             ->where(function($q) use ($request) {
                 $q->whereBetween('start_date', [$request->start_date, $request->end_date])
                   ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
@@ -580,6 +581,7 @@ class LeaveRequestController extends Controller
 
         $overlap = LeaveRequest::where('user_id', $user->id)
             ->whereIn('status', ['Pending', 'Approved'])
+            ->where('is_auto', false) // an automatic LOP day can still be applied for
             ->where(function($q) use ($data) {
                 $q->whereBetween('start_date', [$data['start_date'], $data['end_date']])
                   ->orWhereBetween('end_date', [$data['start_date'], $data['end_date']])
@@ -972,9 +974,14 @@ class LeaveRequestController extends Controller
 
                                 \Log::info("After CL deduction: balance={$balance->casual_leave_balance}, cf={$balance->cl_carry_forward}, from_cf={$fromCF}, from_current={$fromCurrent}");
                             } elseif (stripos($leaveTypeName, 'Sick') !== false) {
-                                // Sick Leave
+                                // Paid only as far as the sick balance goes at approval; the rest is LOP and leaves the balance alone.
                                 \Log::info("Before SL deduction: balance={$balance->sick_leave_balance}");
-                                $balance->sick_leave_balance -= $daysToDeduct;
+                                $paidSick = min(floatval($leaveRequest->paid_sick_leave), max(0, floatval($balance->sick_leave_balance)));
+                                $balance->sick_leave_balance -= $paidSick;
+                                $leaveRequest->paid_sick_leave = $paidSick;
+                                $leaveRequest->lop_days = max(0, $daysToDeduct - $paidSick);
+                                $leaveRequest->is_unpaid = $paidSick <= 0;
+                                $leaveRequest->save();
                                 \Log::info("After SL deduction: balance={$balance->sick_leave_balance}");
                             }
 
@@ -1254,6 +1261,7 @@ class LeaveRequestController extends Controller
                 'status'                 => 'Approved',
                 'admin_status'           => 'Approved',
                 'approved_by'            => $user->id,
+                'is_auto'                => false, // decided by a person from now on
             ]);
 
             DB::commit();
@@ -1459,6 +1467,7 @@ class LeaveRequestController extends Controller
         // Check for overlapping leaves
         $overlap = LeaveRequest::where('user_id', $targetUser->id)
             ->whereIn('status', ['Pending', 'Approved'])
+            ->where('is_auto', false) // an automatic LOP day can still be applied for
             ->where(function($q) use ($data) {
                 $q->whereBetween('start_date', [$data['start_date'], $data['end_date']])
                   ->orWhereBetween('end_date', [$data['start_date'], $data['end_date']])

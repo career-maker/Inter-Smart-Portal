@@ -2237,7 +2237,7 @@ html[data-analytics] :is(#welcome-hero-banner, #welcome-hero-banner-admin, [clas
 }
 html[data-analytics] main [class*="bg-gradient-to"]:not(#welcome-hero-banner *, #welcome-hero-banner-admin *, .ab-root *, [class*="text-white"], [class*="bg-clip-text"], [class*="from-black"]):is([class*="from-white"], [class*="via-white"], [class*="to-white"], [class*="-50"]) { background-image: none !important; background-color: #FFFFFF; }
 
-/* ── Dashboard: content cards stay white. Figure cards and link tiles (numbered by CardTones) are solid pigments. ── */
+/* ── Dashboard: figure cards and link tiles (numbered by CardTones) are solid pigments, content cards a light colour. ── */
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-dash-card]:not(#welcome-hero-banner *) { border-radius: 28px !important; }
 html[data-analytics] main [data-tone="1"] { --tone: #1F4F3F; --tone-ink: #FFFFFF; }
 html[data-analytics] main [data-tone="2"] { --tone: #E0AC4B; --tone-ink: #0A0A0A; }
@@ -2251,6 +2251,19 @@ html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *), html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] *:not(#welcome-hero-banner *) { color: var(--tone-ink) !important; border-color: color-mix(in srgb, var(--tone-ink) 22%, transparent) !important; }
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *) { background-color: color-mix(in srgb, var(--tone-ink) 14%, transparent) !important; border-radius: 12px; }
 html[data-analytics] main [data-dash-card].dash-card, html[data-analytics] main [data-dash-card].dash-card * { --fg2: #404040 !important; --fg3: #4A4A4A !important; }
+
+/* content cards (numbered by CardTones): a light colour each, dark text */
+html[data-analytics] main [data-tint="1"] { --tint: #CFEBDD; }
+html[data-analytics] main [data-tint="2"] { --tint: #FBE3AE; }
+html[data-analytics] main [data-tint="3"] { --tint: #CFE0F7; }
+html[data-analytics] main [data-tint="4"] { --tint: #F9D3C6; }
+html[data-analytics] main [data-tint="5"] { --tint: #C5E8EA; }
+html[data-analytics] main [data-tint="6"] { --tint: #F5D0E0; }
+html[data-analytics] main [data-tint="7"] { --tint: #E2E8BE; }
+html[data-analytics] main [data-tint="8"] { --tint: #DDD5F8; }
+html[data-analytics][data-ui-theme][data-ui-skin]:not(.dark) main [data-tint]:not(#welcome-hero-banner *) { background: var(--tint) !important; border-color: color-mix(in srgb, var(--tint) 86%, #000) !important; }
+html[data-analytics][data-ui-theme][data-ui-skin]:not(.dark) main [data-tint] :is([class*="text-slate-4"], [class*="text-slate-5"], [class*="text-slate-6"], [class*="text-gray-4"], [class*="text-gray-5"], .card-desc, .empty-state-text, .text-muted-foreground):not([role="dialog"] *, .fixed *) { color: #3F3F46 !important; }
+html[data-analytics][data-ui-theme][data-ui-skin]:not(.dark) main [data-tint] :is([class~="bg-slate-50"], [class~="bg-slate-100"]):not([role="dialog"] *, .fixed *) { background-color: rgb(255 255 255 / .6) !important; }
 
 /* ── Tables: the component's own table, no header band, hairline rows ── */
 @layer base {

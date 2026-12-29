@@ -16,6 +16,7 @@ class WfhRequest extends Model
             if ($m->status !== 'Approved' || !($m->wasRecentlyCreated || $m->wasChanged('status'))) {
                 return;
             }
+            \App\Services\UnapprovedLeaveService::clearAutomatic($m->user_id, $m->start_date ?? $m->wfh_date, $m->end_date);
             if ($m->wasRecentlyCreated && \Carbon\Carbon::parse($m->end_date ?: $m->start_date)->lt(\Carbon\Carbon::today('Asia/Kolkata'))) {
                 return;
             }

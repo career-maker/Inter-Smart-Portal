@@ -104,9 +104,10 @@ interface AttendanceDetails {
 
 const PILL: Record<string, string> = {
   Present: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
-  Late: "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  "Late coming": "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
   WFH: "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300",
   "Day off": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
+  "Not checked in": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
   Upcoming: "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
 };
 
@@ -178,7 +179,7 @@ export default function AttendanceManagementPage() {
       }
     };
     fetchAllEmployees();
-    // who is present, at home or absent today; the table still works without it
+    // who is present, at home or on leave today; the table still works without it
     const date = format(new Date(), "yyyy-MM-dd");
     api.get(`/reports/attendance-summary`, { params: { start_date: date, end_date: date } })
       .then((res) => setToday(Object.fromEntries((res.data?.data || []).filter((e: any) => e.daily_status?.[0]).map((e: any) => [e.id, e.daily_status[0]]))))
@@ -356,7 +357,7 @@ export default function AttendanceManagementPage() {
         attendance.total_working_minutes
           ? formatMinutesToHours(attendance.total_working_minutes)
           : "--",
-        attendance.status_label || "Absent",
+        attendance.status_label || "Not checked in",
         attendance.wfh_type || "",
         attendance.first_in ? (attendance.is_manual ? "Manual" : "Biometric") : "",
       ];
@@ -411,7 +412,7 @@ export default function AttendanceManagementPage() {
   };
 
   const sortedEmployeesData = () => {
-    const listed = dayFilter === "all" ? allEmployeesDateData : allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "absent") === dayFilter);
+    const listed = dayFilter === "all" ? allEmployeesDateData : allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "other") === dayFilter);
     if (!sortColumn) return listed;
 
     const sorted = [...listed].sort((a, b) => {
@@ -1200,10 +1201,10 @@ export default function AttendanceManagementPage() {
                 </div>
                 <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/40 rounded-xl p-4 text-center shadow-sm">
                   <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    Absent
+                    On Leave
                   </p>
                   <p className="text-2xl font-semibold text-rose-700 dark:text-rose-300 mt-1">
-                    {allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "absent") === "absent").length}
+                    {allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "other") === "leave").length}
                   </p>
                 </div>
                 <div className="bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-800/40 rounded-xl p-4 text-center shadow-sm">
@@ -1223,7 +1224,7 @@ export default function AttendanceManagementPage() {
                 </div>
               </div>
 
-              <DayFilter label="Filter by attendance" value={dayFilter} onChange={setDayFilter} groups={allEmployeesDateData.map((emp) => emp.attendance?.group ?? "absent")} />
+              <DayFilter label="Filter by attendance" value={dayFilter} onChange={setDayFilter} groups={allEmployeesDateData.map((emp) => emp.attendance?.group ?? "other")} />
 
               {/* Table */}
               <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 shadow-sm overflow-hidden">
@@ -1307,7 +1308,7 @@ export default function AttendanceManagementPage() {
                             <td className="py-3.5 px-4 text-center">
                               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                               <WfhBadge type={attendance.wfh_type} />
-                              {!(attendance.wfh_type && attendance.status_label === "WFH") && <DayStatusPill label={attendance.status_label || "Absent"} />}
+                              {!(attendance.wfh_type && attendance.status_label === "WFH") && <DayStatusPill label={attendance.status_label || "Not checked in"} />}
                               </span>
                             </td>
                           </tr>

@@ -826,7 +826,8 @@ export default function LeavesPage() {
                       </td>
                     )}
                     <td className="px-3 py-3 font-semibold text-slate-900 dark:text-white break-words whitespace-normal leading-tight">
-                      {req.leave_type?.name}
+                      {req.is_auto ? "Loss of Pay (LOP)" : req.leave_type?.name}
+                      {!!req.is_auto && <span className="mt-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Automatically added</span>}
                     </td>
                     <td className="px-3 py-3 text-slate-600 dark:text-slate-300 break-words whitespace-normal leading-tight">
                       <div className="flex items-center gap-2">

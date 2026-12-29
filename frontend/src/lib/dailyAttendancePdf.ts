@@ -18,7 +18,7 @@ export const COLUMNS = ["Att. Date", "InTime", "OutTime", "Shift", "S. InTime", 
 /* eSSL's overtime is off for the office shift, so OT is always 00:00 and work and total duration are equal. */
 export const cells = (r: AttendanceRow) => [r.date, r.in, r.out, r.shift, r.s_in, r.s_out, duration(r.minutes), "00:00", duration(r.minutes), clock(r.late), clock(r.early), r.status, r.punches];
 export const totalLine = ({ totals: t }: AttendanceBlock) =>
-  `Total Duration=${Math.floor(t.minutes / 60)} Hrs ${t.minutes % 60} Min , PresentDays=${t.present} , Leaves=${t.leaves} , Holiday=${t.holiday} , AbsentDays=${t.absent} , Weekly Off =${t.weekly_off}`;
+  `Total Duration=${Math.floor(t.minutes / 60)} Hrs ${t.minutes % 60} Min , PresentDays=${t.present} , Leaves=${t.leaves} , Holiday=${t.holiday} , LOP Days=${t.absent} , Weekly Off =${t.weekly_off}`;
 
 const EDGES = [33, 190, 273, 377, 439, 543, 668, 793, 876, 980, 1084, 1229, 1479, 1896];
 const LINE = 21.3;

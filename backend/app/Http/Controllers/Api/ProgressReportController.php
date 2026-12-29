@@ -242,7 +242,8 @@ class ProgressReportController extends Controller
             if ($d['date'] > $lastFullDay) {
                 continue;
             }
-            match ($d['status']) {
+            // Leave without approval counts against the person ('absent'), approved leave does not.
+            match ($d['status'] === 'L' && !empty($d['unapproved']) ? 'A' : $d['status']) {
                 'P' => $c['present']++,
                 'W' => $c['wfh']++,
                 'H' => $c['half_day']++,

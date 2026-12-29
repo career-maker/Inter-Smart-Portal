@@ -725,7 +725,7 @@ export default function LeaveBalancesPage() {
                   />
                   <span>
                     <span className="block font-semibold text-slate-700 dark:text-slate-300">Exempt from auto leave deduction</span>
-                    <span className="block text-xs text-slate-400">If on, no CL/LOP is auto-deducted when this employee is absent without applying.</span>
+                    <span className="block text-xs text-slate-400">If on, no LOP is added automatically when this employee comes late or does not come without approved leave.</span>
                   </span>
                 </label>
 

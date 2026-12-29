@@ -7,7 +7,7 @@ const TONES = 8;
 
 /**
  * Dashboard cards, in page order. Every theme: cards rise into place as they are scrolled to (hover lift is in globals.css).
- * `tones` (Analytics Bento theme): also numbers the figure cards and link tiles, which themes.css fills with solid colours. Content cards stay white.
+ * `tones` (Analytics Bento theme): also numbers the figure cards and link tiles, which themes.css fills with solid colours, and the content cards, which get a light colour each.
  */
 export function CardTones({ tones = false }: { tones?: boolean }) {
   useEffect(() => {
@@ -26,16 +26,21 @@ export function CardTones({ tones = false }: { tones?: boolean }) {
     });
 
     const paint = () => {
-      let n = 0;
+      let n = 0, soft = 0;
       main.querySelectorAll<HTMLElement>(CARD).forEach((el) => {
         // only whole cards: nothing nested in another card, the welcome banner or a pop-up
         if (el.parentElement?.closest(`${CARD}, #welcome-hero-banner, #welcome-hero-banner-admin, [role="dialog"], .fixed`)) {
           el.removeAttribute("data-tone");
+          el.removeAttribute("data-tint");
           el.removeAttribute("data-dash-card");
           return;
         }
         el.setAttribute("data-dash-card", "");
-        if (tones && (el.matches("a, a > *") || el.querySelector(":scope > .kpi-number"))) el.setAttribute("data-tone", String((n++ % TONES) + 1));
+        if (tones) {
+          const solid = el.matches("a, a > *") || !!el.querySelector(":scope > .kpi-number");
+          el.setAttribute(solid ? "data-tone" : "data-tint", String(((solid ? n++ : soft++) % TONES) + 1));
+          el.removeAttribute(solid ? "data-tint" : "data-tone");
+        }
         if (!still && !known.has(el)) {
           known.add(el);
           shown.observe(el);
@@ -49,8 +54,9 @@ export function CardTones({ tones = false }: { tones?: boolean }) {
     return () => {
       seen.disconnect();
       shown.disconnect();
-      main.querySelectorAll("[data-tone], [data-dash-card]").forEach((el) => {
+      main.querySelectorAll("[data-tone], [data-tint], [data-dash-card]").forEach((el) => {
         el.removeAttribute("data-tone");
+        el.removeAttribute("data-tint");
         el.removeAttribute("data-dash-card");
       });
     };

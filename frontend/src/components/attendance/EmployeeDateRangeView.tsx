@@ -316,12 +316,12 @@ export function EmployeeDateRangeView({
                     const isPresent = day.status === "P";
                     const isLeave = day.status === "L" || day.status === "H";
                     const isOff = day.status === "OFF";
-                    const isAbsent = day.status === "A";
                     const isUpcoming = day.status === "U";
+                    const byRule = day.unapproved && day.leave_type === "LOP";
 
                     // Fallback check: if employee checked in after 09:40 AM on a weekday and wasn't marked is_late
                     const isLate = day.is_late || (() => {
-                      if (!day.check_in || isWfh) return false;
+                      if (!day.check_in || isWfh || isLeave) return false;
                       try {
                         const d = new Date(day.check_in);
                         const dayOfWeek = new Date(day.date).getDay();
@@ -361,7 +361,7 @@ export function EmployeeDateRangeView({
                             </span>
                           ) : isLeave ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
-                              <Palmtree className="w-3 h-3" /> {day.leave_type || "Leave"}
+                              <Palmtree className="w-3 h-3" /> {byRule ? (day.status === "H" ? "Half day LOP" : "Leave (LOP)") : day.leave_type || "Leave"}
                             </span>
                           ) : isOff ? (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
@@ -372,8 +372,8 @@ export function EmployeeDateRangeView({
                               Upcoming
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50">
-                              Absent
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                              Not checked in
                             </span>
                           )}
                         </td>

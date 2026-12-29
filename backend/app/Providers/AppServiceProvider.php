@@ -34,7 +34,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Own changes show on the dashboard immediately (see DashboardController::index).
         foreach ([\App\Models\LeaveRequest::class, \App\Models\WfhRequest::class, \App\Models\Attendance::class] as $model) {
-            $forget = fn ($m) => $m->user_id && \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\Api\DashboardController::cacheKey((int) $m->user_id));
+            // No return value: a listener that returns false (cache key not there) stops the model's own saved hooks.
+            $forget = function ($m): void {
+                if ($m->user_id) {
+                    \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\Api\DashboardController::cacheKey((int) $m->user_id));
+                }
+            };
             $model::saved($forget);
             $model::deleted($forget);
         }

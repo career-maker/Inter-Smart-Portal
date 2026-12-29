@@ -28,4 +28,4 @@ Schedule::call(fn () => \Illuminate\Support\Facades\DB::table('personal_access_t
 // Remind Sales once when an AMC is within 30 days of its renewal date (does nothing while the sales module is off)
 Schedule::command('sales:amc-reminders')->dailyAt('08:00')->withoutOverlapping();
 
-// leave:auto-deduct-absent is NOT scheduled yet: owner must approve its dry-run output first.
+// leave:auto-lop (automatic LOP entries for the day before) is NOT scheduled yet: the owner must approve its dry-run list first.

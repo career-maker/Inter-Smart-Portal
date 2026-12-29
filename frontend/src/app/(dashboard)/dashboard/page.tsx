@@ -686,7 +686,7 @@ Upcoming Celebration
                           <span className="w-2 h-2 rounded-full bg-[#10b981]" /> Present
                         </span>
                         <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                          <span className="w-2 h-2 rounded-full bg-[#ef4444]" /> Absent
+                          <span className="w-2 h-2 rounded-full bg-[#ef4444]" /> On leave
                         </span>
                         <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
                           <span className="w-2 h-2 rounded-full bg-[#3b82f6]" /> WFH
@@ -700,7 +700,7 @@ Upcoming Celebration
 
                   {/* Body Content: All items in one horizontal line */}
                   {(() => {
-                    // Holiday (set in Holiday Calendar) or weekend: show a friendly message instead of "Absent" cards
+                    // Holiday (set in Holiday Calendar) or weekend: show a friendly message instead of the status cards
                     const todayOff = data?.widgets?.today_off;
                     if (todayOff?.is_off) {
                       return <DayOffBanner type={todayOff.type === "weekend" ? "weekend" : "holiday"} name={todayOff.name} />;
@@ -711,16 +711,16 @@ Upcoming Celebration
                     const presentCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase() === "present").length;
                     const wfhCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase().includes("wfh")).length;
                     const halfDayCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase().includes("half day")).length;
-                    const absentCount = teamMembers.filter((m: any) => {
-                      const s = (m.status || "").toLowerCase();
-                      return s === "absent" || (!s.includes("present") && !s.includes("wfh") && !s.includes("half day"));
-                    }).length;
+                    const leaveCount = teamMembers.filter((m: any) => (m.status || "").toLowerCase().includes("on leave")).length;
+                    // before 9:30 nobody is counted as on leave for not having punched
+                    const waitingCount = totalTeam - presentCount - wfhCount - halfDayCount - leaveCount;
 
                     // SVG Donut calculation with r=25, C ≈ 157.08
                     const C = 2 * Math.PI * 25;
                     const segments = [
                       { count: presentCount, color: "#10b981" },
-                      { count: absentCount, color: "#ef4444" },
+                      { count: leaveCount, color: "#ef4444" },
+                      { count: waitingCount, color: "#94a3b8" },
                       { count: wfhCount, color: "#3b82f6" },
                       { count: halfDayCount, color: "#f59e0b" },
                     ].filter((s) => s.count > 0);
@@ -745,9 +745,9 @@ Upcoming Celebration
                               const isWfh = statusLower.includes("wfh");
                               const isHalfDay = statusLower.includes("half day");
 
-                              // WFH counts as blue only once the member has checked in; otherwise red like absent.
-                              let ring = "#ef4444";
-                              let statusLabel = isWfh ? "WFH (not checked in)" : member.status || "Absent";
+                              // WFH counts as blue only once the member has checked in; otherwise red like leave. Grey = not checked in yet.
+                              let ring = isWfh || statusLower.includes("leave") ? "#ef4444" : "#94a3b8";
+                              let statusLabel = isWfh ? "WFH (not checked in)" : member.status || "Not checked in";
                               if (isPresent) {
                                 ring = "#10b981";
                                 statusLabel = "Present";
@@ -869,10 +869,10 @@ Upcoming Celebration
                               <div className="w-px h-4 bg-slate-200 dark:bg-slate-700 shrink-0" />
                               <div>
                                 <div className="text-sm font-medium tabular-nums text-rose-600 dark:text-rose-400 leading-none">
-                                  {absentCount}
+                                  {leaveCount}
                                 </div>
                                 <div className="text-xs mt-0.5" style={{ color: "var(--portal-secondary-text, #52525B)" }}>
-                                  Absent
+                                  On leave
                                 </div>
                               </div>
                               {wfhCount > 0 && (
@@ -1103,7 +1103,7 @@ Upcoming Celebration
             {[
               { label: 'Total Employees', value: data?.widgets?.total_employees ?? 0, trend: 2, direction: 'up' },
               { label: 'Active Employees', value: data?.widgets?.active_employees ?? 0, trend: -1, direction: 'down' },
-              { label: 'Today Absent', value: data?.widgets?.absent_today ?? 0, trend: -5, direction: 'down' },
+              { label: 'On Leave Today', value: data?.widgets?.on_leave_today ?? 0, trend: -5, direction: 'down' },
               { label: 'Pending Leaves', value: data?.widgets?.pending_leave_requests ?? 0, trend: 3, direction: 'up' }
             ].map((metric, idx) => (
               <div key={idx} className="bg-white dark:bg-slate-800 rounded-md p-5 border border-slate-200/90 dark:border-slate-700/60 shadow-sm">

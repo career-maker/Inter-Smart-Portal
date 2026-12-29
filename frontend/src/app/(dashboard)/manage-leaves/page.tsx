@@ -273,7 +273,7 @@ export default function ManageLeavesPage() {
                     <td className="px-3 py-3 text-gray-300">{item.end_date}</td>
                     {tab === "leaves" && (
                       <td className="px-3 py-3 text-gray-300">
-                        {(item as any).leave_type?.name || (item as LeaveData).leaveType?.name || (item as any).type || "-"}
+                        {(item as any).is_auto ? "LOP (automatically added)" : (item as any).leave_type?.name || (item as LeaveData).leaveType?.name || (item as any).type || "-"}
                       </td>
                     )}
                     <td className="px-3 py-3 text-gray-300 max-w-xs truncate">

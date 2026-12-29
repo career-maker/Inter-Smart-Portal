@@ -1,7 +1,7 @@
 import type { DayGroup } from "@/lib/dayStatus";
 
 export type DayChoice = "all" | Exclude<DayGroup, "other">;
-const CHOICES: [DayChoice, string][] = [["all", "All"], ["present", "Present"], ["wfh", "WFH"], ["absent", "Absent"], ["leave", "On leave"]];
+const CHOICES: [DayChoice, string][] = [["all", "All"], ["present", "Present"], ["wfh", "WFH"], ["leave", "On leave"]];
 
 /** Buttons that narrow a list of people to one kind of day, each with its number of people. */
 export function DayFilter({ groups, value, onChange, label }: { groups: DayGroup[]; value: DayChoice; onChange: (v: DayChoice) => void; label: string }) {

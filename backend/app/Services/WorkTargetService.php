@@ -49,7 +49,7 @@ class WorkTargetService
 
         // duration_type (Full / Half-...) comes from the leave type's name
         $leaves = LeaveRequest::with('leaveType')->whereIn('user_id', $users->pluck('id'))
-            ->where('status', 'Approved')
+            ->where('status', 'Approved')->where('is_auto', false) // an automatic LOP day does not lower the target
             ->whereDate('start_date', '<=', $end)
             ->whereDate('end_date', '>=', $start)
             ->whereDoesntHave('leaveType', fn ($q) => $q->where('name', 'like', '%WFH%')->orWhere('name', 'like', '%Work From Home%'))

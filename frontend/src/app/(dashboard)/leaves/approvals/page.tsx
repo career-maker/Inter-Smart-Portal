@@ -947,7 +947,7 @@ export default function ApprovalsPage() {
                             className="block text-xs font-semibold text-rose-600 dark:text-rose-400 truncate cursor-help"
                             title={req.unpaid_reason || "Marked as Unpaid (LOP) due to exhausted leave balance."}
                           >
-                            Unpaid (LOP)
+                            Unpaid (LOP){req.is_auto ? ", automatically added" : ""}
                           </span>
                         )}
                       </div>

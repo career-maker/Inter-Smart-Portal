@@ -341,7 +341,7 @@ export default function HallFloor({ employees, visibleIds, selectedTeam, onSelec
             <div className="font-semibold text-slate-900 dark:text-white">Legend</div>
             <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ background: CHAIR.working }} />} text="Working / Present" />
             <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ background: CHAIR.wfh }} />} text="Work from home" />
-            <Legend swatch={<span className="relative h-3 w-3 rounded-full border-2 border-dashed" style={{ borderColor: CHAIR.leave, background: "#16a34a2e" }}><span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-red-600" /></span>} text="On leave / absent (hollow chair + red mark)" />
+            <Legend swatch={<span className="relative h-3 w-3 rounded-full border-2 border-dashed" style={{ borderColor: CHAIR.leave, background: "#16a34a2e" }}><span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-red-600" /></span>} text="On leave / not checked in (hollow chair + red mark)" />
             <Legend swatch={<span className="h-3 w-3 rounded-full bg-orange-500" />} text="Half day (orange mark)" />
             {holidayName && <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ background: CHAIR.holiday }} />} text="Holiday" />}
           </div>

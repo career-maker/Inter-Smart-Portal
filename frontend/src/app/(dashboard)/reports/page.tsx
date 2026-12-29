@@ -340,7 +340,7 @@ export default function ReportsPage() {
                               textColor = day.is_late ? "text-amber-700 font-semibold" : "text-emerald-700 font-semibold";
                               displayText = day.is_late ? "L" : "P";
                             }
-                            else if (status === 'A') {
+                            else if (status === 'N') {
                               textColor = "";
                               displayText = "";
                             }

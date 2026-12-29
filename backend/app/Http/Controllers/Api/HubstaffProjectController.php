@@ -835,11 +835,12 @@ class HubstaffProjectController extends Controller
         $departmentsData = [];
         $maxMembersCount = 0;
 
+        $unapproved = app(\App\Services\UnapprovedLeaveService::class)->forDate($date, $allUserIds);
         $isToday = $date === now('Asia/Kolkata')->toDateString();
         $timeline = app(\App\Services\BiometricTimelineService::class);
 
         $processTeam = function ($teamName, $teamCode, $members) use (
-            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount, $isToday, $timeline, $date
+            $wfhUserIds, $leaves, $attendances, $userHsMap, &$maxMembersCount, $isToday, $timeline, $date, $unapproved
         ) {
             $membersData = [];
             $sumFloorSeconds = 0;
@@ -873,6 +874,8 @@ class HubstaffProjectController extends Controller
                         $floorTimeStr = 'H1';
                     } elseif (str_contains(strtolower($durType), 'half-afternoon')) {
                         $floorTimeStr = 'H2';
+                    } elseif ($leave->is_auto) {
+                        $floorTimeStr = 'LOP';
                     } else {
                         $typeName = $leave->leaveType->name ?? 'Leave';
                         if (str_contains(strtolower($typeName), 'casual')) {
@@ -901,9 +904,9 @@ class HubstaffProjectController extends Controller
                     $floorSeconds = 0;
                     $floorStatusType = 'present';
                     $countFloor++;
-                } else {
-                    $floorTimeStr = 'A';
-                    $floorStatusType = 'absent';
+                } elseif (isset($unapproved[$uId])) {
+                    $floorTimeStr = 'LOP';
+                    $floorStatusType = 'leave';
                 }
 
                 // Hubstaff Time resolution
@@ -1011,7 +1014,6 @@ class HubstaffProjectController extends Controller
             'departments' => $departmentsData,
             'max_rows' => $maxMembersCount,
             'legend' => [
-                'A' => 'Absent',
                 'W' => 'WFH',
                 'W1' => 'Morning Half Day WFH',
                 'W2' => 'Afternoon Half Day WFH',
@@ -1022,7 +1024,7 @@ class HubstaffProjectController extends Controller
                 'PL' => 'Privilege Leave',
                 'LOP' => 'Loss of Pay',
             ],
-            'legend_text' => 'Abbreviations - Absent = A, WFH = W, Morning Halfday WFH = W1, Afternoon Halfday WFH = W2, Morning Halfday - H1, Afternoon Halfday - H2',
+            'legend_text' => 'Abbreviations - Leave without approval or pay = LOP, WFH = W, Morning Halfday WFH = W1, Afternoon Halfday WFH = W2, Morning Halfday - H1, Afternoon Halfday - H2',
             'generated_at' => now()->toIso8601String(),
         ]);
     }
