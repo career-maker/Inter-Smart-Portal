@@ -83,7 +83,7 @@ export default function EmployeesPage() {
     fetchEmployees(1);
   }, [search, status, sort, refreshKey]);
 
-  const fetchEnds = () => Promise.all(["oldest", "newest"].map((s) => api.get(`/employees?per_page=1&sort=${s}`)))
+  const fetchEnds = () => Promise.all(["oldest", "newest"].map((s) => api.get(`/employees?per_page=1&exclude_role=Super%20Admin&sort=${s}`)))
     .then(([first, last]) => setEnds({ first: first.data.data[0], last: last.data.data[0] }))
     .catch(() => setEnds(null));
 

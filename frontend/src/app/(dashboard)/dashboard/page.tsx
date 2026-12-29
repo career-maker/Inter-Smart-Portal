@@ -58,7 +58,6 @@ import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCar
 import { LeaderboardWidget } from "@/components/dashboard/LeaderboardWidget";
 import { EmergencyContactsCard } from "@/components/dashboard/EmergencyContactsCard";
 import { UpcomingBirthdaysWithWishes } from "@/components/dashboard/UpcomingBirthdaysWithWishes";
-import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { CardStack } from "@/components/ui/card-stack";
 import { UpcomingHolidaysCard } from "@/components/dashboard/UpcomingHolidaysCard";
 import { DayOffBanner } from "@/components/dashboard/DayOffBanner";
@@ -1662,9 +1661,9 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <div className="h-40 flex flex-col">
               {(() => {
                 const slices = [
-                  { name: 'Checked In', value: kpis.present_today ?? 0, color: '#10B981' },
-                  { name: 'On Leave', value: kpis.on_leave_today ?? 0, color: '#3B82F6' },
-                  { name: 'WFH', value: kpis.wfh_today ?? 0, color: '#06B6D4' },
+                  { name: 'Checked In', value: kpis.present_today ?? 0, color: '#2F7A5B' },
+                  { name: 'On Leave', value: kpis.on_leave_today ?? 0, color: '#3E6FA3' },
+                  { name: 'WFH', value: kpis.wfh_today ?? 0, color: '#C4583D' },
                   { name: 'Not Checked In', value: Math.max(0, (kpis.total_employees ?? 0) - (kpis.present_today ?? 0) - (kpis.on_leave_today ?? 0) - (kpis.wfh_today ?? 0)), color: '#CBD5E1' },
                 ];
                 // Zero-size slices left a stray sliver when one group held everyone: draw only real slices, keep all four in the legend.
@@ -2479,13 +2478,13 @@ function CelebrationCard({ recognition, firstName }: { recognition: any; firstNa
 function MenuCard({ href, icon: Icon, title, subtitle, className = "" }: any) {
   return (
     <Link href={href} className={`block ${className}`}>
-      <SpotlightCard className="h-full rounded-md"><div className="h-full rounded-md p-5 sm:p-6 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 hover:border-[var(--portal-primary-color)]/40 dark:hover:border-purple-400/40 transition-colors duration-200">
+      <div className="h-full rounded-md p-5 sm:p-6 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 hover:border-[var(--portal-primary-color)]/40 dark:hover:border-purple-400/40 transition-colors duration-200">
         <div className="w-10 h-10 rounded-md bg-slate-100 dark:bg-slate-700/60 text-[var(--portal-primary-color)] dark:text-purple-300 flex items-center justify-center mb-4">
           <Icon className="w-5 h-5" />
         </div>
         <h3 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white box-title">{title}</h3>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
-      </div></SpotlightCard>
+      </div>
     </Link>
   );
 }

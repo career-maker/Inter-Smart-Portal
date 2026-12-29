@@ -576,8 +576,8 @@ export function AnalyticsBento({
 
   const c = {
     revenue: colors.revenue ?? ["var(--ab-rev-a)", "var(--ab-rev-b)"],
-    desktop: colors.desktop ?? ["#22D3EE", "#3c2cff"],
-    mobile: colors.mobile ?? ["#FFB800", "#FF3DA5"],
+    desktop: colors.desktop ?? ["#5B9AA0", "#24405E"],
+    mobile: colors.mobile ?? ["#D9A441", "#A8452F"],
     radar: colors.radar ?? "var(--ab-radar)",
   } as const;
   const mono: React.CSSProperties = { fontFamily: monoFamily, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.04em" };
@@ -716,7 +716,7 @@ export function AnalyticsBento({
 
       <Tooltip apiRef={tip} mono={monoFamily} />
       <style>{`
-.ab-root{--ab-radar:#12b863;--ab-rev-a:#12b863;--ab-rev-b:#12b863}
+.ab-root{--ab-radar:#2F7A5B;--ab-rev-a:#2F7A5B;--ab-rev-b:#2F7A5B}
 .dark .ab-root{--ab-radar:#3BF08C;--ab-rev-a:#22D3EE;--ab-rev-b:#3BF08C}
 `}</style>
     </div>

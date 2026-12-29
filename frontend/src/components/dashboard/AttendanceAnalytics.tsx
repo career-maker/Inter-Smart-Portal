@@ -48,9 +48,9 @@ function toCards(d: Analytics): Pick<AnalyticsBentoProps, "revenue" | "sessions"
     categories: {
       title: "Attendance by department",
       groups: [
-        { id: "high", name: "80%+ present", color: "#3BF08C", ink: "dark" },
-        { id: "mid", name: "60 to 79%", color: "#FFB800", ink: "dark" },
-        { id: "low", name: "Under 60%", color: "#3c2cff", ink: "light" },
+        { id: "high", name: "80%+ present", color: "#2F7A5B", ink: "light" },
+        { id: "mid", name: "60 to 79%", color: "#E0AC4B", ink: "dark" },
+        { id: "low", name: "Under 60%", color: "#A8452F", ink: "light" },
       ],
       periods: ["Today", "Last 7 days", "Last 30 days"].map((label, i) => ({
         label,

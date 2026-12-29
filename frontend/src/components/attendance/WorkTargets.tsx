@@ -124,7 +124,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
   const share = required ? Math.min(1, (done ?? 0) / required) : 0;
   const shown = useCountUp(share);
   const shownDone = useCountUp(done ?? 0);
-  const [from, to] = state === "done" ? ["#34d399", "#059669"] : colors;
+  const [from, to] = state === "done" ? ["#6DB58F", "#2F7A5B"] : colors;
 
   return (
     <div className="flex items-center gap-4 sm:gap-6">
@@ -233,9 +233,9 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
         </div>
       </div>
       <div className="my-auto grid gap-6 pt-6 @2xl:grid-cols-2">
-        <HoursPanel label="Hubstaff time" colors={["#38bdf8", "#4f46e5"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has}
+        <HoursPanel label="Hubstaff time" colors={["#7FA8D1", "#3E6FA3"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has}
           unavailable={row.hubstaff_linked === false ? "No Hubstaff account is linked." : "Hubstaff time is not available right now. Try again in a few minutes."} />
-        <HoursPanel label="Floor time (ESSL)" colors={["#f0abfc", "#9333ea"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" />
+        <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" />
       </div>
       <p className="pt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.

@@ -9,7 +9,7 @@
 .steps { flex: 1; margin: 0; padding: 0; list-style: none; }
 .step { display: flex; margin-bottom: 32px; position: relative; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 140ms); }
 .step:last-child { margin-bottom: 0; }
-.line { position: absolute; left: 19px; top: 40px; bottom: -32px; width: 2px; background-color: #e2e8f0; z-index: 1; }
+.line { position: absolute; left: 19px; top: 40px; bottom: -32px; width: 2px; background-color: rgb(15 23 42 / 0.16); z-index: 1; }
 .line::after { content: ""; position: absolute; inset: 0; background-color: #0f172a; transform: scaleY(0); transform-origin: top; }
 .completed .line::after { transform: none; animation: fill 0.5s ease-out backwards; animation-delay: calc(var(--i) * 140ms + 250ms); }
 .circle { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16px; z-index: 2; flex-shrink: 0; }
@@ -17,7 +17,7 @@
 .rejected .circle { background-color: #be123c; color: white; }
 .active .circle { border: 2px solid #0f172a; color: #0f172a; }
 .active .circle::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #1d4ed8; animation: ping 2.4s ease-out infinite; }
-.pending .circle { border: 2px solid #e2e8f0; color: #64748b; }
+.pending .circle { border: 2px solid rgb(15 23 42 / 0.2); color: #64748b; }
 .content { flex: 1; min-width: 0; }
 .title { font-weight: 600; margin-bottom: 4px; color: #0f172a; }
 .pending .title { color: #64748b; }
