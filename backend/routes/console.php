@@ -28,4 +28,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\DB::table('personal_access_t
 // Remind Sales once when an AMC is within 30 days of its renewal date (does nothing while the sales module is off)
 Schedule::command('sales:amc-reminders')->dailyAt('08:00')->withoutOverlapping();
 
-// leave:auto-lop (automatic LOP entries for the day before) is NOT scheduled yet: the owner must approve its dry-run list first.
+// Automatic LOP entries for finished days; the noon run picks up punches the device sent late (switched on by the owner, 30 Dec 2026)
+Schedule::command('leave:auto-lop')->timezone('Asia/Kolkata')->twiceDaily(6, 12)->withoutOverlapping();

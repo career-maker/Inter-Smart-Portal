@@ -14,6 +14,7 @@ import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
 import { useRefreshKey } from "@/hooks/useRefreshKey";
+import { OverrideLopButton } from "@/components/leaves/OverrideLopDialog";
 import AdminLeaveWfhModal from "@/components/attendance/AdminLeaveWfhModal";
 
 /* ─── Semi-Circular Arc Meter Gauge ──────────────────────────────── */
@@ -256,7 +257,7 @@ export default function LeavesPage() {
 
     approved.forEach((req) => {
       const days = Number(req.days_taken ?? req.actual_leave_days ?? 1);
-      const typeName = req.leave_type?.name || "Other";
+      const typeName = req.is_auto ? "Loss of Pay (LOP)" : req.leave_type?.name || "Other";
       typeCounts[typeName] = (typeCounts[typeName] || 0) + days;
 
       if (req.start_date) {
@@ -854,6 +855,8 @@ export default function LeavesPage() {
                           <X className="w-3.5 h-3.5" />
                           <span>{cancellingId === req.id ? "Cancelling…" : "Cancel"}</span>
                         </button>
+                      ) : isSuperAdmin && req.is_auto ? (
+                        <OverrideLopButton leave={req} onDone={() => fetchData(currentPage)} />
                       ) : isSuperAdmin && req.status === "Approved" ? (
                         <button
                           type="button"

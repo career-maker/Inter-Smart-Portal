@@ -76,6 +76,13 @@ class UnapprovedLeaveService
                 }
             });
 
+        // A Super Admin removed the automatic LOP of that day: '' is never deducted, so no screen or later run brings it back.
+        LeaveRequest::whereIn('user_id', $ids)->where('is_auto', true)->where('status', 'Cancelled')
+            ->whereBetween('start_date', [$from, $to])->get(['user_id', 'start_date'])
+            ->each(function ($l) use (&$out) {
+                $out[$l->user_id][substr((string) $l->start_date, 0, 10)] = '';
+            });
+
         return $out;
     }
 

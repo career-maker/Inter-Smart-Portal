@@ -151,7 +151,7 @@ class LeaveRequestController extends Controller
         if ($request->filled('type')) {
             $type = $request->type;
             if ($type === 'casual') {
-                $query->whereHas('leaveType', function ($q) {
+                $query->where('is_auto', false)->whereHas('leaveType', function ($q) {
                     $q->whereRaw('LOWER(name) LIKE ?', ['%casual%']);
                 });
             } elseif ($type === 'sick') {
@@ -170,7 +170,7 @@ class LeaveRequestController extends Controller
         $totalQuery->where('status', 'Approved');
 
         $filteredTotals = [
-            'casual' => (float) (clone $totalQuery)->whereHas('leaveType', function ($q) {
+            'casual' => (float) (clone $totalQuery)->where('is_auto', false)->whereHas('leaveType', function ($q) {
                 $q->whereRaw('LOWER(name) LIKE ?', ['%casual%']);
             })->sum(\DB::raw('COALESCE(actual_leave_days, days, 0)')),
             
@@ -1161,6 +1161,10 @@ class LeaveRequestController extends Controller
         $newLop    = floatval($request->lop_days);
         $newActualDays = $newPaidCL + $newPaidSL + $newLop;
 
+        if ($leaveRequest->is_auto) {
+            return $this->overrideAutomatic($leaveRequest, $user, $newPaidCL, $newPaidSL, $newLop, $request->remarks);
+        }
+
         DB::beginTransaction();
         try {
             $balance = LeaveBalance::where('user_id', $leaveRequest->user_id)->first();
@@ -1261,7 +1265,6 @@ class LeaveRequestController extends Controller
                 'status'                 => 'Approved',
                 'admin_status'           => 'Approved',
                 'approved_by'            => $user->id,
-                'is_auto'                => false, // decided by a person from now on
             ]);
 
             DB::commit();
@@ -1280,6 +1283,78 @@ class LeaveRequestController extends Controller
             DB::rollBack();
             return response()->json(['message' => 'Failed to override leave request', 'error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Super Admin changes an automatic LOP day (always one date): paid casual, paid sick, full or half LOP, or 0 days = no LOP.
+     * While it stays LOP or is removed it remains an automatic entry (no balance involved, can be changed again);
+     * once paid it is an ordinary approved leave.
+     */
+    private function overrideAutomatic(LeaveRequest $leave, User $admin, float $cl, float $sl, float $lop, string $remarks)
+    {
+        $days = $cl + $sl + $lop;
+        if (!in_array($days, [0.0, 0.5, 1.0], true) || ($cl > 0) + ($sl > 0) + ($lop > 0) > 1) {
+            return response()->json(['message' => 'An automatic LOP entry is one day: choose a full or half day of one kind.'], 422);
+        }
+
+        return DB::transaction(function () use ($leave, $admin, $cl, $sl, $lop, $days, $remarks) {
+            $leave = LeaveRequest::whereKey($leave->id)->lockForUpdate()->first();
+            if (!$leave?->is_auto) {
+                return response()->json(['message' => 'This entry was changed meanwhile. Reload the page.'], 409);
+            }
+            // Reopening a removed entry must not put a second leave on a day that has one by now.
+            if ($days > 0 && LeaveRequest::where('user_id', $leave->user_id)->whereKeyNot($leave->id)->where('status', 'Approved')
+                ->whereDate('start_date', '<=', $leave->start_date)->whereDate('end_date', '>=', $leave->start_date)->exists()) {
+                return response()->json(['message' => 'This day already has another approved leave.'], 422);
+            }
+
+            $fromCarry = 0;
+            if ($cl + $sl > 0) {
+                $balance = LeaveBalance::where('user_id', $leave->user_id)->lockForUpdate()->first();
+                $left = $cl > 0 ? (float) $balance?->casual_leave_balance + (float) $balance?->cl_carry_forward : (float) $balance?->sick_leave_balance;
+                if (!$balance || $left < $cl + $sl) {
+                    return response()->json(['message' => 'Not enough ' . ($cl > 0 ? 'casual' : 'sick') . " leave balance ($left left). Choose LOP or no LOP, or raise the balance first."], 422);
+                }
+                $fromCarry = min($cl, max(0, (float) $balance->cl_carry_forward)); // carry-forward is used first
+                $balance->cl_carry_forward = (float) $balance->cl_carry_forward - $fromCarry;
+                $balance->casual_leave_balance -= $cl - $fromCarry;
+                $balance->sick_leave_balance -= $sl;
+                $balance->total_leaves_taken += $days;
+                $balance->save();
+            }
+
+            $fields = ['status', 'days', 'paid_casual_leave', 'paid_sick_leave', 'lop_days'];
+            $before = $leave->only($fields);
+            $kind = $sl > 0 ? 'Sick Leave' : 'Casual Leave';
+            $typeId = \App\Models\LeaveType::where('name', $days === 0.5 ? "Half Day $kind (Morning)" : $kind)->value('id');
+            $leave->update([
+                'leave_type_id' => $typeId ?? $leave->leave_type_id,
+                'paid_casual_leave' => $cl, 'paid_cl_carry_forward' => $fromCarry, 'paid_cl_current_year' => $cl - $fromCarry,
+                'paid_sick_leave' => $sl, 'lop_days' => $lop, 'is_unpaid' => $cl + $sl <= 0,
+                'unpaid_reason' => $cl + $sl > 0 ? null : ($days > 0 ? 'Set by Super Admin: ' : 'LOP removed by Super Admin: ') . $remarks,
+                'is_auto' => $cl + $sl <= 0,
+                'status' => $days > 0 ? 'Approved' : 'Cancelled', 'admin_status' => $days > 0 ? 'Approved' : 'Cancelled',
+                'approved_by' => $admin->id,
+            ] + ($days > 0 ? ['days' => $days, 'actual_leave_days' => $days] : []));
+            LeaveAuditLog::create(['leave_request_id' => $leave->id, 'modified_by' => $admin->id,
+                'previous_value' => $before, 'new_value' => $leave->only($fields), 'remarks' => $remarks]);
+
+            $what = match (true) {
+                $days <= 0 => 'was removed', $cl > 0 => 'was changed to paid casual leave', $sl > 0 => 'was changed to paid sick leave',
+                default => 'was set to ' . ($days === 0.5 ? 'half day' : 'full day') . ' LOP',
+            };
+            DB::afterCommit(function () use ($leave, $what, $days) {
+                try {
+                    $leave->load(['user', 'leaveType']);
+                    $leave->user->notify(new LeaveRequestNotification($days > 0 ? 'approved' : 'cancelled', $leave,
+                        'Your automatic LOP of ' . Carbon::parse($leave->start_date)->format('d M Y') . " $what by the Super Admin."));
+                } catch (\Throwable $e) {
+                    \Log::warning('Automatic LOP override notification failed: ' . $e->getMessage());
+                }
+            });
+
+            return response()->json(['message' => "The automatic LOP $what.", 'data' => $leave]);
+        });
     }
 
     private function checkForSandwichLopConversion(LeaveRequest $newRequest)

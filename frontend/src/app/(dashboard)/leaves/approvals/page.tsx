@@ -27,6 +27,7 @@ import { format, parseISO } from "date-fns";
 import { Portal } from "@/components/ui/portal";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { CommonSpinner } from "@/components/ui/PageLoader";
+import { OverrideLopButton } from "@/components/leaves/OverrideLopDialog";
 import AdminLeaveWfhModal from "@/components/attendance/AdminLeaveWfhModal";
 
 type RejectDialogState = { type: "leave" | "wfh"; id: number } | null;
@@ -1009,6 +1010,8 @@ export default function ApprovalsPage() {
                               </button>
                             )}
                           </>
+                        ) : isSuperAdmin && req.is_auto ? (
+                          <OverrideLopButton leave={req} onDone={() => fetchRequests(true)} />
                         ) : isSuperAdmin && (req.status === "Approved" || req.status === "Rejected") ? (
                           <button
                             onClick={() => cancelRequest("leave", req.id)}

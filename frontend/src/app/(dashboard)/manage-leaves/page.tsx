@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Trash2, Loader2 } from "lucide-react";
+import { OverrideLopButton } from "@/components/leaves/OverrideLopDialog";
 import api from "@/services/api";
 
 interface LeaveData {
@@ -280,7 +281,7 @@ export default function ManageLeavesPage() {
                       {item.reason}
                     </td>
                     <td className="px-3 py-3">
-                      <Button
+                      {item.is_auto ? <OverrideLopButton leave={item} onDone={refreshBothTabs} /> : <Button
                         onClick={() =>
                           handleDelete(item.id, tab === "leaves" ? "leave" : "wfh")
                         }
@@ -294,7 +295,7 @@ export default function ManageLeavesPage() {
                         ) : (
                           <Trash2 className="h-4 w-4" />
                         )}
-                      </Button>
+                      </Button>}
                     </td>
                   </tr>
                 ))}

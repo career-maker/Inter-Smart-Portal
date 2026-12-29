@@ -167,6 +167,53 @@ class UnapprovedLeaveTest extends TestCase
         }
     }
 
+    public function test_super_admin_overrides_the_automatic_lop(): void
+    {
+        $this->at('2026-12-31 07:00');
+        $this->person('09:30:00');
+        $u = $this->person();
+        $broke = $this->person(null, 'in', 0);
+        $this->artisan('leave:auto-lop')->assertSuccessful();
+        $id = LeaveRequest::where('user_id', $u->id)->value('id');
+        $put = fn (User $by, int $id, $cl, $sl, $lop) => $this->as($by)->putJson("/api/leave-requests/$id/override",
+            ['start_date' => self::DAY, 'end_date' => self::DAY, 'paid_casual_leave' => $cl, 'paid_sick_leave' => $sl, 'lop_days' => $lop, 'remarks' => 'x']);
+        $balance = fn () => array_map('floatval', array_values(LeaveBalance::where('user_id', $u->id)->first()->only(['casual_leave_balance', 'sick_leave_balance', 'total_leaves_taken'])));
+
+        $put($u, $id, 0, 0, 0)->assertForbidden();
+        $put($this->admin, $id, 1, 1, 0)->assertStatus(422);
+        $put($this->admin, LeaveRequest::where('user_id', $broke->id)->value('id'), 0, 1, 0)->assertStatus(422);
+
+        // removed: no screen and no later run brings it back
+        $put($this->admin, $id, 0, 0, 0)->assertOk();
+        $this->assertSame(['N', false], [$this->day($u)['status'], $this->day($u)['unapproved']]);
+        $this->artisan('leave:auto-lop')->assertSuccessful();
+        $this->assertSame('Cancelled', LeaveRequest::where('user_id', $u->id)->sole()->status);
+
+        $put($this->admin, $id, 0, 0, 0.5)->assertOk();
+        $this->assertSame(['H', 'LOP'], [$this->day($u)['status'], $this->day($u)['leave_type']]);
+        $this->assertSame([5.0, 5.0, 0.0], $balance());
+
+        $put($this->admin, $id, 0, 1, 0)->assertOk();
+        $row = LeaveRequest::where('user_id', $u->id)->sole();
+        $this->assertSame(['Sick Leave', 'Approved', false], [$row->leaveType->name, $row->status, (bool) $row->is_auto]);
+        $this->assertSame([5.0, 4.0, 1.0], $balance());
+        $this->assertSame(['L', false], [$this->day($u)['status'], $this->day($u)['unapproved']]);
+    }
+
+    public function test_punches_that_arrive_late_withdraw_the_entry(): void
+    {
+        $this->at('2026-12-31 07:00');
+        $this->person('09:30:00');
+        [$u, $kept] = [$this->person(), $this->person()];
+        $this->artisan('leave:auto-lop')->assertSuccessful();
+        DB::table('biometric_events')->insert(['source_system' => 'essl', 'source_table' => 't', 'source_event_id' => 'late', 'user_id' => $u->id,
+            'employee_code' => (string) $u->employee_code, 'device_id' => '20', 'direction' => 'in', 'local_punch_time' => self::DAY . ' 09:35:00',
+            'source_timezone' => 'Asia/Kolkata', 'utc_punch_time' => self::DAY . ' 09:35:00']);
+        $this->at('2027-01-01 07:00'); // the next night still looks back
+        $this->artisan('leave:auto-lop');
+        $this->assertSame([0, 1], [LeaveRequest::where('user_id', $u->id)->whereDate('start_date', self::DAY)->count(), LeaveRequest::where('user_id', $kept->id)->whereDate('start_date', self::DAY)->count()]);
+    }
+
     public function test_approved_wfh_replaces_the_automatic_lop(): void
     {
         $this->at('2026-12-31 07:00');

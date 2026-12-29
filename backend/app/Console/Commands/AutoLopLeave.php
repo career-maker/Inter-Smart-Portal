@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Writes the automatic LOP entries for a COMPLETED working day (rules: UnapprovedLeaveService). Always unpaid: no leave
  * balance is touched. A leave or WFH approved later replaces the entry. Safe to run twice: people with an entry are skipped.
+ * Without --date it goes over the last 5 days, so a missed night is caught up and punches that synced late correct the entry.
  */
 class AutoLopLeave extends Command
 {
@@ -23,8 +24,23 @@ class AutoLopLeave extends Command
 
     public function handle(UnapprovedLeaveService $rules): int
     {
+        if ($this->option('date')) {
+            return $this->day($rules, Carbon::parse($this->option('date'))->toDateString());
+        }
+        $result = self::SUCCESS;
+        foreach (range(5, 1) as $back) {
+            $d = Carbon::today('Asia/Kolkata')->subDays($back)->toDateString();
+            if ($d >= UnapprovedLeaveService::START) {
+                $result = $this->day($rules, $d); // yesterday comes last and decides the exit code
+            }
+        }
+
+        return $result;
+    }
+
+    private function day(UnapprovedLeaveService $rules, string $d): int
+    {
         $today = Carbon::today('Asia/Kolkata')->toDateString();
-        $d = $this->option('date') ? Carbon::parse($this->option('date'))->toDateString() : Carbon::yesterday('Asia/Kolkata')->toDateString();
         $dry = (bool) $this->option('dry-run');
         if ($d >= $today) {
             $this->error('Only completed days can be processed.');
@@ -47,6 +63,9 @@ class AutoLopLeave extends Command
             return self::FAILURE;
         }
 
+        if (!$dry) {
+            $this->dropOutdated($rules, $d);
+        }
         $marks = $rules->forDate($d);
         $users = User::whereIn('id', array_keys($marks))->orderBy('first_name')->get();
         $arrivals = $rules->arrivals($users, $d, $d);
@@ -78,5 +97,19 @@ class AutoLopLeave extends Command
         $this->info(($dry ? '[dry-run] ' : '') . "$d: {$users->count()} employee(s) " . ($dry ? 'would be' : 'were') . ' marked.');
 
         return self::SUCCESS;
+    }
+
+    /** "No punch" entries whose punches arrived from the device afterwards. Entries a Super Admin changed are left alone. */
+    private function dropOutdated(UnapprovedLeaveService $rules, string $d): void
+    {
+        $entries = LeaveRequest::where('is_auto', true)->where('status', 'Approved')->whereDate('start_date', $d)
+            ->whereColumn('unpaid_reason', 'reason')->where('reason', 'like', '%no biometric punch%')->get();
+        $arrivals = $rules->arrivals(User::whereIn('id', $entries->pluck('user_id'))->get(['id', 'employee_code']), $d, $d);
+        foreach ($entries as $entry) {
+            if (isset($arrivals[$entry->user_id][$d])) {
+                $entry->delete();
+                $this->line("$d: entry of user {$entry->user_id} withdrawn, punches arrived later.");
+            }
+        }
     }
 }
