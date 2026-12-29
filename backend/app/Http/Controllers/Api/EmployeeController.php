@@ -237,12 +237,20 @@ class EmployeeController extends Controller
             $query->role($request->role);
         }
 
+        // Date added = created_at; imported records share one time, so the id decides between them
+        match ($request->input('sort')) {
+            'newest' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            'name_desc' => $query->orderByDesc('first_name')->orderByDesc('last_name')->orderByDesc('id'),
+            default => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id'),
+        };
+
         $perPage = $request->input('per_page', 10);
         if ($perPage === 'all' || (int)$perPage === -1) {
-            return EmployeeResource::collection($query->orderBy('first_name')->get());
+            return EmployeeResource::collection($query->get());
         }
 
-        return EmployeeResource::collection($query->orderBy('first_name')->paginate((int)$perPage));
+        return EmployeeResource::collection($query->paginate((int)$perPage));
     }
 
     public function store(StoreEmployeeRequest $request)
