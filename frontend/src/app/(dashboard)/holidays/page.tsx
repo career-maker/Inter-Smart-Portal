@@ -21,6 +21,8 @@ import {
   Settings2,
   X,
 } from "lucide-react";
+import { useCustomization } from "@/context/CustomizationContext";
+import { PlannerHolidayCalendar } from "@/components/planner/HolidayCalendar";
 import { resolveCustomizationAssetUrl } from "@/services/customization";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
@@ -148,6 +150,7 @@ const toDateKey = (val: any): string => {
 
 export default function HolidaysPage() {
   const user = useAuthStore((s) => s.user);
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const isSuperAdmin =
     user?.role === "Super Admin" ||
     (user as any)?.roles?.some((r: any) => (r.name || r) === "Super Admin") ||
@@ -228,10 +231,12 @@ export default function HolidaysPage() {
   useEffect(() => {
     if (!canViewPeople) return;
     let cancelled = false;
-    api
-      .get(`/calendar/overview?month=${viewMonth + 1}&year=${viewYear}`)
-      .then((res) => {
-        if (!cancelled) setPeopleEvents(res.data?.data || []);
+    // the Planner's weeks run over the ends of the month, so it needs the months on both sides too
+    const months = (isPlanner ? [-1, 0, 1] : [0]).map((by) => new Date(viewYear, viewMonth + by, 1));
+    Promise.all(months.map((m) => api.get(`/calendar/overview?month=${m.getMonth() + 1}&year=${m.getFullYear()}`)))
+      .then((all) => {
+        // a leave over the end of a month comes with both months
+        if (!cancelled) setPeopleEvents([...new Map(all.flatMap((res) => (res.data?.data || []) as PeopleEvent[]).map((e) => [`${e.type}-${e.id}`, e])).values()]);
       })
       .catch((e) => {
         console.error(e);
@@ -240,7 +245,7 @@ export default function HolidaysPage() {
     return () => {
       cancelled = true;
     };
-  }, [canViewPeople, viewYear, viewMonth]);
+  }, [canViewPeople, viewYear, viewMonth, isPlanner]);
 
   // Expand each entry across its date range: { "yyyy-MM-dd": { leave: [...], wfh: [...] } }
   const peopleByDay = useMemo(() => {
@@ -543,6 +548,81 @@ export default function HolidaysPage() {
   const drawerWfhRows = drawerDay ? groupByEmployee(drawerDay.wfh) : [];
   const drawerRows = peopleDrawer?.tab === "wfh" ? drawerWfhRows : drawerLeaveRows;
 
+  const adminMenu = isSuperAdmin && (
+            <div className="relative" ref={adminMenuRef}>
+              <button
+                type="button"
+                onClick={() => setShowAdminMenu((prev) => !prev)}
+                className={isPlanner ? "flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-[#0e1530]" : "flex items-center gap-1.5 px-3 py-2 bg-purple-50 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60 rounded-xl text-xs sm:text-sm font-semibold text-[var(--portal-primary-color)] dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"}
+                title="Admin Holiday Management"
+              >
+                <Settings2 className="w-4 h-4" />
+                <span>Admin</span>
+              </button>
+
+              {/* Render via Portal so it is never clipped by KPI card stacking contexts */}
+              {showAdminMenu && (
+                <Portal>
+                  <div
+                    style={{
+                      position: "fixed",
+                      top: (adminMenuRef.current?.getBoundingClientRect().bottom ?? 0) + 8,
+                      right: window.innerWidth - (adminMenuRef.current?.getBoundingClientRect().right ?? 0),
+                      zIndex: 99999,
+                    }}
+                    className="w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-2 animate-in fade-in zoom-in-95 duration-100 space-y-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAdminMenu(false);
+                        openNewHoliday();
+                      }}
+                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-left cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Add New Holiday</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAdminMenu(false);
+                        openNewOverride();
+                      }}
+                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-left cursor-pointer"
+                    >
+                      <CalendarCheck2 className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Mark Weekend Working</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAdminMenu(false);
+                        return seedKeralaHolidays();
+                      }}
+                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-left cursor-pointer"
+                    >
+                      <span>Pre-add Kerala Holidays</span>
+                    </button>
+                    <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAdminMenu(false);
+                          setShowManageModal(true);
+                        }}
+                        className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-left cursor-pointer"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                        <span>Manage All / View List</span>
+                      </button>
+                    </div>
+                  </div>
+                </Portal>
+              )}
+            </div>
+  );
+
   return (
     <div
       style={{
@@ -550,6 +630,24 @@ export default function HolidaysPage() {
       }}
       className="space-y-5 pb-12 relative"
     >
+      {isPlanner ? (
+        <PlannerHolidayCalendar
+          date={currentDate}
+          setDate={setCurrentDate}
+          holidays={holidays}
+          overrides={overrides}
+          people={canViewPeople ? peopleByDay : null}
+          canEdit={isSuperAdmin}
+          adminMenu={adminMenu}
+          onAdd={(day) => { openNewHoliday(); setDate(day); }}
+          onEdit={openEditHoliday}
+          onDelete={deleteHoliday}
+          onWorking={(day) => { openNewOverride(); setOverrideDate(day); }}
+          onRevert={deleteOverride}
+          onPeople={(date, tab) => setPeopleDrawer({ date, tab })}
+        />
+      ) : (
+      <>
       {/* ── TOP RIGHT SUBTLE DECORATIVE BLOBS (MATCHING SCREENSHOT) ── */}
       <div className="absolute -top-6 right-0 w-52 h-44 pointer-events-none select-none overflow-hidden z-0">
         <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
@@ -682,80 +780,7 @@ export default function HolidaysPage() {
           </button>
 
           {/* Admin Management Menu */}
-          {isSuperAdmin && (
-            <div className="relative" ref={adminMenuRef}>
-              <button
-                type="button"
-                onClick={() => setShowAdminMenu((prev) => !prev)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-purple-50 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60 rounded-xl text-xs sm:text-sm font-semibold text-[var(--portal-primary-color)] dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"
-                title="Admin Holiday Management"
-              >
-                <Settings2 className="w-4 h-4" />
-                <span>Admin</span>
-              </button>
-
-              {/* Render via Portal so it is never clipped by KPI card stacking contexts */}
-              {showAdminMenu && (
-                <Portal>
-                  <div
-                    style={{
-                      position: "fixed",
-                      top: (adminMenuRef.current?.getBoundingClientRect().bottom ?? 0) + 8,
-                      right: window.innerWidth - (adminMenuRef.current?.getBoundingClientRect().right ?? 0),
-                      zIndex: 99999,
-                    }}
-                    className="w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-2 animate-in fade-in zoom-in-95 duration-100 space-y-1"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAdminMenu(false);
-                        openNewHoliday();
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-left cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Add New Holiday</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAdminMenu(false);
-                        openNewOverride();
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-left cursor-pointer"
-                    >
-                      <CalendarCheck2 className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Mark Weekend Working</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAdminMenu(false);
-                        return seedKeralaHolidays();
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-left cursor-pointer"
-                    >
-                      <span>Pre-add Kerala Holidays</span>
-                    </button>
-                    <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAdminMenu(false);
-                          setShowManageModal(true);
-                        }}
-                        className="w-full flex items-center gap-2 p-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-left cursor-pointer"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                        <span>Manage All / View List</span>
-                      </button>
-                    </div>
-                  </div>
-                </Portal>
-              )}
-            </div>
-          )}
+          {adminMenu}
         </div>
       </div>
 
@@ -1110,6 +1135,8 @@ export default function HolidaysPage() {
           })}
         </div>
       </div>
+      </>
+      )}
 
       {/* ── 3b. DAY SIDE POPUP: who is on leave / WFH (Super Admin) ── */}
       {peopleDrawer && drawerDay && (

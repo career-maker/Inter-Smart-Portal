@@ -92,8 +92,8 @@ function toCards(d: Analytics): Pick<AnalyticsBentoProps, "revenue" | "sessions"
   };
 }
 
-/** Analytics Bento theme: the four cards filled with the portal's own attendance and leave figures. */
-export function AttendanceAnalytics() {
+/** The portal's own attendance and leave figures, ready for the cards. `cards` is null until they are here. */
+export function useAnalyticsCards() {
   const [data, setData] = useState<Analytics | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -104,7 +104,13 @@ export function AttendanceAnalytics() {
   // one stable object, so the charts do not restart when the dashboard clock re-renders the page
   const cards = useMemo(() => (data?.daily && data.weeks?.length > 1 ? toCards(data) : null), [data]);
 
-  if (failed || (data && !cards)) return <p role="status" className="rounded-[28px] border border-border bg-card p-6 text-sm text-muted-foreground">Attendance charts could not be loaded. Refresh the page to try again.</p>;
+  return { cards, failed: failed || (!!data && !cards) };
+}
+
+/** Analytics Bento theme: the four cards. */
+export function AttendanceAnalytics() {
+  const { cards, failed } = useAnalyticsCards();
+  if (failed) return <p role="status" className="rounded-[28px] border border-border bg-card p-6 text-sm text-muted-foreground">Attendance charts could not be loaded. Refresh the page to try again.</p>;
   if (!cards) return <div role="status" aria-label="Loading attendance charts" className="h-[640px] rounded-[28px] border border-border bg-card" />;
   return <AnalyticsBento {...cards} />;
 }

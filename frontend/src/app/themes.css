@@ -2762,3 +2762,19 @@ html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"]:hover { background: rgba(255, 255, 255, .32) !important; }
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-slot="dialog-content"]:not(.p-0) > [data-slot="dialog-header"]:first-child:has(h2) { margin: -24px -24px 20px !important; }
 @layer base { html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"], html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"] svg { color: var(--k-on-primary) !important; } }
+
+/* ── Planner: department tiles, leave dial and the holiday calendar ── */
+.dl-pick { border: 1px solid transparent; border-radius: 16px; background: var(--dl-surface-2); }
+.dl-pick:hover { border-color: var(--dl-hover-line); } .dl-pick.is-on { border-color: var(--dl-primary); background: var(--dl-soft-blue); }
+.dl-figures :is(th, td) { border-bottom: 1px solid var(--dl-line); font-weight: 500; color: var(--dl-ink); }
+.dl-figures thead th { color: var(--dl-ink-2); } .dl-figures tbody tr:last-child > * { border-bottom: 0; }
+@layer base {
+  html[data-planner][data-ui-theme][data-ui-skin] main .dl-over p { color: #FFFFFF !important; text-shadow: 0 1px 12px rgba(10, 16, 48, .75); }
+  html[data-planner][data-ui-theme][data-ui-skin] main table.dl-figures :is(th, td):is(th, td) { padding: 11px 0 !important; background: transparent !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button:is(:hover, :focus, :active) { background: transparent !important; color: #FFFFFF !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-family: var(--p-serif) !important; font-size: 54px !important; line-height: 56px !important; font-weight: 400 !important; letter-spacing: -.02em !important; color: #FFFFFF !important; text-shadow: 0 2px 22px rgba(10, 16, 48, .4); }
+  html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title small { font-size: 30px !important; font-weight: 400 !important; color: #FFFFFF !important; }
+  @media (max-width: 640px) { html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title, html[data-planner][data-ui-theme][data-ui-skin] main .dl-cal-title button { font-size: 42px !important; line-height: 44px !important; } }
+  html[data-planner][data-ui-theme][data-ui-skin] main .dl .dl-on { background: var(--k-primary) !important; color: var(--k-on-primary) !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] main button.dl-seg { background: transparent !important; color: #FFFFFF !important; border-radius: 999px !important; } html[data-planner][data-ui-theme][data-ui-skin] main button.dl-seg.is-on { background: #FFFFFF !important; color: #0E1530 !important; }
+}

@@ -124,3 +124,6 @@ export function Landmark({ look, x, y, w }: { look: Look; x: number; y: number; 
   );
   return null;
 }
+
+/** The look of each month, January first. */
+export const SEASON: Look[] = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];

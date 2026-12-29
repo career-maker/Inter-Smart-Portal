@@ -35,7 +35,7 @@ export type AnalyticsBentoProps = React.JSX.IntrinsicElements["div"] & {
   };
   categories: {
     title: string;
-    groups: { id: string; name: string; color: string; ink?: "dark" | "light" }[];
+    groups: { id: string; name: string; color: string; ink?: "dark" | "light"; /** tile background, when it is not the plain colour */ fill?: string }[];
     periods: { label: string; total: number; delta: string; compare: string }[];
     /** one value per period, in the same order as `periods` */
     items: { name: string; group: string; values: number[] }[];
@@ -101,7 +101,7 @@ function smooth(P: [number, number][]) {
   return d;
 }
 
-function CountUp({ value, prefix = "", duration = 1100 }: { value: number; prefix?: string; duration?: number }) {
+export function CountUp({ value, prefix = "", duration = 1100 }: { value: number; prefix?: string; duration?: number }) {
   const ref = React.useRef(null as HTMLSpanElement | null);
   const from = React.useRef(0);
   const reduce = useReducedMotion();
@@ -125,10 +125,10 @@ function CountUp({ value, prefix = "", duration = 1100 }: { value: number; prefi
 /* ---------------- tooltip ---------------- */
 
 type Tip = { title: string; rows: { label: string; value: string; color?: string }[] };
-type TipApi = { show: (x: number, y: number, t: Tip) => void; hide: () => void };
+export type TipApi = { show: (x: number, y: number, t: Tip) => void; hide: () => void };
 type TipRef = { current: TipApi | null };
 
-function Tooltip({ mono, apiRef }: { mono: string; apiRef: TipRef }) {
+export function Tooltip({ mono, apiRef }: { mono: string; apiRef: TipRef }) {
   const [tip, setTip] = React.useState(null as (Tip & { x: number; y: number }) | null);
   const [pos, setPos] = React.useState({ l: 0, t: 0 });
   const box = React.useRef(null as HTMLDivElement | null);
@@ -177,7 +177,7 @@ const Arrow = () => (
   </svg>
 );
 /** A change such as "+4%"; "" shows nothing. `plain` drops the good/bad colour. */
-const Delta = ({ children, plain, className = "" }: { children: string; plain?: boolean; className?: string }) => {
+export const Delta = ({ children, plain, className = "" }: { children: string; plain?: boolean; className?: string }) => {
   if (!children) return null;
   const down = children.startsWith("-");
   return (
@@ -194,7 +194,7 @@ const Card = ({ className = "", children, ...rest }: React.JSX.IntrinsicElements
   </section>
 );
 
-function Segmented({ items, value, onChange, label }: { items: string[]; value: number; onChange: (i: number) => void; label: string }) {
+export function Segmented({ items, value, onChange, label }: { items: string[]; value: number; onChange: (i: number) => void; label: string }) {
   const refs = React.useRef([] as (HTMLButtonElement | null)[]);
   const [thumb, setThumb] = React.useState({ x: 0, w: 0 });
   React.useLayoutEffect(() => {
@@ -424,7 +424,8 @@ const TileIcon = () => (
   </svg>
 );
 
-function Treemap({ data, period, mono, tip }: { data: AnalyticsBentoProps["categories"]; period: number; mono: string; tip: TipRef }) {
+/** `neat`: names as written, and the figure and share on one centre line. */
+export function Treemap({ data, period, mono, tip, neat }: { data: AnalyticsBentoProps["categories"]; period: number; mono: string; tip: TipRef; neat?: boolean }) {
   const [ref, { w: W, h: H }] = useSize();
   const [placed, setPlaced] = React.useState(false);
   React.useEffect(() => { if (W) { const r = requestAnimationFrame(() => requestAnimationFrame(() => setPlaced(true))); return () => cancelAnimationFrame(r); } }, [W]);
@@ -449,22 +450,22 @@ function Treemap({ data, period, mono, tip }: { data: AnalyticsBentoProps["categ
             className={`absolute flex flex-col justify-between overflow-hidden rounded-[14px] p-3 transition-[left,top,width,height,filter] duration-700 [transition-timing-function:cubic-bezier(.2,.9,.25,1)] hover:brightness-[1.08] motion-reduce:transition-none ${ink}`}
             style={{
               left: placed ? r.x : W / 2, top: placed ? r.y : H / 2, width: placed ? w : 0, height: placed ? h : 0,
-              background: g.color, ["--tile-bg" as string]: g.color,
+              background: g.fill ?? g.color, ["--tile-bg" as string]: g.color,
             }}
             onPointerMove={(e) => tip.current?.show(e.clientX, e.clientY, { title: `${data.periods[period]?.label} · ${g.name}`, rows: [{ label: r.name, value: fmt(r.v), color: g.color }, { label: "Share", value: share }] })}
             onPointerLeave={() => tip.current?.hide()}
           >
-            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em]">
-              <TileIcon />
-              {showName && <span className="truncate">{r.name}</span>}
+            <div className={neat ? "text-[13px] leading-[18px] font-semibold" : "flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em]"}>
+              {!neat && <TileIcon />}
+              {showName && <span className={neat ? (h >= 110 && w >= 100 ? "line-clamp-2" : "block truncate") : "truncate"}>{r.name}</span>}
             </div>
             {!tiny && (
-              <div className="flex items-end justify-between gap-1.5">
+              <div className={`flex justify-between gap-1.5 ${neat ? "items-center" : "items-end"}`}>
                 <span className="font-medium leading-[.9] tracking-[-0.04em]" style={{ fontFamily: mono, fontSize: fs, fontVariantNumeric: "tabular-nums" }}>
                   <CountUp value={r.v} duration={900} />
                 </span>
                 {showPct && (
-                  <span className="rounded-md bg-black/80 px-[5px] py-[3px] text-[10px] font-medium tracking-[-0.02em] text-white" style={{ fontFamily: mono }}>{share}</span>
+                  <span className={neat ? "rounded-full bg-[#0e1530]/80 px-2 py-0.5 text-[12px] leading-4 font-medium text-white" : "rounded-md bg-black/80 px-[5px] py-[3px] text-[10px] font-medium tracking-[-0.02em] text-white"} style={{ fontFamily: mono }}>{share}</span>
                 )}
               </div>
             )}
@@ -477,7 +478,8 @@ function Treemap({ data, period, mono, tip }: { data: AnalyticsBentoProps["categ
 
 /* ---------------- D: seasonality radar ---------------- */
 
-function Radar({ values, unit, axis, year, color, prefix, mono, tip }: { values: number[]; unit: string; axis: string[]; year: string; color: string; prefix: string; mono: string; tip: TipRef }) {
+/** `fromZero`: distance from the middle is the true share of the highest month, so an empty month sits at the middle. */
+export function Radar({ values, unit, axis, year, color, prefix, mono, tip, fromZero }: { values: number[]; unit: string; axis: string[]; year: string; color: string; prefix: string; mono: string; tip: TipRef; fromZero?: boolean }) {
   const [ref, { w }] = useSize();
   const reduce = useReducedMotion();
   const line = React.useRef(null as SVGPathElement | null);
@@ -487,7 +489,7 @@ function Radar({ values, unit, axis, year, color, prefix, mono, tip }: { values:
   const ang = (i: number) => -Math.PI / 2 + (i / N) * Math.PI * 2;
 
   /* a low-order Fourier fit keeps the lobes round and even */
-  const norm = (v: number[]) => { const lo = Math.min(...v), hi = Math.max(...v); return v.map((x) => 0.42 + ((x - lo) / (hi - lo || 1)) * 0.58); };
+  const norm = (v: number[]) => { if (fromZero) { const top = Math.max(...v) || 1; return v.map((x) => x / top); } const lo = Math.min(...v), hi = Math.max(...v); return v.map((x) => 0.42 + ((x - lo) / (hi - lo || 1)) * 0.58); };
   const fit = (v: number[]) => {
     const K = Math.min(5, Math.floor(N / 2)), co: [number, number][] = [];
     for (let k = 0; k <= K; k++) {
@@ -540,7 +542,7 @@ function Radar({ values, unit, axis, year, color, prefix, mono, tip }: { values:
               <text x={C + Math.cos(ang(i)) * (R + 18)} y={C + Math.sin(ang(i)) * (R + 18)} textAnchor="middle" dominantBaseline="central" fontSize={11} className="fill-muted-foreground" style={{ fontFamily: mono }}>{m}</text>
             </g>
           ))}
-          <path ref={line} fill="none" strokeWidth={2.5} strokeLinejoin="round" style={{ stroke: color }} />
+          <path ref={line} fill="none" strokeWidth={2.5} strokeLinejoin="round" style={{ stroke: color, fill: fromZero ? color : "none", fillOpacity: 0.12 }} />
           <circle cx={C} cy={C} r={R * 0.2} className="fill-card stroke-border" strokeWidth={1} />
           <g transform={`translate(${C - 11} ${C - 11})`} fill="none" className="stroke-muted-foreground" strokeWidth={1.4} strokeLinejoin="round">
             <path d="M11 1.5l8.5 5v9L11 20.5l-8.5-5v-9z M11 1.5v19 M2.5 6.5L19.5 15.5 M19.5 6.5L2.5 15.5" />

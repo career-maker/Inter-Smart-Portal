@@ -14,6 +14,8 @@ import { dayBlocks, officeMinutes, workedMinutes, type DayDetails } from "@/lib/
 import DayDial, { span, type DialCentre } from "./DayDial";
 import DayScene, { PHASE_HOUR, phaseFor, type Phase, type Weather } from "./DayScene";
 import SkyMenu from "./SkyMenu";
+import { HeroMedia, PAPER_SCENE } from "./HeroMedia";
+import { useCustomization } from "@/context/CustomizationContext";
 import { CountUp, RiseText, Ticker, burst, stagger, trail } from "./motion";
 import { TONE, fmt, type Block, type Tone } from "./store";
 
@@ -98,6 +100,7 @@ const pill = "inline-flex min-h-8 items-center gap-1.5 rounded-full border borde
 /** Greeting over the paper scene, with the dial, the search bar and the main action. */
 function Hero({ day, person, status, lead, award, lines, off, office, action, snow }: HeroProps) {
   const { minutes, blocks } = day;
+  const chosen = useCustomization().settings?.planner_hero_url, media = chosen && chosen !== PAPER_SCENE ? chosen : null;
   const [pinned, setPinned] = useState<Phase | null>(null);
   const [picked, setWeather] = useState<Weather | null>(null);
   const weather = picked ?? (snow ? "snow" : "clear");
@@ -119,6 +122,9 @@ function Hero({ day, person, status, lead, award, lines, off, office, action, sn
   else if (last) centre = { eyebrow: "Today", title: "Worked so far", big: span(worked), sub: `last out ${fmt(last.end)}` };
   else centre = off ? { eyebrow: "Today", title: off, big: "Off", sub: "Enjoy the day" } : { eyebrow: "Today", title: "No punches yet", big: fmt(minutes), sub: "is the time now" };
 
+  const scene = (children: React.ReactNode) => media
+    ? <HeroMedia url={media} className="sm:min-h-[440px]">{children}</HeroMedia>
+    : <DayScene calm phase={phase} minutes={pinned ? PHASE_HOUR[pinned] : minutes} hop={hop} weather={weather} className="sm:min-h-[440px]">{children}</DayScene>;
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -130,7 +136,7 @@ function Hero({ day, person, status, lead, award, lines, off, office, action, sn
         setHop((h) => h + 1);
       }}
     >
-      <DayScene calm phase={phase} minutes={pinned ? PHASE_HOUR[pinned] : minutes} hop={hop} weather={weather} className="sm:min-h-[440px]">
+      {scene(
         <div className="@container h-full">
           <div className="flex h-full flex-col gap-6 p-5 sm:min-h-[440px] sm:p-7">
             <div className="flex flex-1 flex-col gap-6 @2xl:flex-row @2xl:justify-between">
@@ -140,9 +146,9 @@ function Hero({ day, person, status, lead, award, lines, off, office, action, sn
                     <RoyalAvatar src={person.photo ?? undefined} name={`${person.first_name} ${person.last_name ?? ""}`.trim()} userId={person.id} className="h-10 w-10 rounded-full" />
                   </Link>
                   <p className="text-[15px] font-semibold whitespace-nowrap text-white max-sm:mr-auto"><span className="sm:hidden">{format(now, "EEE d MMM")}</span><span className="max-sm:hidden">{format(now, "EEEE d MMMM")}</span></p>
-                  <SkyMenu times={PHASES} time={phase} setTime={(id) => setPinned(id === phaseFor(minutes) ? null : (id as Phase))} skies={SKIES} sky={weather} setSky={(id) => setWeather(id as Weather)}>
+                  {media ? <span className={pill}><LiveClock minutes={minutes} /></span> : <SkyMenu times={PHASES} time={phase} setTime={(id) => setPinned(id === phaseFor(minutes) ? null : (id as Phase))} skies={SKIES} sky={weather} setSky={(id) => setWeather(id as Weather)}>
                     <Sky className="h-3.5 w-3.5" /><LiveClock minutes={minutes} />
-                  </SkyMenu>
+                  </SkyMenu>}
                 </div>
                 <h1 className="dl-hello mt-6 leading-[0.98] text-white">
                   <RiseText text={`${hello}, `} delay={0.1} />{" "}
@@ -169,7 +175,7 @@ function Hero({ day, person, status, lead, award, lines, off, office, action, sn
             </div>
           </div>
         </div>
-      </DayScene>
+      )}
     </motion.div>
   );
 }

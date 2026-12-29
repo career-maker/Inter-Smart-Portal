@@ -28,6 +28,8 @@ export interface CustomizationSettings {
   welcome_banner_url?: string;
   welcome_banner_media_type?: "image" | "video";
   login_bg_video_url?: string;
+  /** "scene" for the drawn paper scene, or the address of a video or picture */
+  planner_hero_url?: string;
   sidebar_hover_color?: string;
   hover_color?: string;
   active_color?: string;
@@ -81,6 +83,7 @@ export const DEFAULT_CUSTOMIZATION_SETTINGS: CustomizationSettings = {
   welcome_banner_url: "/welcome-banner-bg.jpg",
   welcome_banner_media_type: "image",
   login_bg_video_url: "/videos/login-bg.mp4",
+  planner_hero_url: "scene",
   border_radius: "14px",
   sub_header_bg: "#FFFFFF",
   sub_header_active_color: "#00806E",
@@ -211,6 +214,7 @@ function readCustomizationSettings(raw?: any): CustomizationSettings {
       raw.login_bg_video_url ||
       extra.login_bg_video_url ||
       DEFAULT_CUSTOMIZATION_SETTINGS.login_bg_video_url,
+    planner_hero_url: raw.planner_hero_url || extra.planner_hero_url || DEFAULT_CUSTOMIZATION_SETTINGS.planner_hero_url,
     welcome_banner_url:
       raw.welcome_banner_url ||
       extra.welcome_banner_url ||
@@ -272,7 +276,7 @@ export const customizationApi = {
     };
   },
 
-  uploadAsset: async (file: File, type?: "favicon" | "logo" | "welcome_banner" | "login_bg_video" | "welcome_banner_video"): Promise<{ success: boolean; url: string; message: string }> => {
+  uploadAsset: async (file: File, type?: "favicon" | "logo" | "welcome_banner" | "login_bg_video" | "welcome_banner_video" | "planner_hero"): Promise<{ success: boolean; url: string; message: string }> => {
     const formData = new FormData();
     formData.append("file", file);
     if (type) formData.append("type", type);

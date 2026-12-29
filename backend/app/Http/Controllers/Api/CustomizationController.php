@@ -28,6 +28,7 @@ class CustomizationController extends Controller
             $dynamicFields = [
                 'welcome_banner_url',
                 'login_bg_video_url',
+                'planner_hero_url',
                 'welcome_banner_media_type',
                 'sidebar_hover_color',
                 'hover_color',
@@ -80,6 +81,7 @@ class CustomizationController extends Controller
             'logo_url'                => 'nullable|string',
             'welcome_banner_url'        => 'nullable|string',
             'login_bg_video_url'        => 'nullable|string',
+            'planner_hero_url'          => ['nullable', 'string', 'max:500', 'regex:#^(scene$|https?://|/)#'], // "scene" is the drawn one
             'welcome_banner_media_type' => 'nullable|string|in:image,video',
             'border_radius'             => 'nullable|string|max:20',
             'sub_header_bg'             => 'nullable|string|max:50',
@@ -132,6 +134,7 @@ class CustomizationController extends Controller
             $dynamicFields = [
                 'welcome_banner_url',
                 'login_bg_video_url',
+                'planner_hero_url',
                 'welcome_banner_media_type',
                 'sidebar_bg_color',
                 'sidebar_active_color',
@@ -197,7 +200,7 @@ class CustomizationController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:png,jpg,jpeg,gif,webp,ico,svg,mp4,webm,ogg,mov|max:51200', // allow up to 50MB for videos
-            'type' => 'nullable|string|in:favicon,logo,welcome_banner,login_bg_video,welcome_banner_video',
+            'type' => 'nullable|string|in:favicon,logo,welcome_banner,login_bg_video,welcome_banner_video,planner_hero',
         ]);
 
         try {

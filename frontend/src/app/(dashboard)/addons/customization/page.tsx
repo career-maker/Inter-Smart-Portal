@@ -41,6 +41,7 @@ import { useAuthStore } from "@/store/auth";
 import AccessSettingsCard from "@/components/settings/AccessSettingsCard";
 import ModuleSwitchesCard from "@/components/settings/ModuleSwitchesCard";
 import { useCustomization } from "@/context/CustomizationContext";
+import { PlannerHeroSetting } from "@/components/planner/HeroSetting";
 import { CustomizationSettings, DEFAULT_CUSTOMIZATION_SETTINGS, customizationApi, resolveCustomizationAssetUrl,
   ARMY_BLUE_COLORS,
   THEME_COLORS,
@@ -1251,6 +1252,7 @@ export default function CustomizationPage() {
           </div>
 
           {/* 2. DASHBOARD WELCOME CARD HERO BANNER (IMAGE OR VIDEO) */}
+          {form.ui_theme === "planner" ? <PlannerHeroSetting value={form.planner_hero_url} onChange={(url) => handleFieldChange("planner_hero_url", url)} /> : (
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800 flex-wrap">
               <div className="flex items-center gap-3">
@@ -1543,6 +1545,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
               </div>
             </div>
           </div>
+          )}
 
           {/* 3. TYPOGRAPHY & FONT FAMILY */}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">

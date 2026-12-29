@@ -49,6 +49,7 @@ import { DotLottiePlayer } from "@dotlottie/react-player";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
+import { PlannerAnalytics } from "@/components/planner/Analytics";
 import { PlannerDonut } from "@/components/planner/Charts";
 import { PlannerWater } from "@/components/planner/Water";
 import { CardTones } from "@/components/dashboard/CardTones";
@@ -1709,6 +1710,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
 
       <CardTones tones={customizationSettings?.ui_theme === "analytics-bento"} />
       {customizationSettings?.ui_theme === "analytics-bento" && <AttendanceAnalytics />}
+      {isPlanner && <PlannerAnalytics />}
 
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">

@@ -1,10 +1,9 @@
 "use client";
 
 import DayScene from "./DayScene";
-import type { Look } from "./scene-looks";
+import { SEASON, type Look } from "./scene-looks";
 import { NAV_GROUPS } from "@/lib/navGroups";
 
-const SEASON: Look[] = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
 
 /** Which paper scene and words a page gets. The longest matching path wins. */
 const PLACES: [path: string, look: Look | "season", title: string][] = [
@@ -18,8 +17,8 @@ const PLACES: [path: string, look: Look | "season", title: string][] = [
   ["/documents", "library", "Documents"], ["/policies", "library", "HR policies"], ["/help", "library", "Help"], ["/announcements", "journal", "Updates"], ["/customer-feedback", "journal", "Feedback"], ["/meetings", "journal", "Meetings"],
   ["/profile", "account", "My account"], ["/notifications", "account", "My account"], ["/issues", "account", "My account"], ["/addons", "garden", "Add-ons"], ["/app-downloads", "garden", "Apps"],
 ];
-/** Pages that need the whole screen, and the dashboard, which has its own scene. */
-const NONE = ["/dashboard", "/chat"];
+/** Pages that need the whole screen, and those with a scene of their own. */
+const NONE = ["/dashboard", "/chat", "/holidays"];
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 /** The paper scene at the top of every inner page of the Planner theme. */
