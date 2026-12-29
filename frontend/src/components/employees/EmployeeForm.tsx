@@ -21,6 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -357,7 +358,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
 
             {(!isEdit || candidate) && (
               <FormField control={form.control} name="password" render={({ field }) => (
-                <FormItem><FormLabel>{candidate ? (isEdit ? "New login password (leave blank to keep)" : "Login password *") : "Initial Password *"}</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>{candidate ? (isEdit ? "New login password (leave blank to keep)" : "Login password *") : "Initial Password *"}</FormLabel><FormControl><PasswordInput {...field} /></FormControl><FormMessage /></FormItem>
               )} />
             )}
           </CardContent>

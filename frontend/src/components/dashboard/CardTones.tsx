@@ -3,11 +3,11 @@
 import { useEffect } from "react";
 
 const CARD = '.dash-card, .wave-card, .premium-card, .ab-root section, :is(div, a)[class~="bg-white"]:is([class~="rounded-md"], [class~="rounded-2xl"])[class~="border"]';
-const TONES = 12;
+const TONES = 8;
 
 /**
  * Dashboard cards, in page order. Every theme: cards rise into place as they are scrolled to (hover lift is in globals.css).
- * `tones` (Analytics Bento theme): also numbers them, so themes.css can give neighbours different colours.
+ * `tones` (Analytics Bento theme): also numbers the figure cards and link tiles, which themes.css fills with solid colours. Content cards stay white.
  */
 export function CardTones({ tones = false }: { tones?: boolean }) {
   useEffect(() => {
@@ -35,7 +35,7 @@ export function CardTones({ tones = false }: { tones?: boolean }) {
           return;
         }
         el.setAttribute("data-dash-card", "");
-        if (tones) el.setAttribute("data-tone", String((n++ % TONES) + 1));
+        if (tones && (el.matches("a, a > *") || el.querySelector(":scope > .kpi-number"))) el.setAttribute("data-tone", String((n++ % TONES) + 1));
         if (!still && !known.has(el)) {
           known.add(el);
           shown.observe(el);

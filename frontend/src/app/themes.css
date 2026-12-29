@@ -2251,36 +2251,20 @@ html[data-analytics] :is(#welcome-hero-banner, #welcome-hero-banner-admin, [clas
 }
 html[data-analytics] main [class*="bg-gradient-to"]:not(#welcome-hero-banner *, #welcome-hero-banner-admin *, .ab-root *, [class*="text-white"], [class*="bg-clip-text"], [class*="from-black"]):is([class*="from-white"], [class*="via-white"], [class*="to-white"], [class*="-50"]) { background-image: none !important; background-color: #FFFFFF; }
 
-@layer base { html[data-analytics] main [data-tone] { border-radius: 28px !important; } }
-/* ── Dashboard cards: natural pigment tints (sage, straw, mist, clay ...), neighbours differ (numbered by CardTones); the four figures use the deep pigments ── */
-html[data-analytics] main [data-tone="1"] { --tone: #D7EBDD; }
-html[data-analytics] main [data-tone="2"] { --tone: #F9EBC6; }
-html[data-analytics] main [data-tone="3"] { --tone: #D3E5F3; }
-html[data-analytics] main [data-tone="4"] { --tone: #F9D9CA; }
-html[data-analytics] main [data-tone="5"] { --tone: #CBE7E4; }
-html[data-analytics] main [data-tone="6"] { --tone: #F3E6D0; }
-html[data-analytics] main [data-tone="7"] { --tone: #CFDEEC; }
-html[data-analytics] main [data-tone="8"] { --tone: #E3E9CE; }
-html[data-analytics] main [data-tone="9"] { --tone: #F9E2C6; }
-html[data-analytics] main [data-tone="10"] { --tone: #F4D5D3; }
-html[data-analytics] main [data-tone="11"] { --tone: #D6E6E9; }
-html[data-analytics] main [data-tone="12"] { --tone: #F1E9C9; }
-html[data-analytics] main [data-tone="1"]:has(> .kpi-number) { --tone: #1F4F3F; --tone-ink: #FFFFFF; }
-html[data-analytics] main [data-tone="2"]:has(> .kpi-number) { --tone: #E0AC4B; }
-html[data-analytics] main [data-tone="3"]:has(> .kpi-number) { --tone: #24405E; --tone-ink: #FFFFFF; }
-html[data-analytics] main [data-tone="4"]:has(> .kpi-number) { --tone: #A8452F; --tone-ink: #FFFFFF; }
-html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] {
-  background-color: var(--tone) !important; border-color: color-mix(in srgb, var(--tone) 88%, #0A0A0A) !important; border-radius: 28px !important;
-  --muted-foreground: #404040; --color-slate-400: #404040; --color-slate-500: #404040; --color-gray-400: #404040; --color-gray-500: #404040;
-  --border: color-mix(in srgb, var(--tone) 84%, #0A0A0A); --muted: #FFFFFF; --portal-primary-color: #0A0A0A !important;
-}
-html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:hover { background-color: var(--tone) !important; }
-html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:has(> .kpi-number) > :is(p, .kpi-number):not(#welcome-hero-banner *) { color: var(--tone-ink, #0A0A0A) !important; }
-html[data-analytics] main .ab-root [data-tone] [class*="bg-muted/40"] { background-color: rgb(255 255 255 / .82); }
-html[data-analytics] main [data-tone].dash-card, html[data-analytics] main [data-tone].dash-card * { --fg2: #404040 !important; --fg3: #4A4A4A !important; }
-html[data-analytics] main .ab-root [data-tone] .text-emerald-600 { color: #065F46; }
-html[data-analytics] main .ab-root [data-tone] .text-rose-600 { color: #9F1239; }
-html[data-analytics][data-ui-theme] main [data-tone] :is([class*="text-red-"], [class*="text-rose-"], [class*="text-orange-"]):not([class*="bg-"], .ab-root *) { color: #9F1239 !important; }
+/* ── Dashboard: content cards stay white. Figure cards and link tiles (numbered by CardTones) are solid pigments. ── */
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-dash-card]:not(#welcome-hero-banner *) { border-radius: 28px !important; }
+html[data-analytics] main [data-tone="1"] { --tone: #1F4F3F; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="2"] { --tone: #E0AC4B; --tone-ink: #0A0A0A; }
+html[data-analytics] main [data-tone="3"] { --tone: #24405E; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="4"] { --tone: #A8452F; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="5"] { --tone: #2A6A70; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="6"] { --tone: #6B3348; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="7"] { --tone: #5F6430; --tone-ink: #FFFFFF; }
+html[data-analytics] main [data-tone="8"] { --tone: #30363C; --tone-ink: #FFFFFF; }
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *) { background-color: var(--tone) !important; border-color: transparent !important; border-radius: 28px !important; }
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *), html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] *:not(#welcome-hero-banner *) { color: var(--tone-ink) !important; border-color: color-mix(in srgb, var(--tone-ink) 22%, transparent) !important; }
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *) { background-color: color-mix(in srgb, var(--tone-ink) 14%, transparent) !important; border-radius: 12px; }
+html[data-analytics] main [data-dash-card].dash-card, html[data-analytics] main [data-dash-card].dash-card * { --fg2: #404040 !important; --fg3: #4A4A4A !important; }
 
 /* ── Tables: the component's own table, no header band, hairline rows ── */
 @layer base {
