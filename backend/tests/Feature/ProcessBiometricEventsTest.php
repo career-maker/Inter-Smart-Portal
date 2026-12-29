@@ -96,6 +96,22 @@ class ProcessBiometricEventsTest extends TestCase
         $this->artisan('biometric:process')->assertExitCode(0);
     }
 
+    public function test_earlier_punches_are_linked_once_the_employee_code_exists()
+    {
+        $in = $this->makeEvent('E325', '2026-12-28 09:22:00', 'in');
+        $this->makeEvent('E325', '2026-12-28 18:30:00', 'out');
+        $other = $this->makeEvent('E999', '2026-12-28 09:00:00', 'in');
+        $this->artisan('biometric:process')->assertExitCode(0);
+        $this->assertSame('unmatched_employee', $in->fresh()->error_reason);
+
+        $user = User::factory()->create(['employee_code' => 'E325']); // as the CSV import does: no processing of its own
+        $this->artisan('biometric:process')->assertExitCode(0);
+
+        $this->assertSame([$user->id, 'processed'], [$in->fresh()->user_id, $in->fresh()->processing_status]);
+        $this->assertNotNull(Attendance::where('user_id', $user->id)->where('date', '2026-12-28')->first()?->check_out_time);
+        $this->assertNull($other->fresh()->user_id);
+    }
+
     public function test_automatic_mode_with_no_pending_events_exits_cleanly()
     {
         $mock = Mockery::mock(BiometricProcessorService::class);

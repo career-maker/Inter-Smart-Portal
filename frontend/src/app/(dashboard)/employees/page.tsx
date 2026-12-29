@@ -202,8 +202,12 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm transition-colors"
               />
             </div>
-            <SelectCompat aria-label="Sort employees" value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:w-48">
-              {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            <SelectCompat aria-label="Sort employees" value={sort} onChange={(e) => { const v = e.target.value; if (v.startsWith("show:")) setStatus(v.slice(5) as typeof status); else setSort(v); }} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:w-64">
+              {SORTS.map(([value, label]) => <option key={value} value={value}>{status ? `${status}: ${label}` : label}</option>)}
+              {/* picking one of these changes who is listed; the order stays */}
+              {seesFormerStaff && ([["", "All employees"], ["Disabled", "Disabled employees"], ["Resigned", "Resigned employees"]] as const)
+                .filter(([value]) => value !== status)
+                .map(([value, label]) => <option key={label} value={`show:${value}`}>{label}</option>)}
             </SelectCompat>
           </div>
         </CardContent>

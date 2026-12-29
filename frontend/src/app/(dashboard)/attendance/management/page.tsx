@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { DayFilter, type DayChoice } from "@/components/attendance/DayFilter";
+import { dayGroup, dayLabel, type DayGroup, type DayRow } from "@/lib/dayStatus";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -100,6 +102,18 @@ interface AttendanceDetails {
   orphan_event_ids: number[];
 }
 
+const PILL: Record<string, string> = {
+  Present: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  Late: "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  WFH: "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300",
+  "Day off": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
+  Upcoming: "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
+};
+
+function DayStatusPill({ label }: { label: string }) {
+  return <span className={`inline-flex whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${PILL[label] ?? "bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"}`}>{label}</span>;
+}
+
 export default function AttendanceManagementPage() {
   const router = useRouter();
   const { user } = useAuthStore();
@@ -143,7 +157,9 @@ export default function AttendanceManagementPage() {
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const [wfhToday, setWfhToday] = useState<Record<number, string | null | undefined>>({});
+  // today by person, from the attendance summary; null until it has loaded
+  const [today, setToday] = useState<Record<number, DayRow> | null>(null);
+  const [dayFilter, setDayFilter] = useState<DayChoice>("all");
 
   // Fast single-request employee loading
   useEffect(() => {
@@ -162,15 +178,15 @@ export default function AttendanceManagementPage() {
       }
     };
     fetchAllEmployees();
-    // who works from home today; the table still works without it
-    const today = format(new Date(), "yyyy-MM-dd");
-    api.get(`/reports/attendance-summary`, { params: { start_date: today, end_date: today } })
-      .then((res) => setWfhToday(Object.fromEntries((res.data?.data || []).map((e: any) => [e.id, e.daily_status?.[0]?.wfh_type]))))
-      .catch((err) => console.error("Failed to load today's WFH list:", err));
+    // who is present, at home or absent today; the table still works without it
+    const date = format(new Date(), "yyyy-MM-dd");
+    api.get(`/reports/attendance-summary`, { params: { start_date: date, end_date: date } })
+      .then((res) => setToday(Object.fromEntries((res.data?.data || []).filter((e: any) => e.daily_status?.[0]).map((e: any) => [e.id, e.daily_status[0]]))))
+      .catch((err) => console.error("Failed to load today's attendance:", err));
   }, []);
 
   // Filter employees based on search
-  const filteredEmployees = employees.filter((emp) => {
+  const foundEmployees = employees.filter((emp) => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return true;
     const fullName = `${emp.first_name || ""} ${emp.last_name || ""}`.toLowerCase();
@@ -184,6 +200,10 @@ export default function AttendanceManagementPage() {
       teamName.includes(query)
     );
   });
+
+  // people without a row (disabled or resigned accounts) have no day to filter on
+  const groupToday = (emp: Employee): DayGroup => (today?.[emp.id] ? dayGroup(today[emp.id]) : "other");
+  const filteredEmployees = dayFilter === "all" || !today ? foundEmployees : foundEmployees.filter((emp) => groupToday(emp) === dayFilter);
 
   // Handle clicking an employee row in the directory table
   const handleEmployeeClick = (emp: Employee) => {
@@ -283,18 +303,8 @@ export default function AttendanceManagementPage() {
             ? {
                 first_in: dayData.check_in,
                 last_out: dayData.check_out,
-                status_label:
-                  dayData.status === "P"
-                    ? dayData.is_late
-                      ? "Late"
-                      : "Present"
-                    : dayData.status === "A"
-                    ? "Absent"
-                    : dayData.status === "U"
-                    ? "Upcoming"
-                    : dayData.status === "W"
-                    ? "WFH"
-                    : "Leave",
+                status_label: dayLabel(dayData),
+                group: dayGroup(dayData),
                 total_working_minutes: dayData.total_working_minutes,
                 wfh_type: dayData.wfh_type,
                 is_manual: dayData.is_manual,
@@ -305,6 +315,7 @@ export default function AttendanceManagementPage() {
 
       setAllEmployeesDateData(transformedData);
       setSelectedDate(date);
+      if (viewMode !== "dateAllEmployees") setDayFilter("all");
       setViewMode("dateAllEmployees");
     } catch (err: any) {
       console.error("Failed to load attendance data:", err);
@@ -331,7 +342,7 @@ export default function AttendanceManagementPage() {
       "WFH",
       "Entry",
     ];
-    const rows = allEmployeesDateData.map((emp) => {
+    const rows = sortedEmployeesData().map((emp) => {
       const attendance = emp.attendance || {};
       return [
         `${emp.first_name} ${emp.last_name}`,
@@ -398,9 +409,10 @@ export default function AttendanceManagementPage() {
   };
 
   const sortedEmployeesData = () => {
-    if (!sortColumn) return allEmployeesDateData;
+    const listed = dayFilter === "all" ? allEmployeesDateData : allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "absent") === dayFilter);
+    if (!sortColumn) return listed;
 
-    const sorted = [...allEmployeesDateData].sort((a, b) => {
+    const sorted = [...listed].sort((a, b) => {
       let aVal: any;
       let bVal: any;
 
@@ -600,6 +612,12 @@ export default function AttendanceManagementPage() {
                   className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00806E]/40 dark:focus:ring-purple-400/40 transition"
                 />
               </div>
+              {today && (
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="text-sm font-medium text-slate-600 dark:text-slate-300">Today</span>
+                  <DayFilter label="Filter by attendance" value={dayFilter} onChange={setDayFilter} groups={foundEmployees.map(groupToday)} />
+                </div>
+              )}
             </div>
 
             {/* Employee Table */}
@@ -617,7 +635,7 @@ export default function AttendanceManagementPage() {
                   No employees found
                 </p>
                 <p className="text-xs text-slate-400 mt-1">
-                  Try adjusting your search keyword
+                  {dayFilter === "all" ? "Try adjusting your search keyword" : "Nobody in this list today. Choose All to see everyone."}
                 </p>
               </div>
             ) : (
@@ -636,6 +654,9 @@ export default function AttendanceManagementPage() {
                       </th>
                       <th className="text-left py-3.5 px-4 font-semibold text-slate-600 dark:text-slate-300">
                         Team
+                      </th>
+                      <th className="text-left py-3.5 px-4 font-semibold text-slate-600 dark:text-slate-300">
+                        Today
                       </th>
                       <th className="text-right py-3.5 px-5 font-semibold text-slate-600 dark:text-slate-300">
                         Action
@@ -659,14 +680,14 @@ export default function AttendanceManagementPage() {
                               className="w-9 h-9 rounded-full shrink-0 border border-slate-200 dark:border-slate-700"
                             />
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2" title={wfhToday[emp.id] ? "Working from home today" : undefined}>
+                              <div className="flex items-center gap-2" title={today?.[emp.id]?.wfh_type ? "Working from home today" : undefined}>
                                 <RoyalName
                                   name={`${emp.first_name} ${emp.last_name}`}
                                   userId={emp.id}
                                   employeeCode={emp.employee_code}
                                   className="font-semibold text-slate-900 dark:text-white truncate block text-sm"
                                 />
-                                <WfhBadge type={wfhToday[emp.id]} />
+                                <WfhBadge type={today?.[emp.id]?.wfh_type} />
                               </div>
                               <p className="text-xs text-slate-400 truncate">
                                 {emp.email || "No email"}
@@ -686,6 +707,9 @@ export default function AttendanceManagementPage() {
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/40">
                             {emp.team?.name || "General"}
                           </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {today?.[emp.id] ? <DayStatusPill label={dayLabel(today[emp.id])} /> : <span className="text-slate-500 dark:text-slate-400">—</span>}
                         </td>
                         <td className="py-3.5 px-5 text-right">
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#00806E] dark:text-purple-400 group-hover:translate-x-0.5 transition-transform">
@@ -1133,6 +1157,7 @@ export default function AttendanceManagementPage() {
                 <Button
                   onClick={() => {
                     setViewMode("directory");
+                    setDayFilter("all");
                     setAllEmployeesDateData([]);
                   }}
                   variant="outline"
@@ -1176,7 +1201,7 @@ export default function AttendanceManagementPage() {
                     Absent
                   </p>
                   <p className="text-2xl font-semibold text-rose-700 dark:text-rose-300 mt-1">
-                    {allEmployeesDateData.filter((emp) => !emp.attendance?.first_in).length}
+                    {allEmployeesDateData.filter((emp) => (emp.attendance?.group ?? "absent") === "absent").length}
                   </p>
                 </div>
                 <div className="bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-800/40 rounded-xl p-4 text-center shadow-sm">
@@ -1196,6 +1221,8 @@ export default function AttendanceManagementPage() {
                 </div>
               </div>
 
+              <DayFilter label="Filter by attendance" value={dayFilter} onChange={setDayFilter} groups={allEmployeesDateData.map((emp) => emp.attendance?.group ?? "absent")} />
+
               {/* Table */}
               <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
@@ -1213,6 +1240,9 @@ export default function AttendanceManagementPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {sortedEmployeesData().length === 0 && (
+                        <tr><td colSpan={8} className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Nobody in this list on this date. Choose All to see everyone.</td></tr>
+                      )}
                       {sortedEmployeesData().map((emp) => {
                         const attendance = emp.attendance || {};
                         return (
@@ -1275,19 +1305,7 @@ export default function AttendanceManagementPage() {
                             <td className="py-3.5 px-4 text-center">
                               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                               <WfhBadge type={attendance.wfh_type} />
-                              {!(attendance.wfh_type && attendance.status_label === "WFH") && <span
-                                className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                  attendance.status_label === "Present"
-                                    ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-                                    : attendance.status_label === "Late"
-                                    ? "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
-                                    : attendance.status_label === "WFH"
-                                    ? "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                                    : "bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-                                }`}
-                              >
-                                {attendance.status_label || "Absent"}
-                              </span>}
+                              {!(attendance.wfh_type && attendance.status_label === "WFH") && <DayStatusPill label={attendance.status_label || "Absent"} />}
                               </span>
                             </td>
                           </tr>

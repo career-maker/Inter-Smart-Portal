@@ -42,6 +42,17 @@ class ProcessBiometricEvents extends Command
 
             return self::SUCCESS;
         } else {
+            // Punches that came in before the person was added (CSV import, a code typed later): link them as soon as the code exists.
+            \App\Models\BiometricEvent::whereNull('user_id')
+                ->where('processing_status', 'error')
+                ->whereIn('employee_code', \App\Models\User::whereNotNull('employee_code')->select('employee_code'))
+                ->distinct()
+                ->pluck('employee_code')
+                ->each(function ($code) use ($processor) {
+                    $results = $processor->recoverOrphanedEventsForEmployeeCode((string) $code);
+                    $this->info("Linked earlier punches of code {$code}: {$results['processed']} processed, {$results['errors']} errors");
+                });
+
             // Automatic bounded processing mode - drain pending queue in safe chunks
             $totalProcessed = 0;
             $totalErrors    = 0;
