@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestedAt } from "@/components/ui/RequestedAt";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect } from "react";
@@ -549,17 +550,18 @@ export default function WfhPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] table-fixed text-sm text-left">
+              <table className="w-full min-w-[1100px] table-fixed text-sm text-left">
                 <colgroup>
                   {isApprover && activeView !== "my" && (
-                    <col className="w-[20%]" />
+                    <col className="w-[16%]" />
                   )}
-                  <col className="w-[14%]" />
-                  <col className="w-[18%]" />
-                  <col className="w-[8%]" />
+                  <col className="w-[9%]" />
+                  <col className="w-[15%]" />
+                  {isApprover && activeView !== "my" && <col className="w-[10%]" />}
+                  <col className="w-[6%]" />
                   <col className="" /> {/* Reason */}
-                  <col className="w-[14%]" />
-                  <col className="w-[18%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[21%]" />
                 </colgroup>
                 <thead className="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
                   <tr>
@@ -568,6 +570,7 @@ export default function WfhPage() {
                     )}
                     <th className="px-3 py-3 font-semibold">Type</th>
                     <th className="px-3 py-3 font-semibold">Duration</th>
+                    {isApprover && activeView !== "my" && <th className="px-3 py-3 font-semibold">Requested</th>}
                     <th className="px-3 py-3 font-semibold text-center">Days</th>
                     <th className="px-3 py-3 font-semibold">Reason</th>
                     <th className="px-3 py-3 font-semibold">Status</th>
@@ -593,7 +596,7 @@ export default function WfhPage() {
                                 name={`${req.user?.first_name} ${req.user?.last_name || ""}`.trim()}
                                 userId={req.user_id || req.user?.id}
                                 employeeCode={req.user?.employee_code}
-                                className="w-7 h-7 rounded-full text-xs font-semibold bg-amber-600 text-white shrink-0"
+                                className="w-7 h-7 rounded-full text-xs font-semibold text-white shrink-0"
                               />
                               <div className="min-w-0 truncate">
                                 <h3 className="font-semibold text-[12px] text-slate-900 dark:text-white leading-tight truncate">
@@ -623,6 +626,10 @@ export default function WfhPage() {
                             {!singleDay && req.end_date && <span> → {fmtDate(req.end_date)}</span>}
                           </div>
                         </td>
+
+                        {isApprover && activeView !== "my" && (
+                          <td className="px-3 py-3 align-middle"><RequestedAt value={req.created_at} /></td>
+                        )}
 
                         <td className="px-3 py-3 align-middle text-center font-semibold text-slate-900 dark:text-white text-xs">
                           {calcWfhDays(req)}

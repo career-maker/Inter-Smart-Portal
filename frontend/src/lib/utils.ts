@@ -20,3 +20,11 @@ export function getStorageUrl(path: string) {
   const cleanPath = path.startsWith('/') ? path.slice(1) : path;
   return `${baseUrl}/storage/${cleanPath}${query}`;
 }
+
+/** Black or white, whichever reads better on this hex colour. */
+export function readableOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? "#000000" : "#ffffff";
+}

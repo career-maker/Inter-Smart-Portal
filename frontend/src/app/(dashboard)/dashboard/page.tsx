@@ -48,6 +48,7 @@ import { format, parseISO } from "date-fns";
 import { DotLottiePlayer } from "@dotlottie/react-player";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
+import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -1600,6 +1601,8 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
 
       </div>
       )}
+
+      {customizationSettings?.ui_theme === "analytics-bento" && <AttendanceAnalytics />}
 
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">

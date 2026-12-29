@@ -267,6 +267,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Dashboard Data
     Route::get('dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+    Route::middleware('role:Super Admin')->get('dashboard/analytics', \App\Http\Controllers\Api\DashboardAnalyticsController::class);
 
     Route::get('features', [\App\Http\Controllers\Api\FeatureController::class, 'index']);
     Route::get('menu-layout', [\App\Http\Controllers\Api\MenuLayoutController::class, 'show']);

@@ -1,6 +1,6 @@
 import api from "./api";
 
-export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
+export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "analytics-bento" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
 
 export interface CustomizationSettings {
   id?: number;
@@ -90,7 +90,61 @@ export const DEFAULT_CUSTOMIZATION_SETTINGS: CustomizationSettings = {
   extra_colors: null,
 };
 
+/** The Register theme's own colours. */
+export const ARMY_BLUE_COLORS = {
+  sidebar_bg_color: "#1B2D4A",
+  sidebar_hover_color: "#243B5E",
+  sidebar_active_color: "#34527F",
+  header_bg_color: "#1B2D4A",
+  primary_color: "#24406B",
+  hover_color: "#1A3157",
+  active_color: "#24406B",
+  dark_text_color: "#151D29",
+  light_bg_color: "#F3F5F8",
+  card_bg_color: "#FFFFFF",
+  border_color: "#D5DBE4",
+  header_text_color: "#FFFFFF",
+  sub_header_active_color: "#24406B",
+  secondary_text_color: "#424E61",
+  muted_text_color: "#5B6677",
+};
+
+/** The Analytics Bento theme's own colours: white menu and header, near-black actions. */
+export const ANALYTICS_COLORS: typeof ARMY_BLUE_COLORS = {
+  sidebar_bg_color: "#FFFFFF",
+  sidebar_hover_color: "#F5F5F5",
+  sidebar_active_color: "#F0F0F0",
+  header_bg_color: "#FFFFFF",
+  primary_color: "#0A0A0A",
+  hover_color: "#262626",
+  active_color: "#0A0A0A",
+  dark_text_color: "#0A0A0A",
+  light_bg_color: "#FAFAFA",
+  card_bg_color: "#FFFFFF",
+  border_color: "#E5E5E5",
+  header_text_color: "#0A0A0A",
+  sub_header_active_color: "#0A0A0A",
+  secondary_text_color: "#404040",
+  muted_text_color: "#6B6B6B",
+};
+
+/** Themes that come with their own colours; picking one applies them, and every colour can still be changed. */
+export const THEME_COLORS: Partial<Record<UiTheme, typeof ARMY_BLUE_COLORS>> = {
+  register: ARMY_BLUE_COLORS,
+  "analytics-bento": ANALYTICS_COLORS,
+};
+
+/** The portal's original colours. While these are still saved, a theme with colours of its own shows those instead. */
+const usesOriginalColors = (s: CustomizationSettings) =>
+  [s.header_bg_color, s.sidebar_bg_color, s.primary_color].join().toUpperCase() === "#252525,#1C1C1C,#00BDA1";
+
 export function normalizeCustomizationSettings(raw?: any): CustomizationSettings {
+  const settings = readCustomizationSettings(raw);
+  const own = settings.ui_theme && THEME_COLORS[settings.ui_theme];
+  return own && usesOriginalColors(settings) ? { ...settings, ...own } : settings;
+}
+
+function readCustomizationSettings(raw?: any): CustomizationSettings {
   if (!raw || typeof raw !== "object") {
     return { ...DEFAULT_CUSTOMIZATION_SETTINGS };
   }

@@ -119,10 +119,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register", "analytics-bento"].includes(customizationSettings?.ui_theme || "recent");
   const isVault = !isDark && customizationSettings?.ui_theme === "media-vault";
   // icon on every entry, menu open until the person collapses it
-  const wideMenu = isVault || (!isDark && customizationSettings?.ui_theme === "register");
+  const wideMenu = isVault || (!isDark && ["register", "analytics-bento"].includes(customizationSettings?.ui_theme || ""));
   const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();

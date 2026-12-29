@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestedAt } from "@/components/ui/RequestedAt";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -807,16 +808,17 @@ export default function ApprovalsPage() {
         </div>
       ) : tab === "leaves" ? (
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden overflow-x-auto">
-          <table className="w-full min-w-[1000px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
+          <table className="w-full min-w-[1100px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
             <colgroup>
               <col className="w-[16%]" />
+              <col className="w-[11%]" />
+              <col className="w-[13%]" />
+              <col className="w-[10%]" />
+              <col className="w-[6%]" />
+              <col className="w-[13%]" />
               <col className="w-[12%]" />
-              <col className="w-[14%]" />
-              <col className="w-[8%]" />
-              <col className="w-[14%]" />
-              <col className="w-[14%]" />
               {showActions && (
-                <col className="w-[22%]" />
+                <col className="w-[19%]" />
               )}
             </colgroup>
             <thead>
@@ -824,6 +826,7 @@ export default function ApprovalsPage() {
                 <th className="py-2.5 px-3 border-r border-slate-200/80 dark:border-slate-800">Employee</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Type</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Duration</th>
+                <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Requested</th>
                 <th className="py-2.5 px-2 text-center border-r border-slate-200/80 dark:border-slate-800">Days</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Reason</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Status</th>
@@ -835,7 +838,7 @@ export default function ApprovalsPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {displayLeaves.length === 0 ? (
                 <tr>
-                  <td colSpan={showActions ? 7 : 6} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs italic">
+                  <td colSpan={showActions ? 8 : 7} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs italic">
                     No {statusFilter === "All" ? "" : statusFilter.toLowerCase()} leave requests found.
                   </td>
                 </tr>
@@ -850,7 +853,7 @@ export default function ApprovalsPage() {
                           name={`${req.user?.first_name} ${req.user?.last_name || ""}`.trim()}
                           userId={req.user_id || req.user?.id}
                           employeeCode={req.user?.employee_code}
-                          className="w-7 h-7 rounded-full text-xs font-semibold bg-amber-600 text-white shrink-0"
+                          className="w-7 h-7 rounded-full text-xs font-semibold text-white shrink-0"
                         />
                         <div className="min-w-0 truncate">
                           <h3 className="font-semibold text-[12px] text-slate-900 dark:text-white leading-tight truncate">
@@ -884,6 +887,11 @@ export default function ApprovalsPage() {
                       {req.end_date && req.end_date !== req.start_date && (
                         <span className="text-slate-500 dark:text-slate-400"> - {fmtDate(req.end_date)}</span>
                       )}
+                    </td>
+
+                    {/* When the request was sent */}
+                    <td className="py-2.5 px-2.5 align-middle border-r border-slate-100 dark:border-slate-800/60">
+                      <RequestedAt value={req.created_at} />
                     </td>
 
                     {/* Column 4: Days */}
@@ -1036,16 +1044,17 @@ export default function ApprovalsPage() {
       ) : (
         /* ── WFH Table with ZERO Horizontal Scroll ── */
         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden overflow-x-auto">
-          <table className="w-full min-w-[1000px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
+          <table className="w-full min-w-[1100px] table-fixed text-left border-collapse text-[12px] leading-[16px]">
             <colgroup>
               <col className="w-[16%]" />
-              <col className="w-[12%]" />
-              <col className="w-[14%]" />
+              <col className="w-[11%]" />
+              <col className="w-[13%]" />
               <col className="w-[10%]" />
-              <col className="w-[14%]" />
+              <col className="w-[9%]" />
               <col className="w-[12%]" />
+              <col className="w-[10%]" />
               {showActions && (
-                <col className="w-[22%]" />
+                <col className="w-[19%]" />
               )}
             </colgroup>
             <thead>
@@ -1053,6 +1062,7 @@ export default function ApprovalsPage() {
                 <th className="py-2.5 px-3 border-r border-slate-200/80 dark:border-slate-800">Employee</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Type</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Duration</th>
+                <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Requested</th>
                 <th className="py-2.5 px-2 text-center border-r border-slate-200/80 dark:border-slate-800">TL Status</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-200/80 dark:border-slate-800">Reason</th>
                 <th className="py-2.5 px-2 border-r border-slate-200/80 dark:border-slate-800">Status</th>
@@ -1064,7 +1074,7 @@ export default function ApprovalsPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {displayWfh.length === 0 ? (
                 <tr>
-                  <td colSpan={showActions ? 7 : 6} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs italic">
+                  <td colSpan={showActions ? 8 : 7} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs italic">
                     No {statusFilter === "All" ? "" : statusFilter.toLowerCase()} WFH requests found.
                   </td>
                 </tr>
@@ -1079,7 +1089,7 @@ export default function ApprovalsPage() {
                           name={`${req.user?.first_name} ${req.user?.last_name || ""}`.trim()}
                           userId={req.user_id || req.user?.id}
                           employeeCode={req.user?.employee_code}
-                          className="w-7 h-7 rounded-full text-xs font-semibold bg-indigo-600 text-white shrink-0"
+                          className="w-7 h-7 rounded-full text-xs font-semibold text-white shrink-0"
                         />
                         <div className="min-w-0 truncate">
                           <h3 className="font-semibold text-[12px] text-slate-900 dark:text-white leading-tight truncate">
@@ -1114,6 +1124,11 @@ export default function ApprovalsPage() {
                       <span className="ml-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
                         ({calcWfhDays(req)} {Number(calcWfhDays(req)) === 1 ? "day" : "days"})
                       </span>
+                    </td>
+
+                    {/* When the request was sent */}
+                    <td className="py-2.5 px-2.5 align-middle border-r border-slate-100 dark:border-slate-800/60">
+                      <RequestedAt value={req.created_at} />
                     </td>
 
                     {/* TL Status */}

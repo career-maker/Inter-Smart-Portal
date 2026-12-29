@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestedAt } from "@/components/ui/RequestedAt";
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useMemo } from "react";
@@ -787,17 +788,18 @@ export default function LeavesPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] table-fixed text-sm text-left">
+            <table className="w-full min-w-[1100px] table-fixed text-sm text-left">
               <colgroup>
                 {(user?.role === "Super Admin" || user?.role === "Team Lead") && (
-                  <col className="w-[18%]" />
+                  <col className="w-[14%]" />
                 )}
-                <col className="w-[12%]" />
-                <col className="w-[18%]" />
+                <col className="w-[11%]" />
+                <col className="w-[17%]" />
+                {(user?.role === "Super Admin" || user?.role === "Team Lead") && <col className="w-[10%]" />}
                 <col className="w-[8%]" />
                 <col className="" /> {/* Reason absorbs remaining */}
-                <col className="w-[14%]" />
-                <col className="w-[14%]" />
+                <col className="w-[12%]" />
+                <col className="w-[13%]" />
               </colgroup>
               <thead className="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
                 <tr>
@@ -806,6 +808,7 @@ export default function LeavesPage() {
                   )}
                   <th className="px-3 py-3 font-semibold">Type</th>
                   <th className="px-3 py-3 font-semibold">Duration</th>
+                  {(user?.role === "Super Admin" || user?.role === "Team Lead") && <th className="px-3 py-3 font-semibold">Requested</th>}
                   <th className="px-3 py-3 font-semibold">Days</th>
                   <th className="px-3 py-3 font-semibold">Reason</th>
                   <th className="px-3 py-3 font-semibold">Status</th>
@@ -829,6 +832,9 @@ export default function LeavesPage() {
                         {new Date(req.start_date).toLocaleDateString()} — {new Date(req.end_date).toLocaleDateString()}
                       </div>
                     </td>
+                    {(user?.role === "Super Admin" || user?.role === "Team Lead") && (
+                      <td className="px-3 py-3"><RequestedAt value={req.created_at} /></td>
+                    )}
                     <td className="px-3 py-3 text-slate-700 dark:text-slate-300 font-semibold">
                       {req.days_taken ?? req.actual_leave_days ?? "—"} Day(s)
                     </td>

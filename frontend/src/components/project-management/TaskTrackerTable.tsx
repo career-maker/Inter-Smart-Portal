@@ -1,6 +1,7 @@
 "use client";
 
 import { PriorityLegend, TaskPrioritySelect, TaskStatusSelect } from "@/components/project-management/priorityPalette";
+import { readableOn } from "@/lib/utils";
 import React, { useState, useMemo, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
 import api from "@/services/api";
@@ -159,14 +160,6 @@ function useColWidths(tableKey: string) {
   const setWidth = (key: string, w: number) => setWidths((cur) => { const next = { ...cur, [key]: w }; save(next); return next; });
   const resetWidth = (key: string) => setWidths((cur) => { const next = { ...cur }; delete next[key]; save(next); return next; });
   return { widths, setWidth, resetWidth };
-}
-
-/** Black or white, whichever has the higher contrast ratio on the chosen background. */
-function readableOn(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? "#000000" : "#ffffff";
 }
 
 /** Highlighted one-line update. Short text sits still; long text scrolls as a marquee inside its box (pauses on hover), so the column never grows. */

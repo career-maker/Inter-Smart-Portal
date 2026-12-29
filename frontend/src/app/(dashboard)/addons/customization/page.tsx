@@ -41,7 +41,10 @@ import { useAuthStore } from "@/store/auth";
 import AccessSettingsCard from "@/components/settings/AccessSettingsCard";
 import ModuleSwitchesCard from "@/components/settings/ModuleSwitchesCard";
 import { useCustomization } from "@/context/CustomizationContext";
-import { CustomizationSettings, DEFAULT_CUSTOMIZATION_SETTINGS, customizationApi, resolveCustomizationAssetUrl } from "@/services/customization";
+import { CustomizationSettings, DEFAULT_CUSTOMIZATION_SETTINGS, customizationApi, resolveCustomizationAssetUrl,
+  ARMY_BLUE_COLORS,
+  THEME_COLORS,
+} from "@/services/customization";
 import { formatFriendlyErrorMessage } from "@/lib/errorUtils";
 
 const AVAILABLE_FONTS = [
@@ -166,7 +169,18 @@ export interface PalettePreset {
   };
 }
 
+/** The Register theme's own colours, also offered as a preset. */
+const ARMY_BLUE: PalettePreset = {
+  id: "army_blue",
+  name: "Army Blue",
+  tagline: "Deep army blue menu and header with matching blue actions",
+  category: "corporate",
+  previewColors: ["#1B2D4A", "#24406B", "#34527F", "#DCE4F0", "#F3F5F8"],
+  settings: ARMY_BLUE_COLORS,
+};
+
 export const PALETTE_PRESETS: PalettePreset[] = [
+  ARMY_BLUE,
   {
     id: "graphite",
     name: "Graphite",
@@ -646,7 +660,8 @@ const THEME_OPTIONS: { id: NonNullable<CustomizationSettings["ui_theme"]>; label
   { id: "bento-dark", label: "Bento Dark", desc: "Near-black page, graphite bento tiles, lime and lilac accents, Geist type", bg: "#0A0A0A", card: { background: "#1F1F1F", border: "1px solid rgba(255,255,255,.1)", borderRadius: "22px" } },
   { id: "desktop-os", label: "Desktop OS", desc: "Windows-style desktop: wallpaper behind, frosted grey shell, window cards, right-click desktop menu", bg: "linear-gradient(135deg,#dbe8ff,#a9bfe6)", card: { background: "#fafafb", border: "1px solid rgba(0,0,0,.09)", borderRadius: "8px", boxShadow: "0 8px 24px -8px rgba(0,0,0,.3)" } },
   { id: "media-vault", label: "Media Vault", desc: "Open Sans type, sky blue accent, pill controls, white rounded panel on a pale grey shell", bg: "#F7F8F8", card: { background: "#fff", border: "1px solid #E1EAEF", borderRadius: "16px" } },
-  { id: "register", label: "Register", desc: "Attendance-register look: deep green shell, folder tabs, ruled and numbered tables, square people tiles, large figures", bg: "linear-gradient(#063F37 45%,#F3F5F4 45%)", card: { background: "#fff", border: "1px solid #15211E", borderRadius: "8px" } },
+  { id: "register", label: "Register", desc: "Attendance-register look: army blue shell, folder tabs, ruled and numbered tables, square people tiles, large figures", bg: "linear-gradient(#1B2D4A 45%,#F3F5F8 45%)", card: { background: "#fff", border: "1px solid #15211E", borderRadius: "8px" } },
+  { id: "analytics-bento", label: "Analytics Bento", desc: "White rounded cards, Geist type with mono figures, live attendance charts on the admin dashboard", bg: "linear-gradient(90deg,#3BF08C 40%,#FFB800 40% 70%,#3c2cff 70%)", card: { background: "#fff", border: "1px solid #E5E5E5", borderRadius: "14px" } },
   { id: "jira", label: "Jira style", desc: "Atlassian blue, compact tables, Jira-style kanban board", bg: "#F7F8F9", card: { background: "#fff", border: "1px solid #DCDFE4", borderRadius: "3px", boxShadow: "0 1px 1px rgba(9,30,66,.25)" } },
   { id: "classic", label: "Classic", desc: "Original flat portal look", bg: "#F5F7FC", card: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: "6px" } },
   { id: "glass", label: "Glassmorphism", desc: "Frosted translucent cards, soft aurora", bg: "linear-gradient(135deg,#bfe3e8,#c9d8f5)", card: { background: "rgba(255,255,255,.6)", border: "1px solid rgba(255,255,255,.8)", borderRadius: "14px", boxShadow: "0 6px 16px -6px rgba(18,52,77,.25)" } },
@@ -2446,7 +2461,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => handleFieldChange("ui_theme", opt.id)}
+                      onClick={() => { handleFieldChange("ui_theme", opt.id); const own = THEME_COLORS[opt.id]; if (own && !isSelected) applyPalettePreset({ id: opt.id, name: opt.label, tagline: "", category: "corporate", previewColors: [], settings: own }); }}
                       aria-pressed={isSelected}
                       className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                         isSelected
