@@ -341,8 +341,8 @@ export default function HubstaffAnalyticsPage() {
 
     if (activeTab === "projects") {
       csvContent += dateMode === "range"
-        ? "Sl. No,Date,Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n"
-        : "Sl. No,Project Name,Tracked Time (Hours),Tracked Time,Avg Activity %,Members Count\n";
+        ? "Sl. No,Date,Project Name,Hubstaff Time (Hours),Hubstaff Time,Avg Activity %,Members Count\n"
+        : "Sl. No,Project Name,Hubstaff Time (Hours),Hubstaff Time,Avg Activity %,Members Count\n";
       filteredProjects.forEach((p: any, i: number) => {
         const hours = (p.tracked_seconds / 3600).toFixed(2);
         if (dateMode === "range") {
@@ -353,8 +353,8 @@ export default function HubstaffAnalyticsPage() {
       });
     } else {
       csvContent += dateMode === "range"
-        ? "Sl. No,Date,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n"
-        : "Sl. No,Employee Name,Employee Code,Team,ESSL Floor Time,Tracked Time (Hours),Tracked Time,Activity %,Activity Level,Projects Count\n";
+        ? "Sl. No,Date,Employee Name,Employee Code,Team,ESSL Floor Time,Hubstaff Time (Hours),Hubstaff Time,Activity %,Activity Level,Projects Count\n"
+        : "Sl. No,Employee Name,Employee Code,Team,ESSL Floor Time,Hubstaff Time (Hours),Hubstaff Time,Activity %,Activity Level,Projects Count\n";
       filteredUsers.forEach((u: any, i: number) => {
         const hours = (u.tracked_seconds / 3600).toFixed(2);
         if (dateMode === "range") {
@@ -829,7 +829,7 @@ export default function HubstaffAnalyticsPage() {
 
       {/* ── Summary Metric Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3.5">
-        {/* Total Tracked Time */}
+        {/* Total Hubstaff Time */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1 relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold">
             <span>Tracked Work Time</span>
@@ -1074,7 +1074,7 @@ export default function HubstaffAnalyticsPage() {
                     </th>
                     <th className="py-3 px-3 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer" onClick={() => handleSort("tracked_seconds")}>
                       <div className="flex items-center gap-1.5">
-                        <span>Tracked Time</span>
+                        <span>Hubstaff Time</span>
                         <ArrowUpDown className="w-3 h-3 text-slate-400" />
                       </div>
                     </th>
@@ -1191,7 +1191,7 @@ export default function HubstaffAnalyticsPage() {
                             )}
                           </td>
 
-                          {/* Tracked Time */}
+                          {/* Hubstaff Time */}
                           <td className="py-3 px-3 border-r border-slate-100 dark:border-slate-800/60 break-words whitespace-normal leading-tight">
                             {u.required_seconds == null ? (
                               <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
@@ -1301,7 +1301,7 @@ export default function HubstaffAnalyticsPage() {
                     </th>
                     <th className="py-3 px-4 border-r border-slate-200/80 dark:border-slate-800 cursor-pointer" onClick={() => handleSort("tracked_seconds")}>
                       <div className="flex items-center gap-1.5">
-                        <span>Tracked Time</span>
+                        <span>Hubstaff Time</span>
                         <ArrowUpDown className="w-3 h-3 text-slate-400" />
                       </div>
                     </th>
@@ -1430,7 +1430,7 @@ export default function HubstaffAnalyticsPage() {
       ) : (
         /* ── Tab 3: Trends & Visualizations ── */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Daily Tracked Time Trend */}
+          {/* Daily Hubstaff Time Trend */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1644,7 +1644,7 @@ export default function HubstaffAnalyticsPage() {
 
               <div className="grid grid-cols-2 gap-4 p-6 bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-200 dark:border-slate-800">
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <p className="text-xs font-semibold text-slate-500">Total Tracked Time</p>
+                  <p className="text-xs font-semibold text-slate-500">Total Hubstaff Time</p>
                   <p className="text-xl font-semibold text-slate-900 dark:text-white mt-0.5">{selectedProjectDetail.tracked_formatted}</p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
