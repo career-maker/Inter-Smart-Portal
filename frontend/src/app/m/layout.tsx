@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, MessageCircle, LogOut } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
+import { revokeLogin } from "@/services/api";
 import { PageLoader } from "@/components/ui/PageLoader";
 
 // Mobile app shell (Android APK opens /m): feed + chat only, no portal sidebar/header.
@@ -38,7 +39,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
         <button
           type="button"
           aria-label="Log out"
-          onClick={() => { logout(); router.replace("/login"); }}
+          onClick={() => { revokeLogin(); logout(); router.replace("/login"); }}
           className="p-2 -mr-2 text-slate-500"
         >
           <LogOut className="w-5 h-5" />

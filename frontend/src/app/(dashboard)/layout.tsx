@@ -21,7 +21,7 @@ import { BookmarksDropdown } from "@/components/layout/BookmarksDropdown";
 import { CommandPalette } from "@/components/CommandPalette";
 import { DesktopContextMenu } from "@/components/layout/DesktopContextMenu";
 import { DesktopShell, DesktopTitleBar, DesktopHomeGrid, type DosItem } from "@/components/layout/DesktopShell";
-import api from "@/services/api";
+import api, { revokeLogin } from "@/services/api";
 import teamPermissionsApi from "@/services/teamPermissions";
 import Script from "next/script";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -371,6 +371,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       if (e.key === "token" || e.key === "auth-storage") {
         const currentToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
         if (!currentToken) {
+          // Already signed out: logging out again rewrites the store and sends two open tabs into an endless loop
+          if (!useAuthStore.getState().isAuthenticated) return;
           clearAuthCookie();
           logout();
           router.push("/login");
@@ -381,7 +383,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             if (res.data?.user) {
               useAuthStore.setState({ user: res.data.user, token: currentToken, isAuthenticated: true });
             }
-          }).catch(() => {
+          }).catch((err) => {
+            if (err.response?.status !== 401) return; // slow network or server restart: keep the login
             clearAuthCookie();
             logout();
             router.push("/login");
@@ -441,6 +444,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ].filter((a, i, arr) => arr.findIndex((b) => b.href === a.href && b.label === a.label) === i);
 
   const handleLogout = () => {
+    revokeLogin();
     clearAuthCookie();
     logout();
     if (typeof window !== "undefined") {
@@ -451,9 +455,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       } catch {}
     }
     router.push("/login");
-    import("@/services/api").then(({ default: api }) => {
-      api.post("/logout").catch(() => {});
-    });
   };
 
   const toggleGroup = (id: string) => {

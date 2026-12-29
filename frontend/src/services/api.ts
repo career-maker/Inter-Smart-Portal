@@ -160,5 +160,11 @@ api.interceptors.response.use(
   }
 );
 
+/** Ends this login on the server. Call it before clearing the stored login: without the token the server cannot tell which one to end. */
+export function revokeLogin() {
+  const token = localStorage.getItem('token');
+  if (token) axios.post(`${api.defaults.baseURL}/logout`, null, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }).catch(() => {});
+}
+
 export default api;
 export { apiCache };

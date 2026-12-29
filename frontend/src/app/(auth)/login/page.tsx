@@ -82,10 +82,7 @@ export default function LoginPage() {
       try {
         const response = await api.post("/login", { email, password });
         if (response.data.token) {
-          try {
-            localStorage.removeItem("token");
-            localStorage.removeItem("auth-storage");
-          } catch {}
+          // Replace the old login in one step: removing it first made other open tabs sign out and wipe the new one
           localStorage.setItem("token", response.data.token);
           localStorage.setItem("rememberDevice", rememberDevice ? "true" : "false");
           setAuthCookie(response.data.token, rememberDevice ? 30 : 0);

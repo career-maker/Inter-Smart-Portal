@@ -3,7 +3,7 @@
 import { useEffect, useState, type ElementType } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Check, Clock, FileText, LogOut, XCircle } from "lucide-react";
-import api from "@/services/api";
+import api, { revokeLogin } from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { useCustomization } from "@/context/CustomizationContext";
 import { CommonSpinner } from "@/components/ui/PageLoader";
@@ -80,7 +80,7 @@ export default function CandidatePortalPage() {
   }, []);
 
   const signOut = () => {
-    api.post("/logout").catch(() => {});
+    revokeLogin();
     logout();
     router.replace("/login");
   };

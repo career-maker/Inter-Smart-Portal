@@ -167,7 +167,7 @@ export default function AttendanceManagementPage() {
       setIsLoadingEmployees(true);
       setError(null);
       try {
-        const res = await api.get(`/employees?per_page=all`);
+        const res = await api.get(`/employees?per_page=all&status=Active`);
         const list = res.data?.data || (Array.isArray(res.data) ? res.data : []);
         setEmployees(list);
       } catch (err: any) {

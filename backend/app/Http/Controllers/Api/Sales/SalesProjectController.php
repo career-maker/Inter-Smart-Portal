@@ -118,7 +118,7 @@ class SalesProjectController extends Controller
         }
 
         try {
-            $project = DB::transaction(function () use ($data, $user, $lead) {
+            $project = DB::transaction(function () use ($data, $user, $lead, $custom) {
                 $project = Project::create([
                     'name' => $data['name'], 'description' => $data['overview'] ?? null, 'status' => 'Planning',
                     'project_type' => $data['platform'], 'category' => $data['site_category'],

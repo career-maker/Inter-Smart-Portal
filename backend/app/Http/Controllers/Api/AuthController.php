@@ -69,8 +69,9 @@ class AuthController extends Controller
         
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        // Keep each person's newest 5 sessions; older tokens would otherwise pile up forever (audit M-02).
-        $keep = $user->tokens()->orderByDesc('id')->limit(5)->pluck('id');
+        // Keep each person's 5 most recently used sessions; older tokens would otherwise pile up forever (audit M-02).
+        // By last use, not by age: a session someone is working in must not be dropped for idle newer ones.
+        $keep = $user->tokens()->orderByRaw('COALESCE(last_used_at, created_at) DESC')->orderByDesc('id')->limit(5)->pluck('id');
         $user->tokens()->whereNotIn('id', $keep)->delete();
 
         return response()->json([
