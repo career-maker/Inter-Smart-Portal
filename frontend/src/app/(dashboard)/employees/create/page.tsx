@@ -38,7 +38,7 @@ export default function CreateEmployeePage() {
       </div>
 
       {/* CSV Import Section */}
-      <CSVImport onSuccess={() => router.push("/employees")} />
+      <CSVImport />
 
       {/* Divider */}
       <div className="relative my-8">
