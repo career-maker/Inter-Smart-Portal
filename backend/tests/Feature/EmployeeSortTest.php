@@ -26,6 +26,7 @@ class EmployeeSortTest extends TestCase
 
         $this->assertSame(['Bob', 'Abe', 'Zoe', 'Mia'], $names('sort=newest'));
         $this->assertSame(['Mia', 'Zoe', 'Abe', 'Bob'], $names('sort=oldest'));
+        $this->assertSame(['Zoe'], $names('sort=oldest&per_page=1&exclude_role=Super%20Admin'));
         $this->assertSame(['Zoe', 'Mia', 'Bob', 'Abe'], $names('sort=name_desc'));
         $this->assertSame(['Abe', 'Bob', 'Mia', 'Zoe'], $names('per_page=all'));
         $this->assertSame(['Bob'], $names('per_page=1&sort=newest'));

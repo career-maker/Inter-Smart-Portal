@@ -237,6 +237,10 @@ class EmployeeController extends Controller
             $query->role($request->role);
         }
 
+        if ($request->filled('exclude_role')) {
+            $query->whereDoesntHave('roles', fn ($r) => $r->where('name', $request->string('exclude_role')));
+        }
+
         // Date added = created_at; imported records share one time, so the id decides between them
         match ($request->input('sort')) {
             'newest' => $query->orderByDesc('created_at')->orderByDesc('id'),
