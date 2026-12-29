@@ -1,5 +1,6 @@
 "use client";
 
+import { punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, AlertCircle, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -41,7 +42,8 @@ interface AttendanceDetails {
   raw_punches: Array<{
     type: string;
     time: string;
-    event_id: number;
+    event_id: number | string;
+    is_manual?: boolean;
   }>;
   orphan_event_ids: number[];
 }
@@ -350,14 +352,14 @@ export default function AttendanceDetailsPage({ params }: PageProps) {
       {/* Raw Punches */}
       <Card className="border-slate-200 dark:border-white/10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-slate-900 dark:text-white">
         <CardHeader className="border-b border-slate-200 dark:border-white/10 pb-4">
-          <CardTitle>Raw Biometric Punches</CardTitle>
+          <CardTitle>{punchTimelineText(data.raw_punches).title}</CardTitle>
           <CardDescription className="text-slate-500 dark:text-slate-400">
             Chronological sequence of all punch events recorded for this date
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           {data.raw_punches.length === 0 ? (
-            <p className="text-center text-slate-500 dark:text-slate-400 py-8">No biometric events recorded.</p>
+            <p className="text-center text-slate-500 dark:text-slate-400 py-8">No punches recorded.</p>
           ) : (
             <div className="space-y-2">
               {data.raw_punches.map((punch, idx) => (
@@ -366,7 +368,7 @@ export default function AttendanceDetailsPage({ params }: PageProps) {
                   className="p-3 bg-slate-700/50 rounded border border-slate-200 dark:border-white/5 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-xs text-slate-500 font-mono">#{punch.event_id}</span>
+                    <span className="text-xs text-slate-500 font-mono">{punch.is_manual ? "Manual" : `#${punch.event_id}`}</span>
                     <Badge
                       variant={punch.type === "in" ? "default" : "destructive"}
                       className="w-12 justify-center"

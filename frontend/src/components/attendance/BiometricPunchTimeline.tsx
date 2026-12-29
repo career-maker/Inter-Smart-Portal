@@ -5,7 +5,16 @@ import { CheckCircle, LogIn, LogOut, Coffee, AlertCircle } from "lucide-react";
 interface RawPunch {
   type: string;
   time: string;
-  event_id: number;
+  event_id: number | string;
+  is_manual?: boolean;
+}
+
+/** Heading for a day's punches: WFH staff clock in by hand in the portal, so their day is not biometric. */
+export function punchTimelineText(punches: { is_manual?: boolean }[] = []) {
+  const manual = punches.filter((p) => p.is_manual).length;
+  if (!manual) return { title: "Biometric Punch Timeline", note: "All biometric punch events in chronological order" };
+  if (manual === punches.length) return { title: "Manual Entry Timeline", note: "Clock-ins and clock-outs entered manually in the portal (WFH)" };
+  return { title: "Punch Timeline", note: "Biometric punches and manual WFH entries in chronological order" };
 }
 
 interface BiometricPunchTimelineProps {
@@ -79,6 +88,7 @@ export function BiometricPunchTimeline({
               {getPunchIcon(punch.type)}
               <span className="text-xs font-semibold">{getTypeLabel(punch.type)}</span>
               <span className="text-xs font-semibold">{formatTime(punch.time)}</span>
+              {punch.is_manual && <span className="text-xs font-medium">Manual</span>}
               <span className={`inline-block h-2.5 w-2.5 rounded-full ${getStatusDot(punch.type)}`} aria-hidden="true" />
             </div>
             {idx < punches.length - 1 && (

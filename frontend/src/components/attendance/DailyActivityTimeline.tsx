@@ -5,7 +5,7 @@ import { Clock, LogIn, LogOut } from "lucide-react";
 interface TimelineEvent {
   type: string;
   time: string;
-  event_id: number;
+  event_id: number | string;
 }
 
 interface DailyActivityTimelineProps {

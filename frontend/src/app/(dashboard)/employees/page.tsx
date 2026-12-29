@@ -34,16 +34,18 @@ export default function EmployeesPage() {
   const [employees, setEmployees] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<"" | "Disabled" | "Resigned">("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const user = useAuthStore((state) => state.user);
   const isSuperAdmin = user?.role === "Super Admin";
+  const seesFormerStaff = isSuperAdmin || user?.role === "Admin";
 
   useEffect(() => {
     setCurrentPage(1);
     fetchEmployees(1);
-  }, [search, refreshKey]);
+  }, [search, status, refreshKey]);
 
   useEffect(() => {
     fetchEmployees(currentPage);
@@ -52,7 +54,7 @@ export default function EmployeesPage() {
   const fetchEmployees = async (page: number = 1) => {
     setIsLoading(true);
     try {
-      const response = await api.get(`/employees?search=${search}&page=${page}`);
+      const response = await api.get(`/employees?search=${encodeURIComponent(search)}&page=${page}${status ? `&status=${status}` : ""}`);
       setEmployees(response.data.data);
       setTotalPages(response.data.meta?.last_page || 1);
       setCurrentPage(page);
@@ -122,7 +124,22 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
       {/* Search Card */}
       <Card className="shadow-sm border-slate-200 dark:border-white/10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm">
         <CardContent className="pt-6">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {seesFormerStaff && (
+              <div role="group" aria-label="Employee status" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-sm font-medium dark:border-slate-700 dark:bg-slate-900">
+                {([["", "All"], ["Disabled", "Disabled"], ["Resigned", "Resigned"]] as const).map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={status === value}
+                    onClick={() => setStatus(value)}
+                    className={`cursor-pointer rounded-lg px-4 py-1.5 transition-colors ${status === value ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-3 h-4 w-4 text-slate-500 dark:text-slate-400" />
               <input
@@ -145,7 +162,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
               <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
             </div>
           ) : employees.length === 0 ? (
-            <EmptyState text="No employees found." />
+            <EmptyState text={status ? `No ${status.toLowerCase()} employees.` : "No employees found."} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-sm">

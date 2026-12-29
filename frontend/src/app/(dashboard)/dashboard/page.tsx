@@ -50,6 +50,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
 import { CardTones } from "@/components/dashboard/CardTones";
+import { WorkTargetCard } from "@/components/attendance/WorkTargets";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -583,6 +584,8 @@ Upcoming Celebration
       */}
       <div className="space-y-6">
         
+        <WorkTargetCard />
+
         {/* ── ROW 1 (Team Lead only): Team Status Today + Pending Approvals ── */}
         {user?.role === "Team Lead" && data && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">

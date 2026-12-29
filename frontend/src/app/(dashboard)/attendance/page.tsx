@@ -6,7 +6,8 @@ import { Clock, Loader2 } from "lucide-react";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
-import { BiometricPunchTimeline } from "@/components/attendance/BiometricPunchTimeline";
+import { BiometricPunchTimeline, punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
+import { WorkTargetCard } from "@/components/attendance/WorkTargets";
 import { DailySummaryCard, EmployeeDateRangeView } from "@/components/attendance";
 
 // Attendance history for the signed-in user. Same views as the Super Admin's per-employee
@@ -199,6 +200,14 @@ export default function MyAttendancePage() {
         </div>
       )}
 
+      {person && (
+        <WorkTargetCard
+          userId={person.id}
+          name={person.id === user?.id ? undefined : person.first_name}
+          date={tab === "date" ? date : [tab === "month" ? monthBounds(month || date.slice(0, 7))[1] : rangeEnd, today()].sort()[0]}
+        />
+      )}
+
       {person && tab !== "date" && (
         <EmployeeDateRangeView
           employee={person}
@@ -230,9 +239,9 @@ export default function MyAttendancePage() {
             />
             <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-6">
               <div className="pb-4 border-b border-slate-200 dark:border-slate-700/60 mb-5">
-                <h3 className="font-semibold text-base text-slate-900 dark:text-white">Biometric Punch Timeline</h3>
+                <h3 className="font-semibold text-base text-slate-900 dark:text-white">{punchTimelineText(daily.raw_punches).title}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  All biometric punch events in chronological order
+                  {punchTimelineText(daily.raw_punches).note}
                 </p>
               </div>
               <BiometricPunchTimeline punches={daily.raw_punches || []} isCurrentlyWorking={daily.is_currently_working} />

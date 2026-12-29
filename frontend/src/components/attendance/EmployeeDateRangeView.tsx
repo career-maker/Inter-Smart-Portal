@@ -304,8 +304,8 @@ export function EmployeeDateRangeView({
                   <tr>
                     <th className="py-3.5 px-5">Date</th>
                     <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">eSSL First In</th>
-                    <th className="py-3.5 px-4">eSSL Last Out</th>
+                    <th className="py-3.5 px-4">First In</th>
+                    <th className="py-3.5 px-4">Last Out</th>
                     <th className="py-3.5 px-4">Late Coming</th>
                     <th className="py-3.5 px-5 text-right">Total Floor Time</th>
                   </tr>
@@ -380,10 +380,11 @@ export function EmployeeDateRangeView({
 
                         {/* eSSL First In */}
                         <td className="py-3.5 px-4">
-                          {day.has_essl && day.essl_first_in ? (
+                          {day.check_in ? (
                             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
                               <LogIn className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                              {formatTime(day.essl_first_in)}
+                              {formatTime(day.check_in)}
+                              {day.is_manual && <span className="font-medium text-slate-500 dark:text-slate-400">Manual</span>}
                             </div>
                           ) : (
                             <span className="text-slate-400 text-xs font-mono">—</span>
@@ -392,10 +393,11 @@ export function EmployeeDateRangeView({
 
                         {/* eSSL Last Out */}
                         <td className="py-3.5 px-4">
-                          {day.has_essl && day.essl_last_out ? (
+                          {day.check_out ? (
                             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
                               <LogOut className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                              {formatTime(day.essl_last_out)}
+                              {formatTime(day.check_out)}
+                              {day.is_manual && <span className="font-medium text-slate-500 dark:text-slate-400">Manual</span>}
                             </div>
                           ) : (
                             <span className="text-slate-400 text-xs font-mono">—</span>

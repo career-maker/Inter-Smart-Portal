@@ -36,8 +36,9 @@ import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { TeamFilterSelector } from "@/components/project-management/TeamFilterSelector";
 import { DailyHubstaffReportModal } from "@/components/project-management/DailyHubstaffReportModal";
 import { Portal } from "@/components/ui/portal";
+import { HoursBar, WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
 
-type TabType = "users" | "projects" | "trends";
+type TabType = "users" | "targets" | "projects" | "trends";
 type ActivityLevelFilter = "all" | "high" | "moderate" | "low";
 type SortField = "date" | "tracked_seconds" | "floor_seconds" | "activity_percentage" | "name";
 type SortOrder = "asc" | "desc";
@@ -88,6 +89,7 @@ export default function HubstaffAnalyticsPage() {
   const isSuperAdmin = user?.role === "Super Admin";
   const isAdmin = user?.role === "Admin";
   const isTeamLead = user?.role === "Team Lead";
+  const seesOthers = isSuperAdmin || isAdmin || isTeamLead;
 
   // Navigation / Tabs
   const [activeTab, setActiveTab] = useState<TabType>("users");
@@ -772,7 +774,7 @@ export default function HubstaffAnalyticsPage() {
           </div>
 
           {/* Navigation View Tabs */}
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 shrink-0 self-start md:self-auto">
+          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-full overflow-x-auto lg:shrink-0 self-start md:self-auto">
             <button
               onClick={() => setActiveTab("users")}
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
@@ -784,6 +786,19 @@ export default function HubstaffAnalyticsPage() {
               <Users className="w-3.5 h-3.5 shrink-0" />
               <span className="whitespace-nowrap">By Employee</span>
             </button>
+            {seesOthers && (
+              <button
+                onClick={() => setActiveTab("targets")}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === "targets"
+                    ? "bg-[var(--portal-primary-color)] text-white font-bold shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap">Mandatory Hours</span>
+              </button>
+            )}
             <button
               onClick={() => setActiveTab("projects")}
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
@@ -809,6 +824,8 @@ export default function HubstaffAnalyticsPage() {
           </div>
         </div>
       </div>
+
+      {!isSuperAdmin && <WorkTargetCard date={dateMode === "single" ? selectedDate : endDate} />}
 
       {/* ── Summary Metric Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3.5">
@@ -976,6 +993,8 @@ export default function HubstaffAnalyticsPage() {
             Retry
           </button>
         </div>
+      ) : activeTab === "targets" ? (
+        <WorkTargetTable date={dateMode === "single" ? selectedDate : endDate} teamId={selectedTeamId} />
       ) : activeTab === "users" ? (
         /* ── Tab 1: By Employee Table ── */
         <div className="space-y-4">
@@ -1163,16 +1182,24 @@ export default function HubstaffAnalyticsPage() {
 
                           {/* ESSL Floor Time */}
                           <td className="py-3 px-3 border-r border-slate-100 dark:border-slate-800/60 break-words whitespace-normal leading-tight">
-                            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                              {u.floor_formatted || "-"}
-                            </span>
+                            {u.required_seconds == null || u.floor_formatted === "-" ? (
+                              <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                {u.floor_formatted || "-"}
+                              </span>
+                            ) : (
+                              <HoursBar done={u.floor_seconds} required={u.required_seconds} due={u.date < format(new Date(), "yyyy-MM-dd") ? u.required_seconds : 0} />
+                            )}
                           </td>
 
                           {/* Tracked Time */}
                           <td className="py-3 px-3 border-r border-slate-100 dark:border-slate-800/60 break-words whitespace-normal leading-tight">
-                            <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                              {u.tracked_formatted}
-                            </span>
+                            {u.required_seconds == null ? (
+                              <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                                {u.tracked_formatted}
+                              </span>
+                            ) : (
+                              <HoursBar done={u.tracked_seconds} required={u.required_seconds} due={u.date < format(new Date(), "yyyy-MM-dd") ? u.required_seconds : 0} />
+                            )}
                           </td>
 
                           {/* Activity % */}

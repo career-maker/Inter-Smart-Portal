@@ -19,7 +19,7 @@ import { format, addDays, subDays, parseISO } from "date-fns";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { DailySummaryCard } from "@/components/attendance/DailySummaryCard";
-import { BiometricPunchTimeline } from "@/components/attendance/BiometricPunchTimeline";
+import { BiometricPunchTimeline, punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
 import { AdminLeaveWfhModal } from "@/components/attendance/AdminLeaveWfhModal";
 import { Button } from "@/components/ui/button";
 import { Portal } from "@/components/ui/portal";
@@ -337,7 +337,7 @@ export function EmployeeAttendanceDrawer({
                       <div className="pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-4 flex items-center justify-between">
                         <div>
                           <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                            Biometric Punch Timeline
+                            {punchTimelineText(dailyDetails.raw_punches).title}
                           </h3>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             Chronological events on {selectedDate}
@@ -360,7 +360,7 @@ export function EmployeeAttendanceDrawer({
                       No attendance record found
                     </p>
                     <p className="text-xs text-slate-400 mt-1">
-                      No biometric punches recorded for {selectedDate}.
+                      No punches recorded for {selectedDate}.
                     </p>
                   </div>
                 )}

@@ -31,7 +31,8 @@ import { Badge } from "@/components/ui/badge";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
 import { DailyAttendanceReportModal } from "@/components/attendance/DailyAttendanceReportModal";
-import { BiometricPunchTimeline } from "@/components/attendance/BiometricPunchTimeline";
+import { BiometricPunchTimeline, punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
+import { WfhBadge } from "@/components/attendance/WfhBadge";
 import {
   DailySummaryCard,
   AdminLeaveWfhModal,
@@ -93,7 +94,8 @@ interface AttendanceDetails {
   raw_punches: Array<{
     type: string;
     time: string;
-    event_id: number;
+    event_id: number | string;
+    is_manual?: boolean;
   }>;
   orphan_event_ids: number[];
 }
@@ -141,6 +143,8 @@ export default function AttendanceManagementPage() {
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
+  const [wfhToday, setWfhToday] = useState<Record<number, string | null | undefined>>({});
+
   // Fast single-request employee loading
   useEffect(() => {
     const fetchAllEmployees = async () => {
@@ -158,6 +162,11 @@ export default function AttendanceManagementPage() {
       }
     };
     fetchAllEmployees();
+    // who works from home today; the table still works without it
+    const today = format(new Date(), "yyyy-MM-dd");
+    api.get(`/reports/attendance-summary`, { params: { start_date: today, end_date: today } })
+      .then((res) => setWfhToday(Object.fromEntries((res.data?.data || []).map((e: any) => [e.id, e.daily_status?.[0]?.wfh_type]))))
+      .catch((err) => console.error("Failed to load today's WFH list:", err));
   }, []);
 
   // Filter employees based on search
@@ -287,6 +296,8 @@ export default function AttendanceManagementPage() {
                     ? "WFH"
                     : "Leave",
                 total_working_minutes: dayData.total_working_minutes,
+                wfh_type: dayData.wfh_type,
+                is_manual: dayData.is_manual,
               }
             : null,
         };
@@ -317,6 +328,8 @@ export default function AttendanceManagementPage() {
       "Check-Out",
       "Total Hours",
       "Status",
+      "WFH",
+      "Entry",
     ];
     const rows = allEmployeesDateData.map((emp) => {
       const attendance = emp.attendance || {};
@@ -331,6 +344,8 @@ export default function AttendanceManagementPage() {
           ? formatMinutesToHours(attendance.total_working_minutes)
           : "--",
         attendance.status_label || "Absent",
+        attendance.wfh_type || "",
+        attendance.first_in ? (attendance.is_manual ? "Manual" : "Biometric") : "",
       ];
     });
 
@@ -644,12 +659,15 @@ export default function AttendanceManagementPage() {
                               className="w-9 h-9 rounded-full shrink-0 border border-slate-200 dark:border-slate-700"
                             />
                             <div className="min-w-0">
-                              <RoyalName
-                                name={`${emp.first_name} ${emp.last_name}`}
-                                userId={emp.id}
-                                employeeCode={emp.employee_code}
-                                className="font-semibold text-slate-900 dark:text-white truncate block text-sm"
-                              />
+                              <div className="flex items-center gap-2" title={wfhToday[emp.id] ? "Working from home today" : undefined}>
+                                <RoyalName
+                                  name={`${emp.first_name} ${emp.last_name}`}
+                                  userId={emp.id}
+                                  employeeCode={emp.employee_code}
+                                  className="font-semibold text-slate-900 dark:text-white truncate block text-sm"
+                                />
+                                <WfhBadge type={wfhToday[emp.id]} />
+                              </div>
                               <p className="text-xs text-slate-400 truncate">
                                 {emp.email || "No email"}
                               </p>
@@ -1027,10 +1045,10 @@ export default function AttendanceManagementPage() {
                   <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-6">
                     <div className="pb-4 border-b border-slate-200 dark:border-slate-700/60 mb-5">
                       <h3 className="font-semibold text-base text-slate-900 dark:text-white">
-                        Biometric Punch Timeline
+                        {punchTimelineText(dailyDetails.raw_punches).title}
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Complete record of all biometric punch events in chronological order
+                        {punchTimelineText(dailyDetails.raw_punches).note}
                       </p>
                     </div>
                     <BiometricPunchTimeline
@@ -1242,6 +1260,9 @@ export default function AttendanceManagementPage() {
                             </td>
                             <td className="py-3.5 px-4 text-center text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
                               {attendance.first_in ? formatTime(attendance.first_in) : "--:--"}
+                              {attendance.is_manual && attendance.first_in && (
+                                <span className="block font-medium text-slate-500 dark:text-slate-400">Manual</span>
+                              )}
                             </td>
                             <td className="py-3.5 px-4 text-center text-rose-600 dark:text-rose-400 font-semibold text-xs">
                               {attendance.last_out ? formatTime(attendance.last_out) : "--:--"}
@@ -1252,7 +1273,9 @@ export default function AttendanceManagementPage() {
                                 : "--"}
                             </td>
                             <td className="py-3.5 px-4 text-center">
-                              <span
+                              <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+                              <WfhBadge type={attendance.wfh_type} />
+                              {!(attendance.wfh_type && attendance.status_label === "WFH") && <span
                                 className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                   attendance.status_label === "Present"
                                     ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
@@ -1264,6 +1287,7 @@ export default function AttendanceManagementPage() {
                                 }`}
                               >
                                 {attendance.status_label || "Absent"}
+                              </span>}
                               </span>
                             </td>
                           </tr>

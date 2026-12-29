@@ -66,9 +66,6 @@ function isItemVisible(item: NavItem, role: string, permissions: Record<string, 
   if (item.href === "/project-management/bug-reports" && permissions.bug_reports_cross_team) {
     return true;
   }
-  if (item.href === "/project-management/hubstaff" && permissions.hubstaff_team_view) {
-    return true;
-  }
   if (item.href === "/progress-report" && permissions.progress_report_any) {
     return true;
   }
@@ -539,7 +536,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       { label: "Chat", href: "/chat" },
       { label: "Tasks", href: canViewAllTasks ? "/project-management/tasks" : "/project-management/tasks/my" },
       { label: "Attendance", href: "/attendance" },
-      ...(userPermissions.hubstaff_team_view ? [{ label: "Hubstaff", href: "/project-management/hubstaff" }] : []),
+      { label: "Hubstaff", href: "/project-management/hubstaff" },
       knowledgeHubTab,
     ];
   };
