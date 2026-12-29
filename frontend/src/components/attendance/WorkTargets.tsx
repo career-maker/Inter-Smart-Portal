@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Coffee, Loader2, PartyPopper, Smile } from "lucide-react";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
+import { officeMinutes } from "@/lib/dayBlocks";
+import { dayMessage, type DayMessage, type DayTone } from "@/lib/dayMessage";
 
 type PeriodName = "day" | "week" | "month";
 interface Average { seconds: number; days: number }
@@ -81,18 +83,22 @@ export function HoursBar({ label, done, required, due, average }: { label?: stri
   );
 }
 
-function useTargets(params: Record<string, string | number | undefined>) {
+/** `refresh`: ask again every so many ms while the page is in view; a failed refresh keeps the figures shown. */
+function useTargets(params: Record<string, string | number | undefined>, refresh?: number) {
   const key = JSON.stringify(params);
-  const [result, setResult] = useState<{ key: string; rows: TargetRow[] | null }>({ key: "", rows: null });
+  const [result, setResult] = useState<{ key: string; rows: TargetRow[] | null; at?: Date }>({ key: "", rows: null });
   useEffect(() => {
     let on = true;
-    api
-      .get("/hubstaff/targets", { params: JSON.parse(key) })
-      .then((r) => on && setResult({ key, rows: r.data?.data ?? null }))
-      .catch(() => on && setResult({ key, rows: null }));
-    return () => { on = false; };
-  }, [key]);
-  return { loading: result.key !== key, rows: result.key === key ? result.rows : null };
+    const load = () =>
+      api
+        .get("/hubstaff/targets", { params: JSON.parse(key) })
+        .then((r) => on && setResult({ key, rows: r.data?.data ?? null, at: new Date() }))
+        .catch(() => on && setResult((old) => (old.key === key ? old : { key, rows: null })));
+    load();
+    const timer = refresh ? setInterval(() => !document.hidden && load(), refresh) : undefined;
+    return () => { on = false; clearInterval(timer); };
+  }, [key, refresh]);
+  return { loading: result.key !== key, rows: result.key === key ? result.rows : null, at: result.at };
 }
 
 /** Runs from 0 (or the last value) to `value` in 0.8 s; jumps when the person prefers no motion. */
@@ -116,8 +122,25 @@ function useCountUp(value: number) {
 
 const RING = 2 * Math.PI * 42;
 
+const NOTE: Record<DayTone, { icon: typeof Smile; box: string }> = {
+  good: { icon: Smile, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
+  gentle: { icon: Coffee, box: "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200" },
+  done: { icon: PartyPopper, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
+};
+
+/** How today is going, in one friendly line. */
+function DayNote({ note, today }: { note: DayMessage; today: boolean }) {
+  const { icon: Icon, box } = NOTE[note.tone];
+  return (
+    <p role="status" className={`flex max-w-xs items-start gap-2 rounded-lg px-3 py-2 text-sm font-medium ${box}`}>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>{today && <span className="font-semibold">Today: </span>}{note.text}</span>
+    </p>
+  );
+}
+
 /** Hubstaff or floor time of one period: ring with the share done, then what is completed and what is still to do. */
-function HoursPanel({ label, colors, done, required, due, has, unavailable, average }: {
+function HoursPanel({ label, colors, done, required, due, has, unavailable, average, note }: {
   label: string;
   colors: [string, string];
   done: number | null;
@@ -126,6 +149,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable, aver
   has: string;
   unavailable: string;
   average?: Average | null;
+  note?: React.ReactNode;
 }) {
   const id = useId();
   const state = stateOf(done, required, due);
@@ -181,6 +205,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable, aver
                 {hours(due - done)} to catch up
               </p>
             )}
+            {note}
             {average && <p className="text-sm text-slate-600 dark:text-slate-300">{averageText(average)}</p>}
           </>
         )}
@@ -193,7 +218,7 @@ const CARD = "wave-card @container flex h-full flex-col rounded-md border border
 
 /** One person's completed and remaining mandatory hours for the day, week and month. */
 export function WorkTargetCard({ userId, name, date }: { userId?: number; name?: string; date?: string }) {
-  const { loading, rows } = useTargets({ user_id: userId, date });
+  const { loading, rows, at } = useTargets({ user_id: userId, date }, 5 * 60_000);
   const [period, setPeriod] = useState<PeriodName>("week");
   const row = rows?.[0];
 
@@ -224,6 +249,9 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
   const usesHubstaff = row.hubstaff_linked !== false; // people without Hubstaff only see their floor time
   const has = name ? `${name} has` : "You have";
   const late = (k: PeriodName) => [row.periods[k].tracked_seconds, row.periods[k].floor_seconds].some((s) => stateOf(s, row.periods[k].required_seconds, row.periods[k].due_seconds) === "behind");
+  // Only on the person's own card, and only for today. Measured at the moment the figures came in.
+  const own = !name && at && row.periods.day.start === new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(at);
+  const note = own ? dayMessage(Math.floor(row.periods.day.floor_seconds / 60), row.periods.day.required_seconds / 60, officeMinutes(at)) : null;
   const label: Record<PeriodName, string> = date ? LABEL : { day: "Today", week: "This week", month: "This month" };
 
   return (
@@ -247,7 +275,8 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
           <HoursPanel label="Hubstaff time" colors={["#7FA8D1", "#3E6FA3"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has} average={period === "day" ? null : p.tracked_average}
             unavailable="Hubstaff time is not available right now. Try again in a few minutes." />
         )}
-        <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" average={period === "day" ? null : p.floor_average} />
+        <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" average={period === "day" ? null : p.floor_average}
+          note={note && <DayNote note={note} today={period !== "day"} />} />
       </div>
       <p className="pt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.
