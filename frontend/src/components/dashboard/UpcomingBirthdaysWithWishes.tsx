@@ -8,6 +8,8 @@ import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { format } from "date-fns";
+import { CelebrationRows, PlannerHead } from "@/components/planner/Celebrations";
+import { useCustomization } from "@/context/CustomizationContext";
 import { BirthdayWishDrawer, WishTargetPerson } from "@/components/community/BirthdayWishDrawer";
 
 interface UpcomingBirthdaysProps {
@@ -16,6 +18,7 @@ interface UpcomingBirthdaysProps {
 
 export function UpcomingBirthdaysWithWishes({ items }: UpcomingBirthdaysProps) {
   const currentUser = useAuthStore((state) => state.user);
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedBirthdayId, setSelectedBirthdayId] = useState<number | null>(null);
   const [wishTarget, setWishTarget] = useState<WishTargetPerson | null>(null);
@@ -33,6 +36,22 @@ export function UpcomingBirthdaysWithWishes({ items }: UpcomingBirthdaysProps) {
   });
 
   const upcomingItems = itemsWithRecalculatedDays.filter((item: any) => item.days_remaining >= 0);
+
+  const wish = (person: any) => setWishTarget({ id: person.id, name: person.name, designation: person.designation, profile_photo_path: person.profile_photo_path, type: "birthday", date: person.date });
+
+  if (isPlanner) {
+    return (
+      <div>
+        <PlannerHead icon={Cake} tone="pink" title="Birthdays" sub="In the next 30 days. Point at a cake to light it" />
+        <CelebrationRows
+          people={upcomingItems.slice(0, 4).map((p: any) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining, sub: p.designation }))}
+          onWish={(id) => wish(upcomingItems.find((p: any) => p.id === id))}
+          empty="No birthdays in the next 30 days."
+        />
+        <BirthdayWishDrawer person={wishTarget} onClose={() => setWishTarget(null)} />
+      </div>
+    );
+  }
 
   return (
     <div

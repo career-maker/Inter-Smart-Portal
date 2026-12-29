@@ -49,6 +49,8 @@ import { DotLottiePlayer } from "@dotlottie/react-player";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
 import { AttendanceAnalytics } from "@/components/dashboard/AttendanceAnalytics";
+import { PlannerDonut } from "@/components/planner/Charts";
+import { PlannerWater } from "@/components/planner/Water";
 import { CardTones } from "@/components/dashboard/CardTones";
 import { RequestStepper } from "@/components/dashboard/RequestStepper";
 import { WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
@@ -377,7 +379,10 @@ export default function DashboardPage() {
             action={{ href: "/leaves/apply", label: "Apply leave" }}
           />
           <PlannerTiles tiles={employeeTiles(plannerDay, leave_metrics, widgets.upcoming_holidays ?? [])} />
-          <PlannerBoard day={plannerDay} />
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <PlannerBoard day={plannerDay} />
+            <PlannerWater />
+          </div>
         </>
       ) : (
       <div
@@ -1657,7 +1662,10 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       ) : isPlanner ? (
         <>
           <PlannerTiles tiles={officeTiles(kpis, (title, list) => setLeaveModalData({ title, list }))} />
-          <PlannerWeek />
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <PlannerWeek />
+            <PlannerWater />
+          </div>
         </>
       ) : (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -1705,6 +1713,20 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
       {/* Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
         {/* Employee Status Pie Chart */}
+        {isPlanner ? (
+          <PlannerDonut
+            title="Today's attendance"
+            sub="Point at a slice to read it"
+            total={kpis.total_employees ?? 0}
+            unit="employees"
+            parts={[
+              { name: "Checked in", value: kpis.present_today ?? 0, tone: "green" },
+              { name: "Working from home", value: kpis.wfh_today ?? 0, tone: "sky" },
+              { name: "On leave", value: kpis.on_leave_today ?? 0, tone: "coral" },
+              { name: "Not checked in", value: Math.max(0, (kpis.total_employees ?? 0) - (kpis.present_today ?? 0) - (kpis.on_leave_today ?? 0) - (kpis.wfh_today ?? 0)), tone: "track" },
+            ]}
+          />
+        ) : (
         <div className="bg-white dark:bg-slate-800 rounded-md p-4 sm:p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm">
           <h2 style={{ fontFamily: 'var(--portal-font-family, Inter, sans-serif)', fontSize: "calc(14px * var(--portal-heading-multiplier, 1))", lineHeight: "20px", fontWeight: 600, color: "rgb(15, 24, 36)" }} className="dark:text-white mb-2 sm:mb-3 flex items-center gap-2 box-title">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -1771,6 +1793,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <div className="h-40 flex items-center justify-center text-slate-500 dark:text-slate-400">No employee data available</div>
           )}
         </div>
+        )}
 
         {/* Leave Requests Status Bar Chart */}
         <div className="bg-white dark:bg-slate-800 rounded-md p-4 sm:p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm">

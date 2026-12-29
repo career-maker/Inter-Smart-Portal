@@ -6,6 +6,8 @@ import { BookOpen, Upload, Trash2, Loader2, FileText, Search, Eye, Download } fr
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { getStorageUrl } from "@/lib/utils";
+import { PlannerShelf } from "@/components/planner/Shelf";
+import { useCustomization } from "@/context/CustomizationContext";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +45,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 export default function PoliciesPage() {
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "Super Admin" || user?.role === "HR";
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
 
   const [policies, setPolicies] = useState<any[]>([]);
   const [filteredPolicies, setFilteredPolicies] = useState<any[]>([]);
@@ -204,6 +207,14 @@ export default function PoliciesPage() {
         </Card>
       ) : (
         <div className="space-y-8">
+          {isPlanner && (
+            <PlannerShelf
+              title="Policy shelf"
+              sub={`${filteredPolicies.length} ${filteredPolicies.length === 1 ? "policy" : "policies"}. Press a book to open it`}
+              books={filteredPolicies.map((p) => ({ id: p.id, title: p.title, group: p.category, note: p.version || undefined }))}
+              onOpen={(id) => handleDownloadPolicy(filteredPolicies.find((p) => p.id === id), true)}
+            />
+          )}
           {Object.entries(grouped).map(([cat, items]) => (
             <div key={cat}>
               <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">

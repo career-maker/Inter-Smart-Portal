@@ -28,6 +28,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Textarea } from "@/components/ui/textarea";
 import { differenceInYears, parseISO } from "date-fns";
 
+/** The children fields are asked of people who are or were married. */
+const mayHaveChildren = (status?: string) => ["Married", "Divorced", "Widowed"].includes(status ?? "");
+
 const formSchema = z.object({
   // Personal Info
   first_name: z.string().min(1, "First Name is required"),
@@ -66,7 +69,7 @@ const formSchema = z.object({
   // Candidates only: the post they applied for
   applied_role: z.string().optional(),
 }).superRefine((v, ctx) => {
-  if (v.has_children !== "yes") return;
+  if (v.has_children !== "yes" || !mayHaveChildren(v.marital_status)) return;
   if (!v.children_ages.length) ctx.addIssue({ code: "custom", path: ["has_children"], message: "Enter the number of children" });
   v.children_ages.forEach((age, i) => {
     if (!/^\d{1,2}$/.test(age.trim()) || Number(age) > 80) ctx.addIssue({ code: "custom", path: ["children_ages", i], message: "Enter an age from 0 to 80" });
@@ -200,7 +203,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
         is_emergency_contact: Boolean(values.is_emergency_contact),
         spouse_name: values.marital_status === "Married" ? values.spouse_name : "",
         spouse_occupation: values.marital_status === "Married" ? values.spouse_occupation : "",
-        children_ages: has_children === "yes" ? children_ages.map(Number) : has_children === "no" ? [] : null,
+        children_ages: !mayHaveChildren(values.marital_status) ? null : has_children === "yes" ? children_ages.map(Number) : has_children === "no" ? [] : null,
       };
 
       if (candidate) {
@@ -311,7 +314,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
               </>
             )}
 
-            <FormField control={form.control} name="has_children" render={({ field }) => (
+            {mayHaveChildren(maritalStatus) && <FormField control={form.control} name="has_children" render={({ field }) => (
               <FormItem className="md:col-start-1">
                 <FormLabel>Children</FormLabel>
                 <Select value={field.value} onValueChange={(v) => { field.onChange(v ?? ""); if (v === "yes" && !childrenAges.length) setChildCount(1); }}>
@@ -323,9 +326,9 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
                 </Select>
                 <FormMessage />
               </FormItem>
-            )} />
+            )} />}
 
-            {hasChildren === "yes" && (
+            {mayHaveChildren(maritalStatus) && hasChildren === "yes" && (
               <>
                 <FormItem>
                   <FormLabel>Number of Children</FormLabel>

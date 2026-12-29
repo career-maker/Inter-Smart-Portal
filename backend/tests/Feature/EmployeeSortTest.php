@@ -31,5 +31,11 @@ class EmployeeSortTest extends TestCase
         $this->assertSame(['Abe', 'Bob', 'Mia', 'Zoe'], $names('per_page=all'));
         $this->assertSame(['Bob'], $names('per_page=1&sort=newest'));
         $this->assertSame(['Abe', 'Bob', 'Mia', 'Zoe'], $names('sort=anything'));
+
+        $team = fn (string $name) => \App\Models\Team::create(['name' => $name, 'code' => $name])->id;
+        User::where('first_name', 'Mia')->update(['team_id' => $web = $team('Web')]);
+        User::whereIn('first_name', ['Zoe', 'Bob'])->update(['team_id' => $team('Accounts')]);
+        $this->assertSame(['Bob', 'Zoe', 'Mia', 'Abe'], $names('sort=department'));
+        $this->assertSame(['Mia'], $names("sort=department&status=Active&team_id={$web}"));
     }
 }

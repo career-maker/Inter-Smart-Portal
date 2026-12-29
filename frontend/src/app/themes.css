@@ -2641,3 +2641,124 @@ html[data-planner] .login-card .bg-amber-500 { background-color: var(--k-primary
 html[data-planner] .login-card button[type="submit"] { border-radius: 14px; }
 html[data-planner][data-ui-theme]:not([data-ui-theme="classic"]) main .uiverse-select > .selected { background: #FFFFFF !important; border-radius: 14px !important; }
 html[data-planner] body:has(.login-card) :is(.text-slate-400, .text-slate-300, .text-slate-500):not(.login-card *) { color: #CFD5E6 !important; }
+
+/* ── Planner: water, cakes, award bars ── */
+@layer base {
+  html[data-planner][data-ui-theme][data-ui-skin] main h2.dl-head.dl-head { font-family: var(--p-serif) !important; font-size: 23px !important; line-height: 26px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--dl-ink) !important; }
+}
+.dl-badge { display: inline-flex; width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 12px; }
+@keyframes dl-swell { to { transform: translateX(80px); } }
+@keyframes dl-bubble { from { transform: translateY(0); opacity: .8; } to { transform: translateY(-46px); opacity: 0; } }
+@keyframes dl-flame { 0%, 100% { transform: scale(1); } 50% { transform: scale(.82, 1.14); } }
+.dl-swell { animation: dl-swell 4s linear infinite; } .dl-swell-2 { animation-duration: 2.8s; }
+.dl-bubble { animation: dl-bubble 2.6s ease-in infinite; }
+.dl-bottle svg { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); } .dl-bottle:hover svg { transform: rotate(-3deg) scale(1.02); } .dl-bottle:active svg { transform: scale(.97); }
+.dl-bottle:focus-visible { outline: 2px solid var(--dl-primary); outline-offset: 4px; border-radius: 22px; }
+.dl-flame { opacity: 0; transition: opacity .25s; transform-box: fill-box; transform-origin: 50% 100%; animation: dl-flame .7s ease-in-out infinite; }
+.dl-cake.is-lit .dl-flame, .dl-cake-row:hover .dl-flame { opacity: 1; }
+@media (hover: none) { .dl-cake .dl-flame { opacity: 1; } }
+
+/* ── Planner: card titles carry their icon on a soft tile ── */
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:first-child { box-sizing: border-box; width: 38px; height: 38px; padding: 10px; flex-shrink: 0; border-radius: 12px; background: var(--dl-soft-blue); color: var(--dl-tone-blue) !important; stroke-width: 2.1; }
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-cake, .lucide-heart, .lucide-heart-handshake):first-child { background: var(--dl-soft-pink); color: var(--dl-tone-pink) !important; }
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-party-popper, .lucide-trophy, .lucide-award, .lucide-bell, .lucide-star):first-child { background: var(--dl-soft-sun); color: var(--dl-tone-sun) !important; }
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-palmtree, .lucide-tree-palm, .lucide-calendar-days, .lucide-clipboard-check, .lucide-user-check):first-child { background: var(--dl-soft-green); color: var(--dl-tone-green) !important; }
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-life-buoy, .lucide-phone, .lucide-shield-alert, .lucide-triangle-alert, .lucide-bug):first-child { background: var(--dl-soft-coral); color: var(--dl-tone-coral) !important; }
+html[data-planner][data-ui-theme] main :is(h2, h3, .box-title):not(.dl *) > svg:is(.lucide-megaphone, .lucide-layers, .lucide-chart-pie, .lucide-chart-column, .lucide-refresh-cw):first-child { background: var(--dl-soft-violet); color: var(--dl-tone-violet) !important; }
+
+/* ── Planner: tables read like the planner's lists: no band, hairlines, a soft row under the pointer ── */
+@layer base {
+  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead, html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead tr { background: transparent !important; }
+  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) thead th { background: transparent !important; border-bottom: 1px solid var(--dl-line) !important; font-size: 13px !important; font-weight: 500 !important; color: #4A5272 !important; }
+  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) tbody td { border-bottom: 1px solid var(--dl-line) !important; }
+  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) tbody tr:last-child td { border-bottom: 0 !important; }
+  html[data-planner][data-ui-theme="recent"] main table:not(.essl-page table) th[scope="colgroup"] { padding-top: 22px !important; font-family: var(--p-serif) !important; font-size: 21px !important; font-weight: 400 !important; color: var(--dl-ink) !important; }
+}
+html[data-planner] main tbody > tr { transition: background-color .15s; }
+html[data-planner] main tbody > tr:has(> td):hover > td { background-color: #F7F8FC !important; }
+html[data-planner] main tbody > tr:has(> th[scope="colgroup"]) { background: transparent !important; }
+
+/* ── Planner: calendar as open rows with colour-barred entries ── */
+html[data-planner] [data-cal-head] { background: transparent !important; border: 0 !important; padding: 8px 10px 0; }
+html[data-planner] [data-cal-head] > div { padding: 10px 12px; text-align: left; font-size: 0 !important; }
+html[data-planner] [data-cal-head] > div::after { content: attr(data-day); font-size: 13px; font-weight: 500; color: #4A5272; }
+html[data-planner] [data-cal="month"] > div:last-child { padding: 0 10px 10px; }
+html[data-planner] [data-cal-cell] { border-right: 0 !important; border-bottom: 0 !important; border-top: 1px solid var(--dl-line); background: transparent !important; padding: 12px !important; }
+html[data-planner] [data-cal-cell]:nth-child(-n + 7) { border-top: 0; }
+html[data-planner] [data-cal-cell]:hover { background: #F7F8FC !important; filter: none !important; }
+html[data-planner] [data-cal-cell].ring-2 { border-radius: 16px; background: var(--dl-primary-soft) !important; --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; }
+html[data-planner] [data-cal-cell] > div:first-child { align-items: flex-start; }
+html[data-planner] [data-cal-cell] > div:first-child > span:first-child { font-size: 15px !important; line-height: 20px; color: #4A5272; }
+html[data-planner] [data-cal-cell="off"] > div:first-child > span:first-child { color: #C92F52 !important; }
+html[data-planner] [data-cal-cell="out"] > div:first-child > span:first-child { color: #8A91AB !important; }
+html[data-planner] [data-cal-cell="today"] > div:first-child > span:first-child { display: flex; width: 30px; height: 30px; margin: -5px 0 0 -5px; align-items: center; justify-content: center; border-radius: 50%; background: var(--k-primary); color: var(--k-on-primary) !important; }
+html[data-planner] [data-cal-weekend] { padding: 0 !important; background: transparent !important; color: #5F6786 !important; font-weight: 400 !important; }
+html[data-planner] [data-cal-chip] { padding: 1px 0 1px 9px !important; border: 0 !important; border-left: 3px solid var(--chip, #7C5CFF) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--dl-ink) !important; font-weight: 500 !important; }
+html[data-planner] [data-cal-chip] > svg { display: none; }
+html[data-planner] [data-cal-chip="holiday"] { --chip: #E5486A; } html[data-planner] [data-cal-chip="wfh"] { --chip: #1D8FE1; } html[data-planner] [data-cal-chip="leave"] { --chip: #0E9F6E; } html[data-planner] [data-cal-chip="waiting"] { --chip: #F5A700; }
+
+/* ── Planner: charts ── gradient shapes, round tops, dashed guides ── */
+html[data-planner] .recharts-wrapper [fill="#3b82f6"], html[data-planner] .recharts-wrapper [fill="#6366f1"] { fill: url(#dl-g-blue); }
+html[data-planner] .recharts-wrapper [fill="#0ea5e9"], html[data-planner] .recharts-wrapper [fill="#0284c7"] { fill: url(#dl-g-sky); }
+html[data-planner] .recharts-wrapper [fill="#10b981"] { fill: url(#dl-g-green); } html[data-planner] .recharts-wrapper [fill="#14b8a6"] { fill: url(#dl-g-teal); }
+html[data-planner] .recharts-wrapper [fill="#f59e0b"] { fill: url(#dl-g-sun); } html[data-planner] .recharts-wrapper [fill="#f97316"] { fill: url(#dl-g-orange); }
+html[data-planner] .recharts-wrapper :is([fill="#e11d48"], [fill="#f43f5e"]) { fill: url(#dl-g-coral); } html[data-planner] .recharts-wrapper [fill="#ef4444"] { fill: url(#dl-g-red); }
+html[data-planner] .recharts-wrapper [fill="#64748b"]:is(path) { fill: url(#dl-g-ink); }
+html[data-planner] .recharts-bar-rectangle path { clip-path: inset(0 round 12px 12px 5px 5px) fill-box; }
+html[data-planner] .recharts-pie-sector path { stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+html[data-planner] .recharts-cartesian-grid line { stroke: #CFD5E6; stroke-dasharray: 4 4; }
+html[data-planner] .recharts-cartesian-axis-tick text { fill: #4A5272; font-size: 12.5px; }
+html[data-planner] .recharts-line-curve { stroke-width: 3px; } html[data-planner] .recharts-line-dots circle { r: 5px; fill: #FFFFFF; stroke-width: 3px; }
+html[data-planner] .recharts-default-tooltip { background-color: #0E1530 !important; border: 0 !important; border-radius: 14px !important; }
+
+/* ── Planner: dashboard month calendar ── */
+html[data-planner][data-ui-theme][data-ui-skin] main .dash-card:not(.dl *) { border-radius: 22px !important; border-color: var(--p-line) !important; box-shadow: var(--p-shadow) !important; }
+
+/* ── Planner: search opens as the planner's command bar, in the middle of the page ── */
+html[data-planner] div:has(+ .portal-command-palette) { display: block !important; background: rgba(14, 21, 48, .32) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html[data-planner] .portal-command-palette { position: fixed !important; inset: 12vh auto auto 50% !important; width: min(600px, calc(100vw - 24px)) !important; border: 0 !important; border-radius: 24px !important; box-shadow: 0 30px 80px -30px rgba(14, 21, 48, .55) !important; animation: dl-drop-in .28s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes dl-drop-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.97); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { html[data-planner] .portal-command-palette { animation: none; transform: translate(-50%, 0); } .dl-swell, .dl-bubble, .dl-flame { animation: none; } }
+html[data-planner] .portal-command-palette > div:first-child { height: 58px; border-color: var(--dl-line) !important; }
+html[data-planner] .portal-command-palette input { font-size: 16px !important; color: var(--dl-ink) !important; background: transparent !important; }
+html[data-planner] .portal-command-palette > div:nth-child(2) { max-height: 52vh; padding: 8px !important; }
+html[data-planner] .portal-command-palette .command-palette-btn[data-palette-item].w-full { align-items: center; border-radius: 16px !important; }
+html[data-planner] .portal-command-palette .command-palette-btn[data-palette-item].w-full:is(:hover, .bg-slate-100, .bg-purple-50) { background: var(--dl-primary-soft) !important; }
+html[data-planner] .portal-command-palette [data-palette-icon] { border: 0 !important; border-radius: 12px !important; background: #F7F8FC !important; color: var(--k-primary) !important; }
+html[data-planner] .portal-command-palette :is(:hover, .bg-slate-100) > div > [data-palette-icon] { background: #FFFFFF !important; }
+html[data-planner] .portal-command-palette > div:last-child { background: #F7F8FC !important; color: #4A5272 !important; border-color: var(--dl-line) !important; }
+.dl-book { transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), rotate .3s; }
+.dl-book:is(:hover, :focus-visible) { transform: translateY(-14px); rotate: 0deg !important; } .dl-book:focus-visible { outline: 2px solid var(--dl-primary); outline-offset: 2px; }
+.dl-spine { writing-mode: vertical-rl; transform: rotate(180deg); }
+
+/* ── Planner: side popups float with a colour header, like the planner's block sheet ── */
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] { inset-block: 0 !important; overflow: hidden auto; border: 0 !important; background: #FFFFFF; }
+@media (min-width: 640px) { html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] { inset-block: 12px !important; right: 12px !important; max-height: calc(100vh - 24px); border-radius: 28px; } }
+html[data-planner] .fixed.inset-0:has(> .fixed.inset-y-0.right-0[class*="slide-in-from-right"]) > .fixed.inset-0 { background: rgba(14, 21, 48, .42) !important; -webkit-backdrop-filter: blur(3px) !important; backdrop-filter: blur(3px) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) { position: relative; flex-shrink: 0; overflow: hidden; padding: 24px !important; border: 0 !important; background: radial-gradient(circle 74px at calc(100% - 26px) 22px, rgba(255, 255, 255, .16) 99%, transparent), linear-gradient(150deg, color-mix(in srgb, var(--k-primary) 84%, #FFFFFF), color-mix(in srgb, var(--k-primary) 86%, #0E1530)) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3, p, span, a, svg):not(.rounded-full *, .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child [class*="bg-white"] *, input, select) { color: var(--k-on-primary) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) span[class*="bg-"] { background: rgba(255, 255, 255, .2) !important; border-color: transparent !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child) { display: inline-flex; min-width: 36px; height: 36px; align-items: center; justify-content: center; border: 0 !important; border-radius: 999px !important; background: rgba(255, 255, 255, .2) !important; color: var(--k-on-primary) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child):hover { background: rgba(255, 255, 255, .32) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:last-child:not(:first-child):has(> button, > a) { background: #FFFFFF !important; border-color: var(--dl-line) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: var(--dl-line); border-radius: 12px !important; }
+@layer base {
+  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child :is(h2, h3) { font-family: var(--p-serif) !important; font-size: 30px !important; line-height: 34px !important; font-weight: 400 !important; letter-spacing: -.01em !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child :is(h2, h3) * { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; }
+}
+
+/* The portal's own colour rules are important inside the base layer, so these have to be there too. */
+@layer base {
+  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3, p, span, a, svg, div):not(div.rounded-full, .rounded-full *, input, select, .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child [class*="bg-white"] *) { color: var(--k-on-primary) !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child), html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child) svg { color: var(--k-on-primary) !important; opacity: 1 !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3) span[class*="bg-"] { font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif !important; font-size: 13px !important; line-height: 20px !important; border-color: transparent !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] main button.dl-book { border-radius: 6px 6px 0 0 !important; }
+  html[data-planner][data-ui-theme][data-ui-skin] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] :is(span, svg) { color: #FFFFFF !important; }
+}
+html[data-planner] main button.dl-book { border-radius: 6px 6px 0 0 !important; }
+html[data-planner] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] { border-radius: 999px !important; }
+html[data-planner] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] :is(span, svg) { color: #FFFFFF !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"] { top: 20px !important; right: 20px !important; z-index: 2; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 999px !important; background: rgba(255, 255, 255, .2) !important; opacity: 1; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"]:hover { background: rgba(255, 255, 255, .32) !important; }
+html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-slot="dialog-content"]:not(.p-0) > [data-slot="dialog-header"]:first-child:has(h2) { margin: -24px -24px 20px !important; }
+@layer base { html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"], html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"] svg { color: var(--k-on-primary) !important; } }

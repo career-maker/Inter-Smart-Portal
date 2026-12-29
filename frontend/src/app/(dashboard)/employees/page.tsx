@@ -1,7 +1,7 @@
 "use client";
 
 import { PageLoader } from "@/components/ui/PageLoader";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, MoreHorizontal, FileEdit, Trash2, Ban, CheckCircle, UserMinus, UserX, ChevronLeft, ChevronRight, Loader2, LifeBuoy } from "lucide-react";
 import api from "@/services/api";
@@ -30,7 +30,7 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const SORTS = [["newest", "Last added first"], ["oldest", "First added first"], ["name", "Name A to Z"], ["name_desc", "Name Z to A"]] as const;
+const SORTS = [["newest", "Last added first"], ["oldest", "First added first"], ["name", "Name A to Z"], ["name_desc", "Name Z to A"], ["department", "Department wise"]] as const;
 const day = (d?: string | null) => (d ? format(parseISO(d), "d MMM yyyy") : "Not set");
 
 /** First or last person added to the portal. `emp` is undefined while loading. */
@@ -62,13 +62,19 @@ function AddedCard({ label, emp }: { label: string; emp?: any }) {
   );
 }
 
+type Status = "" | "Active" | "Disabled" | "Resigned";
+const STATUSES: [Status, string][] = [["Active", "Active"], ["Disabled", "Disabled"], ["Resigned", "Resigned"], ["", "All"]];
+
 export default function EmployeesPage() {
   const router = useRouter();
   const refreshKey = useRefreshKey();
   const [employees, setEmployees] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"" | "Disabled" | "Resigned">("");
+  const [status, setStatus] = useState<Status>("Active");
+  const [teamId, setTeamId] = useState("");
+  const [teams, setTeams] = useState<{ id: number; name: string }[]>([]);
+  const [firstNo, setFirstNo] = useState(1); // serial number of the first row on this page
   const [sort, setSort] = useState<string>("newest");
   const [ends, setEnds] = useState<{ first?: any; last?: any } | null>({}); // null: could not be loaded
   const [currentPage, setCurrentPage] = useState(1);
@@ -77,11 +83,16 @@ export default function EmployeesPage() {
   const user = useAuthStore((state) => state.user);
   const isSuperAdmin = user?.role === "Super Admin";
   const seesFormerStaff = isSuperAdmin || user?.role === "Admin";
+  const shown = seesFormerStaff ? status : ""; // others have no status buttons, so they keep the whole list
 
   useEffect(() => {
     setCurrentPage(1);
     fetchEmployees(1);
-  }, [search, status, sort, refreshKey]);
+  }, [search, status, sort, teamId, seesFormerStaff, refreshKey]);
+
+  useEffect(() => {
+    api.get("/teams").then((r) => setTeams([...(r.data?.data ?? r.data ?? [])].sort((a: any, b: any) => a.name.localeCompare(b.name)))).catch(() => {}); // the list still works without the department filter
+  }, []);
 
   const fetchEnds = () => Promise.all(["oldest", "newest"].map((s) => api.get(`/employees?per_page=1&exclude_role=Super%20Admin&sort=${s}`)))
     .then(([first, last]) => setEnds({ first: first.data.data[0], last: last.data.data[0] }))
@@ -98,9 +109,10 @@ export default function EmployeesPage() {
   const fetchEmployees = async (page: number = 1) => {
     setIsLoading(true);
     try {
-      const response = await api.get(`/employees?search=${encodeURIComponent(search)}&page=${page}&sort=${sort}${status ? `&status=${status}` : ""}`);
+      const response = await api.get(`/employees?search=${encodeURIComponent(search)}&page=${page}&sort=${sort}${shown ? `&status=${shown}` : ""}${teamId ? `&team_id=${teamId}` : ""}`);
       setEmployees(response.data.data);
       setTotalPages(response.data.meta?.last_page || 1);
+      setFirstNo(response.data.meta?.from || 1);
       setCurrentPage(page);
     } catch (e) {
       console.error(e);
@@ -179,7 +191,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
           <div className="flex flex-wrap items-center gap-3">
             {seesFormerStaff && (
               <div role="group" aria-label="Employee status" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-sm font-medium dark:border-slate-700 dark:bg-slate-900">
-                {([["", "All"], ["Disabled", "Disabled"], ["Resigned", "Resigned"]] as const).map(([value, label]) => (
+                {STATUSES.map(([value, label]) => (
                   <button
                     key={label}
                     type="button"
@@ -202,12 +214,16 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm transition-colors"
               />
             </div>
-            <SelectCompat aria-label="Sort employees" value={sort} onChange={(e) => { const v = e.target.value; if (v.startsWith("show:")) setStatus(v.slice(5) as typeof status); else setSort(v); }} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:w-64">
-              {SORTS.map(([value, label]) => <option key={value} value={value}>{status ? `${status}: ${label}` : label}</option>)}
+            <SelectCompat aria-label="Sort employees" value={sort} onChange={(e) => { const v = e.target.value; if (v.startsWith("show:")) setStatus(v.slice(5) as Status); else setSort(v); }} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:w-64">
+              {SORTS.map(([value, label]) => <option key={value} value={value}>{shown ? `${shown}: ${label}` : label}</option>)}
               {/* picking one of these changes who is listed; the order stays */}
-              {seesFormerStaff && ([["", "All employees"], ["Disabled", "Disabled employees"], ["Resigned", "Resigned employees"]] as const)
+              {seesFormerStaff && STATUSES
                 .filter(([value]) => value !== status)
-                .map(([value, label]) => <option key={label} value={`show:${value}`}>{label}</option>)}
+                .map(([value, label]) => <option key={label} value={`show:${value}`}>{label} employees</option>)}
+            </SelectCompat>
+            <SelectCompat aria-label="Department" value={teamId} onChange={(e) => setTeamId(e.target.value)} className="h-10 w-full sm:w-56">
+              <option value="">All departments</option>
+              {teams.map((t) => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
             </SelectCompat>
           </div>
         </CardContent>
@@ -221,12 +237,13 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
               <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
             </div>
           ) : employees.length === 0 ? (
-            <EmptyState text={status ? `No ${status.toLowerCase()} employees.` : "No employees found."} />
+            <EmptyState text={shown ? `No ${shown.toLowerCase()} employees found.` : "No employees found."} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-sm">
                 <thead className="border-b border-slate-200 dark:border-white/10">
                   <tr>
+                    <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs whitespace-nowrap">Sl. No</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Employee</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">ID</th>
                     <th className="text-left py-3 px-4 font-medium text-slate-500 text-xs">Role</th>
@@ -239,8 +256,15 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                   </tr>
                 </thead>
                 <tbody>
-                  {employees.map((emp) => (
-                    <tr key={emp.id} className="border-b border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">
+                  {employees.map((emp, i) => (
+                    <Fragment key={emp.id}>
+                    {sort === "department" && (i === 0 || (emp.team?.id ?? 0) !== (employees[i - 1].team?.id ?? 0)) && (
+                      <tr className="border-b border-slate-200 bg-slate-50 dark:border-white/5 dark:bg-white/5">
+                        <th scope="colgroup" colSpan={isSuperAdmin ? 8 : 7} className="px-4 py-2 text-left text-sm font-semibold text-slate-900 dark:text-white">{emp.team?.name ?? "No department"}</th>
+                      </tr>
+                    )}
+                    <tr className="border-b border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">
+                      <td className="py-3 px-4 tabular-nums text-slate-600 dark:text-slate-300">{firstNo + i}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <RoyalAvatar
@@ -318,6 +342,7 @@ They are signed out and cannot log in. Their tasks move to "Old Employees' Tasks
                         </td>
                       )}
                     </tr>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>

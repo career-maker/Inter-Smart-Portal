@@ -7,6 +7,8 @@ import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
 import { BiometricPunchTimeline, punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
+import { PlannerHoursHistory } from "@/components/planner/HoursHistory";
+import { useCustomization } from "@/context/CustomizationContext";
 import { WorkTargetCard } from "@/components/attendance/WorkTargets";
 import { DailySummaryCard, EmployeeDateRangeView } from "@/components/attendance";
 
@@ -21,6 +23,7 @@ const today = () => format(new Date(), "yyyy-MM-dd");
 
 export default function MyAttendancePage() {
   const { user } = useAuthStore();
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const isTeamLead = user?.role === "Team Lead" || !!user?.is_secondary_lead; // view only for a secondary lead
 
   const [people, setPeople] = useState<Person[]>([]);
@@ -207,6 +210,8 @@ export default function MyAttendancePage() {
           date={tab === "date" ? date : [tab === "month" ? monthBounds(month || date.slice(0, 7))[1] : rangeEnd, today()].sort()[0]}
         />
       )}
+
+      {isPlanner && person && <PlannerHoursHistory userId={person.id} name={person.id === user?.id ? undefined : person.first_name} />}
 
       {person && tab !== "date" && (
         <EmployeeDateRangeView

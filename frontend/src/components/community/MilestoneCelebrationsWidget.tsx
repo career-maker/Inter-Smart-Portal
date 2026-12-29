@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Cake, PartyPopper, UserPlus } from "lucide-react";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { format } from "date-fns";
+import { CelebrationRows } from "@/components/planner/Celebrations";
+import { useCustomization } from "@/context/CustomizationContext";
 import { WishTargetPerson } from "./BirthdayWishDrawer";
 
 interface CelebrationsData {
@@ -23,6 +25,7 @@ export function MilestoneCelebrationsWidget({
   celebrations,
   onOpenWishDrawer,
 }: MilestoneCelebrationsWidgetProps) {
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const [activeTab, setActiveTab] = useState<"birthdays" | "anniversaries" | "joined">("birthdays");
 
   const bdayCount =
@@ -199,7 +202,15 @@ export function MilestoneCelebrationsWidget({
             {/* 1. BIRTHDAYS TAB */}
             {activeTab === "birthdays" && (
               <>
-                {allBirthdays.length === 0 ? (
+                {isPlanner ? (
+                  <div className="max-h-[380px] overflow-y-auto">
+                    <CelebrationRows
+                      people={allBirthdays.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: p.designation }))}
+                      onWish={(id) => { const p = allBirthdays.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "birthday" }); }}
+                      empty="No birthdays in the next 30 days."
+                    />
+                  </div>
+                ) : allBirthdays.length === 0 ? (
                   <div className="py-6 text-slate-400 dark:text-slate-500 text-xs italic">
                     No upcoming birthdays in the next 30 days.
                   </div>
@@ -263,7 +274,15 @@ export function MilestoneCelebrationsWidget({
             {/* 2. ANNIVERSARIES TAB */}
             {activeTab === "anniversaries" && (
               <>
-                {allAnniversaries.length === 0 ? (
+                {isPlanner ? (
+                  <div className="max-h-[380px] overflow-y-auto">
+                    <CelebrationRows
+                      people={allAnniversaries.map((p) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining ?? 0, sub: `${p.years} ${p.years === 1 ? "year" : "years"} with us` }))}
+                      onWish={(id) => { const p = allAnniversaries.find((x) => x.id === id); if (p) onOpenWishDrawer({ id: p.id, name: p.name, designation: p.designation, profile_photo_path: p.profile_photo_path, type: "anniversary", years: p.years }); }}
+                      empty="No work anniversaries in the next 30 days."
+                    />
+                  </div>
+                ) : allAnniversaries.length === 0 ? (
                   <div className="py-6 text-slate-400 dark:text-slate-500 text-xs italic">
                     No work anniversaries in the next 30 days.
                   </div>

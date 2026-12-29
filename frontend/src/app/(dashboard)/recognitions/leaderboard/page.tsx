@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { PageLoader } from "@/components/ui/PageLoader";
+import { AwardBars } from "@/components/planner/Charts";
+import { useCustomization } from "@/context/CustomizationContext";
 import api from "@/services/api";
 import { Trophy, Star, Award, TrendingUp, Crown, Info, X, Loader2 } from "lucide-react";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -139,6 +141,7 @@ function RankMedal({ rank }: { rank: number }) {
 }
 
 export default function RecognitionLeaderboardPage() {
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
   const [tab, setTab] = useState<"overall" | "week">("overall");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -305,6 +308,7 @@ export default function RecognitionLeaderboardPage() {
 
           return (
             <div className="overflow-x-auto">
+              {isPlanner && <div className="px-5 pt-5 pb-6"><AwardBars leaders={awardedEntries.slice(0, 6)} /></div>}
               <table className="w-full min-w-[1000px] text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-900/40 text-xs font-semibold text-slate-600 dark:text-slate-400">

@@ -6,6 +6,7 @@ import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 
 type PeriodName = "day" | "week" | "month";
+interface Average { seconds: number; days: number }
 interface Period {
   start: string;
   end: string;
@@ -15,6 +16,9 @@ interface Period {
   /** null: no Hubstaff account, or Hubstaff did not answer */
   tracked_seconds: number | null;
   floor_seconds: number;
+  /** a day's average over the finished days with any time; null when there is none yet */
+  tracked_average?: Average | null;
+  floor_average?: Average | null;
 }
 interface TargetRow {
   user_id: number;
@@ -26,6 +30,8 @@ interface TargetRow {
   hubstaff_linked: boolean | null;
   periods: Record<PeriodName, Period>;
 }
+
+const averageText = (a: Average) => `Average ${hours(a.seconds)} a day (${a.days} ${a.days === 1 ? "day" : "days"})`;
 
 const PERIODS: PeriodName[] = ["day", "week", "month"];
 const LABEL: Record<PeriodName, string> = { day: "Day", week: "Week", month: "Month" };
@@ -51,7 +57,7 @@ const TEXT: Record<State, string> = {
 const BAR: Record<State, string> = { none: "#94a3b8", off: "#94a3b8", done: "#059669", behind: "#e11d48", running: "#d97706" };
 
 /** Hours done against the mandatory hours: figure, bar and what is left. */
-export function HoursBar({ label, done, required, due }: { label?: string; done: number | null; required: number; due: number }) {
+export function HoursBar({ label, done, required, due, average }: { label?: string; done: number | null; required: number; due: number; average?: Average | null }) {
   const state = stateOf(done, required, due);
   const left = required - (done ?? 0);
   const note = { none: "Not available", off: "No mandatory hours", done: "Completed", behind: `${hours(left)} left, ${hours(due - (done ?? 0))} behind`, running: `${hours(left)} left` }[state];
@@ -70,6 +76,7 @@ export function HoursBar({ label, done, required, due }: { label?: string; done:
         <rect width={`${required ? Math.min(100, ((done ?? 0) / required) * 100) : 0}%`} height="6" rx="3" style={{ fill: BAR[state] }} />
       </svg>
       <p className={`text-xs font-medium ${TEXT[state]}`}>{note}</p>
+      {average && <p className="text-xs text-slate-600 dark:text-slate-300">{averageText(average)}</p>}
     </div>
   );
 }
@@ -110,7 +117,7 @@ function useCountUp(value: number) {
 const RING = 2 * Math.PI * 42;
 
 /** Hubstaff or floor time of one period: ring with the share done, then what is completed and what is still to do. */
-function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
+function HoursPanel({ label, colors, done, required, due, has, unavailable, average }: {
   label: string;
   colors: [string, string];
   done: number | null;
@@ -118,6 +125,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
   due: number;
   has: string;
   unavailable: string;
+  average?: Average | null;
 }) {
   const id = useId();
   const state = stateOf(done, required, due);
@@ -173,6 +181,7 @@ function HoursPanel({ label, colors, done, required, due, has, unavailable }: {
                 {hours(due - done)} to catch up
               </p>
             )}
+            {average && <p className="text-sm text-slate-600 dark:text-slate-300">{averageText(average)}</p>}
           </>
         )}
       </div>
@@ -212,6 +221,7 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
   }
 
   const p = row.periods[period];
+  const usesHubstaff = row.hubstaff_linked !== false; // people without Hubstaff only see their floor time
   const has = name ? `${name} has` : "You have";
   const late = (k: PeriodName) => [row.periods[k].tracked_seconds, row.periods[k].floor_seconds].some((s) => stateOf(s, row.periods[k].required_seconds, row.periods[k].due_seconds) === "behind");
   const label: Record<PeriodName, string> = date ? LABEL : { day: "Today", week: "This week", month: "This month" };
@@ -233,9 +243,11 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
         </div>
       </div>
       <div className="my-auto grid gap-6 pt-6 @2xl:grid-cols-2">
-        <HoursPanel label="Hubstaff time" colors={["#7FA8D1", "#3E6FA3"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has}
-          unavailable={row.hubstaff_linked === false ? "No Hubstaff account is linked." : "Hubstaff time is not available right now. Try again in a few minutes."} />
-        <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" />
+        {usesHubstaff && (
+          <HoursPanel label="Hubstaff time" colors={["#7FA8D1", "#3E6FA3"]} done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} has={has} average={period === "day" ? null : p.tracked_average}
+            unavailable="Hubstaff time is not available right now. Try again in a few minutes." />
+        )}
+        <HoursPanel label="Floor time (ESSL)" colors={["#EBC77E", "#CF8A2E"]} done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} has={has} unavailable="" average={period === "day" ? null : p.floor_average} />
       </div>
       <p className="pt-5 text-xs text-slate-500 dark:text-slate-400">
         8 hours for each working day. Holidays and approved leave are taken off, extra working days are added.
@@ -311,9 +323,9 @@ export function WorkTargetTable({ date, teamId }: { date?: string; teamId: numbe
                     <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">{r.team_name || "General"}</td>
                     <td className="px-4 py-3 text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{hours(p.required_seconds)}</td>
                     <td className="px-4 py-3">
-                      {r.hubstaff_linked === false ? <span className="text-xs text-slate-500 dark:text-slate-400">No Hubstaff account linked</span> : <HoursBar done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} />}
+                      {r.hubstaff_linked === false ? <span className="text-xs text-slate-500 dark:text-slate-400">Does not use Hubstaff</span> : <HoursBar done={p.tracked_seconds} required={p.required_seconds} due={p.due_seconds} average={period === "day" ? null : p.tracked_average} />}
                     </td>
-                    <td className="px-4 py-3"><HoursBar done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} /></td>
+                    <td className="px-4 py-3"><HoursBar done={p.floor_seconds} required={p.required_seconds} due={p.due_seconds} average={period === "day" ? null : p.floor_average} /></td>
                   </tr>
                 );
               })}

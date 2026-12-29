@@ -20,6 +20,8 @@ import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { useAuthStore } from "@/store/auth";
 import { useTopAwardee } from "@/context/TopAwardeeContext";
+import { AwardBars, AwardHead } from "@/components/planner/Charts";
+import { useCustomization } from "@/context/CustomizationContext";
 import { Portal } from "@/components/ui/portal";
 
 const RANK_STYLES = [
@@ -36,6 +38,7 @@ export function LeaderboardWidget() {
   const [leaders, setLeaders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showGuideDrawer, setShowGuideDrawer] = useState(false);
+  const isPlanner = useCustomization().settings?.ui_theme === "planner";
 
   useEffect(() => {
     const fetch = async () => {
@@ -63,6 +66,13 @@ export function LeaderboardWidget() {
         className="bg-white dark:bg-slate-800 rounded-md p-6 border border-slate-200/90 dark:border-slate-700/60 shadow-sm min-h-[220px] flex flex-col justify-between"
       >
         <div>
+          {isPlanner ? (
+            <AwardHead
+              leader={leaders[0]?.name}
+              total={leaders.reduce((n, l) => n + (l.total_achievements || 0), 0)}
+              right={<Link href="/recognitions/leaderboard" className="shrink-0 text-[13px] font-semibold text-[var(--portal-primary-color)] hover:underline">View all</Link>}
+            />
+          ) : (
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3
@@ -96,6 +106,7 @@ export function LeaderboardWidget() {
               View All
             </Link>
           </div>
+          )}
 
           <div className="space-y-2.5">
             {loading ? (
@@ -107,6 +118,8 @@ export function LeaderboardWidget() {
                 <Trophy className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-1.5 opacity-50" />
                 <p style={{ fontSize: "var(--portal-body-size, 12px)", lineHeight: "18px" }} className="text-slate-500 dark:text-slate-400 empty-state-text">No achievements recorded yet.</p>
               </div>
+            ) : isPlanner ? (
+              <AwardBars leaders={leaders} />
             ) : (
               leaders.map((entry: any) => {
                 const rankStyle = RANK_STYLES[entry.rank - 1] || RANK_STYLES[2];

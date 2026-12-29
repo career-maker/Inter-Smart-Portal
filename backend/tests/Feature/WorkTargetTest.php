@@ -40,7 +40,7 @@ class WorkTargetTest extends TestCase
         };
         $team = Team::create(['name' => 'QA', 'code' => 'QA-1']);
         $admin = $make('Super Admin');
-        $lead = $make('Team Lead', ['team_id' => $team->id]);
+        $lead = $make('Team Lead', ['team_id' => $team->id, 'email' => 'lead@example.test']);
         $ana = $make('Employee', ['team_id' => $team->id, 'email' => 'ana@example.test']);
         $ben = $make('Employee', ['team_id' => $team->id, 'email' => 'ben@example.test']);
         $other = $make('Employee');
@@ -58,7 +58,7 @@ class WorkTargetTest extends TestCase
             ['id' => 2, 'user_id' => 72, 'project_id' => 1, 'date' => '2026-12-21', 'tracked' => 3600, 'overall' => 1800, 'input_tracked' => 3600],
         ]]);
         $hs->method('getMembersWithUsers')->willReturn(['users' => [
-            ['hubstaff_user_id' => 71, 'email' => 'ana@example.test', 'name' => 'Ana'], ['hubstaff_user_id' => 72, 'email' => 'ben@example.test', 'name' => 'Ben'],
+            ['hubstaff_user_id' => 73, 'email' => 'lead@example.test', 'name' => 'Lead'], ['hubstaff_user_id' => 71, 'email' => 'ana@example.test', 'name' => 'Ana'], ['hubstaff_user_id' => 72, 'email' => 'ben@example.test', 'name' => 'Ben'],
         ]]);
         $hs->method('getProjects')->willReturn(['projects' => []]);
         $this->app->instance(HubstaffService::class, $hs);
@@ -69,6 +69,8 @@ class WorkTargetTest extends TestCase
         $this->assertSame(12 * 3600, $week['due_seconds']);      // Monday 8, Tuesday 4
         $this->assertSame(7 * 3600, $week['tracked_seconds']);
         $this->assertSame(8 * 3600, $week['floor_seconds']);
+        $this->assertSame(['seconds' => 7 * 3600, 'days' => 1], $week['tracked_average']);
+        $this->assertSame(['seconds' => 8 * 3600, 'days' => 1], $week['floor_average']); // days without work do not count
 
         // Hubstaff not answering means "unknown", never "0 hours done".
         \Illuminate\Support\Facades\Cache::flush();
@@ -95,6 +97,10 @@ class WorkTargetTest extends TestCase
         $this->assertEqualsCanonicalizing([$lead->id, $ana->id, $ben->id, $other->id], $all->keys()->all());
         $this->assertFalse($all[$other->id]['hubstaff_linked']);
         $this->assertNull($all[$other->id]['periods']['week']['tracked_seconds']);
+        // The lead has an account that never tracked anything: the same as no Hubstaff.
+        $this->assertFalse($all[$lead->id]['hubstaff_linked']);
+        $this->assertNull($all[$lead->id]['periods']['week']['tracked_seconds']);
+        $this->assertTrue($all[$ben->id]['hubstaff_linked']);
         $this->assertCount(2, $this->as($admin)->getJson('/api/hubstaff/analytics?date=2026-12-21')->assertOk()->json('users'));
     }
 }

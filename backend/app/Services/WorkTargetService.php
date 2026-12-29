@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Cache;
 class WorkTargetService
 {
     public const DAY_SECONDS = 8 * 3600;
+    private const ACTIVE_DAYS = 45;
 
     public function __construct(private WorkTimeStats $stats, private BiometricTimelineService $timeline)
     {
@@ -67,6 +68,8 @@ class WorkTargetService
 
     /**
      * Hours done against the mandatory hours for the day, week (Monday to Sunday) and month around $date.
+     * The averages are per finished day with any time in it (today is left out until it is over).
+     * Someone whose Hubstaff account has had no time for ACTIVE_DAYS counts as not using Hubstaff, like someone without an account.
      * `due_seconds` is what should be done by the end of yesterday; tracked_seconds is null when there is no Hubstaff figure.
      */
     public function forUsers(Collection $users, string $date): array
@@ -84,21 +87,33 @@ class WorkTargetService
         $required = $this->requiredPerDay($users, $start, $end);
         $floor = $this->floorPerDay($users->pluck('id')->all(), $start, $end, $today);
         $tracked = $this->trackedPerDay($start, $end, $today);
+        $active = $tracked === null ? null : $this->activeHubstaffIds($today);
+        $yesterday = Carbon::parse($today)->subDay()->toDateString();
 
-        return $users->map(function ($user) use ($periods, $required, $floor, $tracked, $today) {
+        return $users->map(function ($user) use ($periods, $required, $floor, $tracked, $active, $yesterday) {
             $hubstaffId = $tracked === null ? null : $this->stats->hubstaffIdFor($user);
+            if ($hubstaffId !== null && $active !== null && !isset($active[$hubstaffId]) && !array_sum(array_column($tracked[$hubstaffId] ?? [], 'sec'))) {
+                $hubstaffId = null;
+            }
             $mine = $hubstaffId === null ? null : array_map(fn ($d) => $d['sec'], $tracked[$hubstaffId] ?? []);
 
             $out = [];
             foreach ($periods as $name => [$from, $to]) {
                 $sum = fn (array $days, string $until) => (int) array_sum(array_filter($days, fn ($d) => $d >= $from && $d <= $until, ARRAY_FILTER_USE_KEY));
+                $average = function (array $days) use ($from, $to, $yesterday) {
+                    $worked = array_filter($days, fn ($sec, $d) => $sec > 0 && $d >= $from && $d <= min($to, $yesterday), ARRAY_FILTER_USE_BOTH);
+
+                    return $worked ? ['seconds' => (int) round(array_sum($worked) / count($worked)), 'days' => count($worked)] : null;
+                };
                 $out[$name] = [
                     'start' => $from,
                     'end' => $to,
                     'required_seconds' => $sum($required[$user->id], $to),
-                    'due_seconds' => $sum($required[$user->id], min($to, Carbon::parse($today)->subDay()->toDateString())),
+                    'due_seconds' => $sum($required[$user->id], min($to, $yesterday)),
                     'tracked_seconds' => $mine === null ? null : $sum($mine, $to),
                     'floor_seconds' => $sum($floor[$user->id] ?? [], $to),
+                    'tracked_average' => $mine === null ? null : $average($mine),
+                    'floor_average' => $average($floor[$user->id] ?? []),
                 ];
             }
 
@@ -124,6 +139,22 @@ class WorkTargetService
 
         // Nothing stored yet: one request asks Hubstaff, the others do not wait for it.
         return Cache::lock("{$key}_fill", 60)->get($read) ?: null;
+    }
+
+    /** Hubstaff ids with any time in the last ACTIVE_DAYS, as keys. Null while that is not known. */
+    private function activeHubstaffIds(string $today): ?array
+    {
+        $load = function () use ($today) {
+            $days = $this->stats->hubstaffPerDay(Carbon::parse($today)->subDays(self::ACTIVE_DAYS)->toDateString(), $today);
+
+            return ['ids' => $days ? array_fill_keys(array_keys(array_filter($days, fn ($d) => array_sum(array_column($d, 'sec')) > 0)), true) : null];
+        };
+        $read = fn () => Cache::flexible('hubstaff_active_ids', [6 * 3600, 4 * 86400], $load)['ids'];
+        if (Cache::has('hubstaff_active_ids')) {
+            return $read();
+        }
+
+        return Cache::lock('hubstaff_active_ids_fill', 60)->get($read) ?: null;
     }
 
     /** Floor seconds per person and day: [user_id => ['Y-m-d' => int]]. */

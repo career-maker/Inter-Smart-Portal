@@ -35,6 +35,8 @@ import { useCustomization } from "@/context/CustomizationContext";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
+import { ChartFills } from "@/components/planner/Charts";
+import { PlannerWaterNudge } from "@/components/planner/Water";
 import { PlannerBanner } from "@/components/planner/PlannerBanner";
 import { NAV_ITEM_ICONS } from "@/lib/navItemIcons";
 import { NAV_GROUPS, KNOWLEDGE_HUB_URL, applyMenuLayout, type NavGroup, type NavItem, type MenuLayout } from "@/lib/navGroups";
@@ -1606,6 +1608,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       )}
+
+      {isPlanner && <><ChartFills /><PlannerWaterNudge /></>}
 
       {/* Floating Sticky Notes Widget (Available across all user roles) */}
       <StickyNotesWidget />

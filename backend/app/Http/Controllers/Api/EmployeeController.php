@@ -245,6 +245,8 @@ class EmployeeController extends Controller
         match ($request->input('sort')) {
             'newest' => $query->orderByDesc('created_at')->orderByDesc('id'),
             'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            // department by department, people without one last
+            'department' => $query->orderByRaw('team_id IS NULL')->orderBy(\App\Models\Team::select('name')->whereColumn('teams.id', 'users.team_id'))->orderBy('team_id')->orderBy('first_name')->orderBy('last_name')->orderBy('id'),
             'name_desc' => $query->orderByDesc('first_name')->orderByDesc('last_name')->orderByDesc('id'),
             default => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id'),
         };

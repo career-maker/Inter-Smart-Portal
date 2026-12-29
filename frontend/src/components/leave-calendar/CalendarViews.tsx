@@ -37,6 +37,7 @@ function EventChip({ ev, label }: { ev: CalendarEvent; label: string }) {
   return (
     <div
       title={`${ev.user?.name ? `${ev.user.name} — ` : ""}${ev.title} (${ev.status || "Pending"})`}
+      data-cal-chip={isWfhEvent(ev) ? "wfh" : ev.status === "Approved" ? "leave" : "waiting"}
       className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold shadow-2xs ${chipClass(ev)}`}
     >
       {isWfhEvent(ev) && <Laptop className="h-3 w-3 shrink-0" />}
@@ -51,6 +52,7 @@ function WeekEventChip({ ev, isTeamView }: { ev: CalendarEvent; isTeamView: bool
   return (
     <div
       title={`${ev.user?.name ? `${ev.user.name} — ` : ""}${ev.title} (${ev.status || "Pending"})`}
+      data-cal-chip={isWfhEvent(ev) ? "wfh" : ev.status === "Approved" ? "leave" : "waiting"}
       className={`rounded-md border px-2 py-1 shadow-2xs ${chipClass(ev)}`}
     >
       <div className="flex items-center gap-1 text-xs font-semibold">
@@ -66,6 +68,7 @@ function HolidayChip({ ev }: { ev: CalendarEvent }) {
   return (
     <div
       title={ev.title}
+      data-cal-chip="holiday"
       className="flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-700 shadow-2xs dark:border-rose-800/60 dark:bg-rose-900/50 dark:text-rose-200"
     >
       <Gift className="h-3.5 w-3.5 shrink-0" />
@@ -76,6 +79,7 @@ function HolidayChip({ ev }: { ev: CalendarEvent }) {
 
 const WeekendPill = ({ className = "" }: { className?: string }) => (
   <span
+    data-cal-weekend=""
     className={`rounded-md bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-600 dark:bg-rose-900/40 dark:text-rose-300 ${className}`}
   >
     Weekend
@@ -102,10 +106,10 @@ interface MonthViewProps {
 
 export function MonthView({ days, currentDate, selectedDate, events, isTeamView, onSelect }: MonthViewProps) {
   return (
-    <div>
-      <div className="grid grid-cols-7 border-y border-slate-200/70 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/50">
+    <div data-cal="month">
+      <div data-cal-head="" className="grid grid-cols-7 border-y border-slate-200/70 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/50">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="py-2.5 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <div key={d} data-day={d[0] + d.slice(1).toLowerCase()} className="py-2.5 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
             {d}
           </div>
         ))}
@@ -147,6 +151,7 @@ export function MonthView({ days, currentDate, selectedDate, events, isTeamView,
               tabIndex={0}
               aria-pressed={selected}
               aria-label={format(day, "EEEE, d MMMM yyyy")}
+              data-cal-cell={today ? "today" : !inMonth ? "out" : nonWorking ? "off" : "day"}
               onClick={() => onSelect(day)}
               onKeyDown={cellKeyDown(() => onSelect(day))}
               className={`portal-focus-inset relative flex min-h-[96px] cursor-pointer flex-col gap-1 border-b border-r border-slate-100 p-1.5 transition-colors hover:brightness-[0.98] sm:min-h-[112px] sm:p-2 dark:border-slate-800 ${bg} ${
@@ -209,7 +214,7 @@ interface WeekViewProps {
 
 export function WeekView({ days, selectedDate, events, isTeamView, onSelect }: WeekViewProps) {
   return (
-    <div className="grid grid-cols-1 divide-y divide-slate-100 border-t border-slate-200/70 md:grid-cols-7 md:divide-x md:divide-y-0 dark:divide-slate-800 dark:border-slate-800">
+    <div data-cal="week" className="grid grid-cols-1 divide-y divide-slate-100 border-t border-slate-200/70 md:grid-cols-7 md:divide-x md:divide-y-0 dark:divide-slate-800 dark:border-slate-800">
       {days.map((day) => {
         const selected = !!selectedDate && isSameDay(day, selectedDate);
         const today = isToday(day);
