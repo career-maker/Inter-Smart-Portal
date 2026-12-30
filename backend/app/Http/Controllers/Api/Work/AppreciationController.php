@@ -10,9 +10,10 @@ use App\Support\Access;
 use App\Support\Notify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
- * Appreciation: team leads, HR and PCs nominate; the project manager or HR approves. Approval shares it on the Hall
+ * Appreciation: team leads, HR and PCs nominate; a Super Admin approves and may choose another person. Approval shares it on the Hall
  * (a Recognition for 30 days) and as a company announcement.
  */
 class AppreciationController extends Controller
@@ -30,7 +31,7 @@ class AppreciationController extends Controller
             return $this->refuse('Appreciation is for team leads, HR and the Project Office.');
         }
         $q = Appreciation::with(['nominee:id,first_name,last_name', 'nominator:id,first_name,last_name'])->latest();
-        if (! $approver) {
+        if (! Access::appreciationSeesAll($user)) {
             $q->where('nominated_by', $user->id);
         }
 
@@ -41,10 +42,10 @@ class AppreciationController extends Controller
         ]);
     }
 
-    /** Active people a nominator can pick (id and name only), because nominators may not have access to the employee list. */
+    /** Active people a nominator, or the Super Admin when approving, can pick (id and name only), because nominators may not have access to the employee list. */
     public function people(Request $request)
     {
-        if (! Access::appreciationNominator($request->user())) {
+        if (! Access::appreciationNominator($request->user()) && ! Access::appreciationApprover($request->user())) {
             return $this->refuse('Only team leads, HR and the project coordinators can nominate someone.');
         }
 
@@ -74,7 +75,7 @@ class AppreciationController extends Controller
     {
         $user = $request->user();
         if (! Access::appreciationApprover($user)) {
-            return $this->refuse('Only the project manager or HR can approve an appreciation.');
+            return $this->refuse('Only a Super Admin can approve an appreciation.');
         }
         if ($appreciation->status !== 'Pending') {
             return $this->refuse('This nomination was already decided.');
@@ -82,7 +83,15 @@ class AppreciationController extends Controller
         $data = $request->validate([
             'approve' => ['required', 'boolean'],
             'note' => ['nullable', 'string', 'max:1000', 'required_if:approve,false'],
+            'nominee_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('status', 'Active')], // someone else instead
         ], ['note.required_if' => 'Give a reason when you reject.']);
+
+        if ($data['approve'] && ! empty($data['nominee_id']) && (int) $data['nominee_id'] !== $appreciation->nominee_id) {
+            $was = $appreciation->nominee;
+            $appreciation->nominee_id = (int) $data['nominee_id'];
+            $appreciation->load('nominee');
+            $data['note'] = trim("Changed from {$was->first_name} {$was->last_name} to {$appreciation->nominee->first_name} {$appreciation->nominee->last_name}. " . ($data['note'] ?? ''));
+        }
 
         DB::transaction(function () use ($appreciation, $data, $user) {
             $appreciation->fill([
@@ -109,7 +118,7 @@ class AppreciationController extends Controller
             $appreciation->save();
         });
 
-        $msg = $data['approve'] ? 'Approved and shared on the Hall and as an announcement.' : 'Rejected: ' . $data['note'];
+        $msg = $data['approve'] ? trim('Approved and shared on the Hall and as an announcement. ' . ($data['note'] ?? '')) : 'Rejected: ' . $data['note'];
         Notify::users([$appreciation->nominator], 'Appreciation ' . strtolower($appreciation->status), "{$appreciation->title}: {$msg}", 'appreciation.decided', null, $user);
         if ($data['approve']) {
             Notify::users([$appreciation->nominee], 'You were appreciated', $appreciation->title, 'appreciation.received', null, $user);

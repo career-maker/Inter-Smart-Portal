@@ -43,19 +43,35 @@ class AppreciationTest extends TestCase
         // the nominator cannot approve; the member sees nothing
         $this->as($lead)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertStatus(403);
 
-        // reject needs a reason
-        $this->as($hrUser)->postJson("/api/appreciations/$id/decision", ['approve' => false])->assertStatus(422);
+        // HR and the project manager see it but no longer decide; only the Super Admin is told and approves
+        $admin = User::factory()->create();
+        $admin->assignRole('Super Admin');
+        $this->as($hrUser)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertStatus(403);
+        $this->as($manager)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertStatus(403);
+        $this->as($hrUser)->getJson('/api/appreciations')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('can_approve', false);
+        $second = $this->as($lead)->postJson('/api/appreciations', ['nominee_id' => $member->id, 'title' => 'Team player', 'reason' => 'Helped QA'])->assertCreated()->json('data.id');
+        $this->assertSame([1, 0, 0], [$admin->notifications()->count(), $hrUser->notifications()->count(), $manager->notifications()->count()]);
 
-        // HR approves: Hall entry and announcement exist
-        $this->as($hrUser)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertOk();
+        $this->as($admin)->getJson('/api/appreciations/people')->assertOk()->assertJsonCount(4, 'data'); // choices for "Give to"
+
+        // reject needs a reason
+        $this->as($admin)->postJson("/api/appreciations/$id/decision", ['approve' => false])->assertStatus(422);
+
+        // the Super Admin approves: Hall entry and announcement exist
+        $this->as($admin)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertOk();
         $this->assertSame(1, Recognition::where('user_id', $member->id)->where('title', 'Star of the month')->count());
         $this->assertSame(1, Announcement::where('category', 'Appreciation')->count());
 
         // cannot be decided twice
-        $this->as($manager)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertStatus(403);
+        $this->as($admin)->postJson("/api/appreciations/$id/decision", ['approve' => true])->assertStatus(403);
+
+        // the Super Admin may give it to someone else, and the change is recorded
+        $this->as($admin)->postJson("/api/appreciations/$second/decision", ['approve' => true, 'nominee_id' => $hrUser->id])->assertOk();
+        $this->assertSame([$hrUser->id], Recognition::where('title', 'Team player')->pluck('user_id')->all());
+        $this->assertStringContainsString('Changed from', \App\Models\Appreciation::find($second)->decision_note);
 
         // the project manager sees all, the nominator sees own
-        $this->as($manager)->getJson('/api/appreciations')->assertOk()->assertJsonCount(1, 'data');
+        $this->as($manager)->getJson('/api/appreciations')->assertOk()->assertJsonCount(2, 'data');
     }
 
     /** Sign in with a real bearer token, like the other feature tests (CheckEmployeeStatus needs a personal access token). */

@@ -1,28 +1,29 @@
 "use client";
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
+import { UiverseSelect } from "@/components/ui/UiverseSelect";
 import { useEffect, useState, useCallback } from "react";
 import api from "@/services/api";
 import { Page, Panel, Row, Dot, Primary, Quiet, Alert, Spinner, Label, field, errMsg } from "@/components/clean";
 
-/** Team leads, HR and the Project Office nominate; the project manager or HR approves. Approved ones go to the Hall and to an announcement. */
+/** Team leads, HR and the Project Office nominate; the Super Admin approves and can choose another person. Approved ones go to the Hall and to an announcement. */
 export default function AppreciationPage() {
   const [d, setD] = useState<any>(null);
   const [people, setPeople] = useState<any[]>([]);
   const [unavailable, setUnavailable] = useState(false);
   const load = useCallback(() => { api.get("/appreciations").then((r) => setD(r.data)).catch((e) => { if ([403, 404].includes(e?.response?.status)) setUnavailable(true); }); }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (d?.can_nominate) api.get("/appreciations/people").then((r) => setPeople(r.data.data)).catch(() => {}); }, [d?.can_nominate]);
+  useEffect(() => { if (d?.can_nominate || d?.can_approve) api.get("/appreciations/people").then((r) => setPeople(r.data.data)).catch(() => {}); }, [d?.can_nominate, d?.can_approve]);
 
   if (unavailable) return <Page title="Appreciation" hint="Appreciation is for team leads, HR and the Project Office." children={null} />;
   if (!d) return <Spinner />;
 
   return (
-    <Page title="Appreciation" hint={d.can_approve ? "Approve nominations. Approved ones are shown on the Hall page and posted as an announcement." : "Nominate someone. The project manager or HR approves it."}>
+    <Page title="Appreciation" hint={d.can_approve ? "Approve nominations. Approved ones are shown on the Hall page and posted as an announcement." : "Nominate someone. The Super Admin approves it."}>
       {d.can_nominate && <Nominate people={people} onSent={load} />}
       <Panel className="p-0">
         {d.data.length === 0 && <Row className="text-slate-500">No nominations yet.</Row>}
-        {d.data.map((a: any) => <Item key={a.id} a={a} canApprove={d.can_approve} onDone={load} />)}
+        {d.data.map((a: any) => <Item key={a.id} a={a} people={people} canApprove={d.can_approve} onDone={load} />)}
       </Panel>
     </Page>
   );
@@ -54,12 +55,13 @@ function Nominate({ people, onSent }: { people: any[]; onSent: () => void }) {
   );
 }
 
-function Item({ a, canApprove, onDone }: { a: any; canApprove: boolean; onDone: () => void }) {
+function Item({ a, people, canApprove, onDone }: { a: any; people: any[]; canApprove: boolean; onDone: () => void }) {
   const [note, setNote] = useState("");
+  const [person, setPerson] = useState(String(a.nominee_id));
   const [err, setErr] = useState<string | null>(null);
   const decide = async (approve: boolean) => {
     setErr(null);
-    try { await api.post(`/appreciations/${a.id}/decision`, { approve, note: note || null }); onDone(); } catch (e: any) { setErr(errMsg(e)); }
+    try { await api.post(`/appreciations/${a.id}/decision`, { approve, note: note || null, ...(approve ? { nominee_id: Number(person) } : {}) }); onDone(); } catch (e: any) { setErr(errMsg(e)); }
   };
   const tone = a.status === "Approved" ? "ok" : a.status === "Rejected" ? "bad" : "warn";
   return (
@@ -74,8 +76,13 @@ function Item({ a, canApprove, onDone }: { a: any; canApprove: boolean; onDone: 
         <p className="text-xs text-slate-500">Nominated by {a.nominator?.first_name} {a.nominator?.last_name}{a.decision_note ? `. Note: ${a.decision_note}` : ""}</p>
         {err && <Alert>{err}</Alert>}
         {canApprove && a.status === "Pending" && (
-          <div className="flex items-center gap-4 flex-wrap">
-            <input className={`${field} max-w-sm`} placeholder="Reason, needed to reject" value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="flex items-end gap-4 flex-wrap">
+            <div role="group" aria-label="Give the appreciation to" className="w-full sm:w-60">
+              <Label>Give to</Label>
+              <UiverseSelect searchable className="w-full" triggerClassName="w-full" value={person} onChange={(v: any) => setPerson(String(v))}
+                options={(!a.nominee || people.some((p) => p.id === a.nominee_id) ? people : [a.nominee, ...people]).map((p) => ({ value: String(p.id), label: `${p.first_name} ${p.last_name ?? ""}`.trim() }))} />
+            </div>
+            <input aria-label="Reason" className={`${field} max-w-sm`} placeholder="Reason, needed to reject" value={note} onChange={(e) => setNote(e.target.value)} />
             <Primary onClick={() => decide(true)}>Approve</Primary>
             <Quiet onClick={() => decide(false)}>Reject</Quiet>
           </div>

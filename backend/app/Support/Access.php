@@ -218,14 +218,20 @@ class Access
         return self::hr($user) || self::pmo($user) || Team::where('team_lead_id', $user->id)->exists();
     }
 
-    /** Appreciation is approved by project managers or HR. */
+    /** Appreciation is approved by a Super Admin only (owner's decision, 30 Dec 2026). */
     public static function appreciationApprover(User $user): bool
     {
-        return self::hr($user) || self::pmoManager($user);
+        return $user->hasRole('Super Admin');
     }
 
     public static function appreciationApprovers()
     {
-        return self::pmoManagers()->merge(self::usersWith('hr'))->unique('id');
+        return User::role('Super Admin')->where('status', 'Active')->get();
+    }
+
+    /** HR and project managers still see every nomination; other nominators see their own. */
+    public static function appreciationSeesAll(User $user): bool
+    {
+        return self::appreciationApprover($user) || self::hr($user) || self::pmoManager($user);
     }
 }
