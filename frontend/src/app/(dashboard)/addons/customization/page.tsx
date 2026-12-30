@@ -3,40 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
-  Palette,
-  Type,
-  Layout,
-  Maximize2,
-  Sliders,
-  Globe,
-  RotateCcw,
-  Save,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Search,
-  Check,
-  Eye,
-  ShieldCheck,
-  ChevronRight,
-  ExternalLink,
-  Bookmark,
-  Bell,
-  Rocket,
-  Image as ImageIcon,
-  Upload,
-  Layers,
-  Square,
-  LogIn as LogInIcon,
-  Box,
-  ToggleLeft,
-  ToggleRight,
-  Shield,
-  FileText,
-  Video,
-  Film,
-  Play,
+  Palette, Type, Layout, RotateCcw, Save, AlertCircle, Loader2, Search, Check,
+  Eye, Bookmark, Bell, Rocket, Image as ImageIcon, Upload, LogIn as LogInIcon,
+  Box, ToggleLeft, ToggleRight, Video, Film,
 } from "lucide-react";
+import { Box3D, CheckCircle23D, Globe3D, Image3D, Layers3D, Palette3D, ShieldCheck3D, Sliders3D, Type3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import AccessSettingsCard from "@/components/settings/AccessSettingsCard";
 import ModuleSwitchesCard from "@/components/settings/ModuleSwitchesCard";
@@ -991,7 +962,7 @@ export default function CustomizationPage() {
     return (
       <div className="">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-center space-y-3">
-          <ShieldCheck className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldCheck3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-lg font-semibold">Super Admin Access Only</h2>
           <p className="text-xs">Only Super Administrators have permission to modify portal branding and customizations.</p>
         </div>
@@ -1035,7 +1006,7 @@ export default function CustomizationPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-purple-600 text-white shadow-md shadow-purple-600/20">
-              <Palette className="w-5 h-5" />
+              <Palette3D className="w-5 h-5" />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -1076,7 +1047,7 @@ export default function CustomizationPage() {
       {successMessage && (
         <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold animate-in fade-in">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle23D className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{successMessage}</span>
           </div>
           <button
@@ -1108,7 +1079,7 @@ export default function CustomizationPage() {
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <ImageIcon className="w-5 h-5" />
+                <Image3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Favicon & Company Logo Branding</h2>
@@ -1551,7 +1522,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Type className="w-5 h-5" />
+                <Type3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Portal Typography & Font Family</h2>
@@ -1605,7 +1576,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-teal-100 dark:border-teal-950">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300">
-                  <Palette className="w-5 h-5" />
+                  <Palette3D className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -2237,7 +2208,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Box className="w-5 h-5" />
+                <Box3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Sidebar Navigation Styling</h2>
@@ -2543,7 +2514,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Sliders className="w-5 h-5" />
+                <Sliders3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Font Sizing & Scale Multipliers</h2>
@@ -2640,7 +2611,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Layers className="w-5 h-5" />
+                <Layers3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Workplace Layout Density</h2>
@@ -2676,7 +2647,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Globe className="w-5 h-5" />
+                <Globe3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Page Title & Browser Tab Format</h2>

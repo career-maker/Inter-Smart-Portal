@@ -5,35 +5,11 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
-  CalendarCheck,
-  Settings2,
-  Users,
-  History,
-  PlayCircle,
-  ShieldCheck,
-  AlertCircle,
-  CheckCircle2,
-  RefreshCw,
-  Loader2,
-  Save,
-  Check,
-  Search,
-  Filter,
-  ArrowRight,
-  Calendar,
-  Clock,
-  UserCheck,
-  UserX,
-  Edit3,
-  Sliders,
-  Layers,
-  ChevronRight,
-  TrendingUp,
-  FileSpreadsheet,
-  AlertTriangle,
-  HelpCircle,
-  X,
+  Settings2, Users, History, PlayCircle, ShieldCheck, AlertCircle, CheckCircle2,
+  RefreshCw, Loader2, Save, Check, Search, Filter, Calendar, Clock, Layers,
+  TrendingUp, X,
 } from "lucide-react";
+import { CalendarCheck3D, CheckCircle23D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import { useAuthStore } from "@/store/auth";
 import leavePolicyApi, {
@@ -349,7 +325,7 @@ export default function LeavePolicyManagementPage() {
     return (
       <div className="">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-center space-y-3">
-          <ShieldCheck className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldCheck3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-lg font-semibold">Super Admin Access Required</h2>
           <p className="text-xs">Only Super Administrators can configure and manage the company leave policy.</p>
         </div>
@@ -370,7 +346,7 @@ export default function LeavePolicyManagementPage() {
             <span className="text-slate-900 dark:text-white">Leave Policy Management</span>
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <CalendarCheck className="w-5 h-5 text-[var(--portal-primary-color)]" />
+            <CalendarCheck3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
             <span>Leave Policy Management</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1307,7 +1283,7 @@ export default function LeavePolicyManagementPage() {
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <CheckCircle23D className="w-4 h-4 text-emerald-500" />
                   <span>Execution Results for Cycle [{simulationResult.cycle_key}]</span>
                 </h3>
                 <span className="text-xs text-slate-500">{simulationResult.cycle_month}</span>

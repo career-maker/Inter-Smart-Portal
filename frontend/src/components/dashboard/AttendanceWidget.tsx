@@ -2,22 +2,10 @@
 
 import { useState, useEffect } from "react";
 import {
-  Clock,
-  History,
-  X,
-  RefreshCw,
-  LogIn,
-  LogOut,
-  Coffee,
-  CheckCircle2,
-  AlertCircle,
-  ShieldCheck,
-  CalendarCheck,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  User as UserIcon,
+  History, X, RefreshCw, LogIn, LogOut, Coffee, CheckCircle2, AlertCircle,
+  ChevronLeft, ChevronRight, User as UserIcon,
 } from "lucide-react";
+import { CalendarCheck3D, Clock3D } from "@/components/ui/icons3d";
 import { format, addDays, subDays, parseISO } from "date-fns";
 import { daySegments } from "@/lib/daySegments";
 import api from "@/services/api";
@@ -375,7 +363,7 @@ export function AttendanceWidget({
               }}
               className="dark:text-white flex items-center gap-2 box-title"
             >
-              <Clock className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+              <Clock3D className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
               Today's Attendance
             </h2>
             <p
@@ -439,7 +427,7 @@ export function AttendanceWidget({
           <div className="mb-4 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10 shadow-2xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/60 text-[var(--portal-primary-color)] dark:text-purple-300 flex items-center justify-center shrink-0">
-                <CalendarCheck className="w-4 h-4" />
+                <CalendarCheck3D data-tile="" className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -639,7 +627,7 @@ export function AttendanceWidget({
                   </div>
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0">
-                    <CalendarCheck className="w-5 h-5" />
+                    <CalendarCheck3D data-tile="" className="w-5 h-5" />
                   </div>
                 )}
                 <div className="min-w-0">
@@ -1053,7 +1041,7 @@ export function AttendanceWidget({
                             </div>
                           ) : (
                             <div className="text-center py-8 text-slate-400">
-                              <Clock className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
+                              <Clock3D className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
                               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                 No punches registered on this date
                               </p>

@@ -3,7 +3,8 @@
 import { punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, AlertCircle, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, AlertCircle, AlertTriangle } from "lucide-react";
+import { CheckCircle23D } from "@/components/ui/icons3d";
 import Link from "next/link";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -262,7 +263,7 @@ export default function AttendanceDetailsPage({ params }: PageProps) {
 
                 {data.is_currently_working && (
                   <div className="p-4 border border-blue-500/30 bg-blue-500/10 rounded-lg flex gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                    <CheckCircle23D className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-blue-200">Currently Working</p>
                       <p className="text-sm text-blue-100">

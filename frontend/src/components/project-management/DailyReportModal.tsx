@@ -4,25 +4,10 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { differenceInDays, format, parseISO } from "date-fns";
 import {
-  FileText,
-  Calendar,
-  Users,
-  User,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  PlayCircle,
-  PauseCircle,
-  Copy,
-  Download,
-  Image as ImageIcon,
-  Check,
-  X,
-  Loader2,
-  Lock,
-  ChevronDown,
-  Layers,
-  } from "lucide-react";
+  Users, Clock, CheckCircle2, AlertTriangle, PlayCircle, Copy, Download, Image as ImageIcon,
+  Check, X, Loader2, Lock, Layers,
+} from "lucide-react";
+import { FileText3D, Image3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { Portal } from "@/components/ui/portal";
@@ -621,7 +606,7 @@ export function DailyReportModal({
           <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-purple-50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-purple-950/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-purple-600 flex items-center justify-center text-white shadow-md shadow-purple-500/20">
-                <FileText className="w-5 h-5" />
+                <FileText3D data-tile="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1033,7 +1018,7 @@ export function DailyReportModal({
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/90">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-500/20 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center">
-                  <ImageIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                  <Image3D data-tile="" className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Daily Report Image Preview</h3>

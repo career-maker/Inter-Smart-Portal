@@ -4,7 +4,11 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, AlertTriangle, CheckCircle, Clock, Loader2, Link2, ChevronLeft, ChevronRight, Calendar as CalendarIcon, X } from "lucide-react";
+import {
+  ArrowLeft, AlertTriangle, Clock, Loader2, Link2, ChevronLeft, ChevronRight,
+  Calendar as CalendarIcon, X,
+} from "lucide-react";
+import { CheckCircle3D } from "@/components/ui/icons3d";
 import { 
   format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths 
 } from "date-fns";
@@ -628,7 +632,7 @@ export default function ApplyLeavePage() {
               {/* Success Badge */}
               <div className="flex justify-center">
                 <div className="w-16 h-16 rounded-full bg-emerald-500/15 border-2 border-emerald-500/30 flex items-center justify-center animate-bounce">
-                  <CheckCircle className="w-8 h-8 text-emerald-500" />
+                  <CheckCircle3D data-tile="" className="w-8 h-8 text-emerald-500" />
                 </div>
               </div>
 

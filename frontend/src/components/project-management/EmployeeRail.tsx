@@ -1,6 +1,6 @@
 "use client";
 
-import { Users } from "lucide-react";
+import { Users3D } from "@/components/ui/icons3d";
 import { ArrangeArrows, photoSrc } from "@/components/project-management/TaskBoard";
 
 export type RailItem = { key: string; name: string; sub?: string; count: number; overdue: number; photo?: string | null };
@@ -13,7 +13,7 @@ function Face({ item, on }: { item: RailItem; on: boolean }) {
   return (
     <span className="relative shrink-0">
       {item.key === "all" ? (
-        <span className={`grid h-10 w-10 place-items-center rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-100`}><Users className="h-4 w-4" /></span>
+        <span className={`grid h-10 w-10 place-items-center rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-100`}><Users3D data-tile="" className="h-4 w-4" /></span>
       ) : src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" referrerPolicy="no-referrer" loading="lazy" className={`h-10 w-10 rounded-full object-cover bg-slate-200`} />

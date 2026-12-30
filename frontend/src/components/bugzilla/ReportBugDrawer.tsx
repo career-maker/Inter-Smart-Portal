@@ -4,21 +4,8 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import {
-  Bug,
-  X,
-  Plus,
-  Loader2,
-  AlertCircle,
-  Upload,
-  CheckCircle2,
-  ExternalLink,
-  Link2,
-  CheckSquare,
-  Building2,
-  FolderKanban,
-  Layers,
-} from "lucide-react";
+import { X, Plus, Loader2, AlertCircle, CheckCircle2, ExternalLink, Link2 } from "lucide-react";
+import { Bug3D, FolderKanban3D } from "@/components/ui/icons3d";
 import { bugzillaApi } from "@/services/bugzilla";
 import pmApi from "@/services/pm";
 import {
@@ -385,7 +372,7 @@ export function ReportBugDrawer({
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-rose-50/70 via-white to-white dark:from-rose-950/30 dark:via-slate-900 dark:to-slate-900 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-500/20 shadow-xs shrink-0">
-              <Bug className="w-5 h-5" />
+              <Bug3D data-tile="" className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -428,7 +415,7 @@ export function ReportBugDrawer({
           {/* Section: Project & Mandatory Task */}
           <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-4">
             <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <FolderKanban className="w-4 h-4 text-rose-600" />
+              <FolderKanban3D className="w-4 h-4 text-rose-600" />
               <span>Project & Assigned Task</span>
             </h3>
 

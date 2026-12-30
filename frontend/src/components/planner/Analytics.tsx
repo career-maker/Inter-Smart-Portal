@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { CalendarRange, LayoutGrid } from "lucide-react";
+import { CalendarRange3D, LayoutGrid3D } from "@/components/ui/icons3d";
 import { CountUp, Delta, Radar, Segmented, Tooltip, Treemap, type TipApi } from "@/components/dashboard/AnalyticsBento";
 import { useAnalyticsCards } from "@/components/dashboard/AttendanceAnalytics";
 import { PlannerHead } from "./Celebrations";
@@ -26,7 +26,7 @@ export function PlannerAnalytics() {
   return (
     <div className="dl grid grid-cols-1 gap-6 xl:grid-cols-12">
       <section className="dl-card @container flex min-w-0 flex-col p-5 sm:p-6 xl:col-span-7" aria-label={byTeam.title}>
-        <PlannerHead icon={LayoutGrid} tone="blue" title={byTeam.title} sub="Bigger tile, more people present" right={
+        <PlannerHead icon={LayoutGrid3D} tone="blue" title={byTeam.title} sub="Bigger tile, more people present" right={
           <ul className="hidden flex-wrap justify-end gap-x-4 gap-y-1 pt-1.5 text-[13px] text-[var(--dl-ink-2)] @min-[560px]:flex">{byTeam.groups.map((g) => <Key key={g.id} name={g.name} color={g.color} />)}</ul>
         } />
         <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--dl-ink-2)] @min-[560px]:hidden">{byTeam.groups.map((g) => <Key key={g.id} name={g.name} color={g.color} />)}</ul>
@@ -50,7 +50,7 @@ export function PlannerAnalytics() {
       </section>
 
       <section className="dl-card flex min-w-0 flex-col p-5 sm:p-6 xl:col-span-5" aria-label={leave.title}>
-        <PlannerHead icon={CalendarRange} tone="violet" title={leave.title} sub="Approved leave, further out means more days" right={leave.years.length > 1 ? <Segmented label="Year" items={leave.years.map((y) => y.label)} value={year} onChange={setYear} /> : <span className="rounded-full bg-[var(--dl-surface-2)] px-3 py-1.5 text-[13px] font-semibold text-[var(--dl-ink)]">{shown.label}</span>} />
+        <PlannerHead icon={CalendarRange3D} tone="violet" title={leave.title} sub="Approved leave, further out means more days" right={leave.years.length > 1 ? <Segmented label="Year" items={leave.years.map((y) => y.label)} value={year} onChange={setYear} /> : <span className="rounded-full bg-[var(--dl-surface-2)] px-3 py-1.5 text-[13px] font-semibold text-[var(--dl-ink)]">{shown.label}</span>} />
         <div className="flex flex-1 items-center"><Radar values={shown.values} unit={leave.unit} axis={leave.axis!} year={shown.label} color={TONE.blue.ink} prefix="" mono={FONT} tip={tip} fromZero /></div>
         <dl className="mt-4 grid grid-cols-2 gap-3">
           {shown.stats.map((s) => (

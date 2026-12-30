@@ -2,7 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect } from "react";
-import { X, Loader2, UserPlus, AlertCircle, Search } from "lucide-react";
+import { X, Loader2, AlertCircle, Search } from "lucide-react";
+import { UserPlus3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
 import { ProjectMember, ProjectRole, PROJECT_ROLES, AddProjectMemberPayload } from "@/types/pm";
@@ -131,7 +132,7 @@ export function AddProjectMemberModal({
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <UserPlus className="w-5 h-5" />
+                <UserPlus3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Add Project Member</h2>

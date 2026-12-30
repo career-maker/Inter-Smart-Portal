@@ -2,7 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useEffect, useState, useCallback } from "react";
-import { Users, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -63,7 +64,7 @@ export default function LeadsPage() {
     <div className="space-y-6 [&_label]:block [&_label]:mb-1 [&_label]:text-xs [&_label]:text-slate-500">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <Users className="h-7 w-7 text-amber-500" /> Leads
+          <Users3D className="h-7 w-7 text-amber-500" /> Leads
         </h1>
         <p className="text-slate-600 dark:text-slate-300">Track every lead from first contact to a signed project.</p>
       </div>

@@ -2,7 +2,7 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useEffect, useState, useCallback } from "react";
-import { FolderPlus } from "lucide-react";
+import { FolderPlus3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { SALES_SHEET } from "@/lib/salesSheet";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,7 @@ export default function SalesProjectsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <FolderPlus className="h-7 w-7 text-amber-500" /> Sales Projects
+            <FolderPlus3D className="h-7 w-7 text-amber-500" /> Sales Projects
           </h1>
           <p className="text-slate-600 dark:text-slate-300">Create projects and follow payment and progress.</p>
         </div>

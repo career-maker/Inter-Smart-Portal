@@ -1,0 +1,133 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * 3D pictures for menus, cards and headers, from https://3dicons.co (CC0, files in public/icons3d).
+ * They take the same props as the Lucide icon they stand for. Buttons, tables and form controls keep Lucide icons.
+ * With data-tile the picture fills the coloured square around it (styles in globals.css, "3D icons").
+ */
+type Props = { className?: string; style?: CSSProperties; size?: number | string; strokeWidth?: number; "data-tile"?: string };
+
+const icon3d = (file: string) => {
+  const Icon3D = ({ className, style, size = 24, "data-tile": tile }: Props) => (
+    // eslint-disable-next-line @next/next/no-img-element -- small static files, nothing to optimise
+    <img src={`/icons3d/${file}.webp`} alt="" aria-hidden draggable={false} decoding="async" data-tile={tile} width={size} height={size} className={cn("icon3d", className)} style={style} />
+  );
+  return Icon3D;
+};
+
+export const Activity3D = icon3d("chart");
+export const Award3D = icon3d("medal");
+export const BadgeCheck3D = icon3d("medal");
+export const Banknote3D = icon3d("money");
+export const BarChart33D = icon3d("chart");
+export const Bell3D = icon3d("bell");
+export const BookOpen3D = icon3d("notebook");
+export const Bookmark3D = icon3d("bookmark");
+export const BookmarkCheck3D = icon3d("bookmark");
+export const Box3D = icon3d("cube");
+export const Briefcase3D = icon3d("travel");
+export const Bug3D = icon3d("spider");
+export const Building3D = icon3d("locker");
+export const Building23D = icon3d("locker");
+export const Cake3D = icon3d("candle");
+export const Calendar3D = icon3d("calendar");
+export const CalendarCheck3D = icon3d("calendar");
+export const CalendarClock3D = icon3d("clock");
+export const CalendarDays3D = icon3d("calendar");
+export const CalendarOff3D = icon3d("umbrella");
+export const CalendarRange3D = icon3d("calendar");
+export const Camera3D = icon3d("camera");
+export const Car3D = icon3d("travel");
+export const ChartColumn3D = icon3d("chart");
+export const ChartPie3D = icon3d("chart");
+export const CheckCircle3D = icon3d("tick");
+export const CheckCircle23D = icon3d("tick");
+export const CheckSquare3D = icon3d("tick");
+export const ClipboardCheck3D = icon3d("file-text");
+export const ClipboardEdit3D = icon3d("pencil");
+export const ClipboardList3D = icon3d("file-text");
+export const Clock3D = icon3d("clock");
+export const CloudDownload3D = icon3d("file");
+export const Coffee3D = icon3d("tea-cup");
+export const DollarSign3D = icon3d("dollar");
+export const Download3D = icon3d("file");
+export const Edit33D = icon3d("pencil");
+export const FileCheck3D = icon3d("file-fav");
+export const FileCheck23D = icon3d("file-fav");
+export const FilePlus3D = icon3d("file-new");
+export const FileSpreadsheet3D = icon3d("calculator");
+export const FileText3D = icon3d("file-text");
+export const Fingerprint3D = icon3d("clock");
+export const Flag3D = icon3d("flag");
+export const FolderKanban3D = icon3d("folder");
+export const FolderOpen3D = icon3d("folder");
+export const FolderPlus3D = icon3d("folder-new");
+export const FolderTree3D = icon3d("folder");
+export const Gamepad23D = icon3d("chess");
+export const Gift3D = icon3d("gift");
+export const Globe3D = icon3d("explorer");
+export const Handshake3D = icon3d("map-pin");
+export const HardDrive3D = icon3d("locker");
+export const Heart3D = icon3d("heart");
+export const HeartHandshake3D = icon3d("heart");
+export const HelpCircle3D = icon3d("bulb");
+export const Home3D = icon3d("computer");
+export const Hotel3D = icon3d("key");
+export const Image3D = icon3d("picture");
+export const Inbox3D = icon3d("mail");
+export const KeyRound3D = icon3d("key");
+export const Laptop3D = icon3d("computer");
+export const Layers3D = icon3d("cube");
+export const LayoutDashboard3D = icon3d("explorer");
+export const LayoutGrid3D = icon3d("puzzle");
+export const Leaf3D = icon3d("leaf");
+export const LibraryBig3D = icon3d("notebook");
+export const LifeBuoy3D = icon3d("headphone");
+export const Lightbulb3D = icon3d("bulb");
+export const Link23D = icon3d("link");
+export const ListChecks3D = icon3d("file-text");
+export const ListOrdered3D = icon3d("file-text");
+export const Mail3D = icon3d("mail");
+export const Megaphone3D = icon3d("megaphone");
+export const MessageCircle3D = icon3d("chat-bubble");
+export const MessageSquare3D = icon3d("chat-bubble");
+export const Monitor3D = icon3d("computer");
+export const Moon3D = icon3d("moon");
+export const Palette3D = icon3d("color-palette");
+export const Palmtree3D = icon3d("umbrella");
+export const PanelLeft3D = icon3d("tools");
+export const PartyPopper3D = icon3d("gift");
+export const PenLine3D = icon3d("pencil");
+export const Pencil3D = icon3d("pencil");
+export const PieChart3D = icon3d("chart");
+export const PlayCircle3D = icon3d("play");
+export const Puzzle3D = icon3d("puzzle");
+export const Receipt3D = icon3d("file-text");
+export const Rocket3D = icon3d("rocket");
+export const ScrollText3D = icon3d("file-text");
+export const Send3D = icon3d("mail");
+export const Server3D = icon3d("locker");
+export const Settings3D = icon3d("setting");
+export const Shield3D = icon3d("shield");
+export const ShieldAlert3D = icon3d("shield");
+export const ShieldCheck3D = icon3d("shield");
+export const Sliders3D = icon3d("tools");
+export const Smartphone3D = icon3d("mobile");
+export const Smile3D = icon3d("thumb-up");
+export const Star3D = icon3d("star");
+export const Stethoscope3D = icon3d("potion");
+export const Sun3D = icon3d("sun");
+export const Target3D = icon3d("target");
+export const ThumbsUp3D = icon3d("thumb-up");
+export const Timer3D = icon3d("clock");
+export const TrendingUp3D = icon3d("chart");
+export const Trophy3D = icon3d("trophy");
+export const Type3D = icon3d("text");
+export const User3D = icon3d("boy");
+export const UserCheck3D = icon3d("boy");
+export const UserCircle3D = icon3d("boy");
+export const UserPlus3D = icon3d("boy");
+export const Users3D = icon3d("boy");
+export const Utensils3D = icon3d("cup");
+export const Wallet3D = icon3d("wallet");

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import api from "@/services/api";
-import { Cake } from "lucide-react";
+import { Cake3D } from "@/components/ui/icons3d";
 
 export function BirthdayTicker() {
   const [birthdays, setBirthdays] = useState<any[]>([]);
@@ -50,7 +50,7 @@ export function BirthdayTicker() {
       <div className="whitespace-nowrap flex gap-12 items-center hover:[animation-play-state:paused]" style={{ animation: `marquee ${durationSeconds}s linear infinite` }}>
         {birthdays.map((person, i) => (
           <div key={i} className="flex items-center gap-2 text-sm font-semibold">
-            <Cake className="w-5 h-5 text-yellow-300 animate-bounce" />
+            <Cake3D className="w-5 h-5 text-yellow-300 animate-bounce" />
             <span>
               Happy Birthday <span className="text-yellow-200 font-semibold uppercase">{person.first_name} {person.last_name}</span>! Wishing you a wonderful day filled with joy and success! 🎂
             </span>
@@ -59,7 +59,7 @@ export function BirthdayTicker() {
         {/* Duplicate for seamless infinite scroll if fewer items */}
         {birthdays.map((person, i) => (
           <div key={`dup-${i}`} className="flex items-center gap-2 text-sm font-semibold" aria-hidden="true">
-            <Cake className="w-5 h-5 text-yellow-300 animate-bounce" />
+            <Cake3D className="w-5 h-5 text-yellow-300 animate-bounce" />
             <span>
               Happy Birthday <span className="text-yellow-200 font-semibold uppercase">{person.first_name} {person.last_name}</span>! Wishing you a wonderful day filled with joy and success! 🎂
             </span>

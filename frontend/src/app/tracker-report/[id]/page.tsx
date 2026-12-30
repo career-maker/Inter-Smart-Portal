@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { format, parseISO } from "date-fns";
-import { BadgeCheck, ShieldAlert } from "lucide-react";
+import { BadgeCheck3D, ShieldAlert3D } from "@/components/ui/icons3d";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8002/api";
 
@@ -45,7 +45,7 @@ export default function TrackerReportPage() {
 
   if (err) return (
     <main className={shell}><div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-      <ShieldAlert className="mx-auto h-9 w-9 text-rose-600" aria-hidden="true" />
+      <ShieldAlert3D className="mx-auto h-9 w-9 text-rose-600" aria-hidden="true" />
       <h1 className="mt-3 text-lg font-semibold">Report not found</h1><p className="mt-1 text-sm text-slate-600">{err}</p>
     </div></main>
   );
@@ -66,7 +66,7 @@ export default function TrackerReportPage() {
           <p className="mt-1 text-sm text-slate-600">{fmt(rep.report_date)}{s.team_name ? `  ·  ${s.team_name}` : ""}</p>
 
           <section aria-label="Authenticity" className={`mt-6 flex gap-3 rounded-lg border p-4 ${rep.verified ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
-            {rep.verified ? <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" /> : <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-rose-700" aria-hidden="true" />}
+            {rep.verified ? <BadgeCheck3D className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" /> : <ShieldAlert3D className="mt-0.5 h-6 w-6 shrink-0 text-rose-700" aria-hidden="true" />}
             <div className="text-sm leading-relaxed text-slate-700">
               <p className="font-semibold text-slate-900">{rep.verified ? "Genuine report. Verified by Inter Smart Workplace." : "Verification failed. Do not rely on this report."}</p>
               <p className="mt-1">

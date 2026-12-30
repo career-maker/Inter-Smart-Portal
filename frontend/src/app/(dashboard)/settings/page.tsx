@@ -3,7 +3,8 @@
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect } from "react";
 import api from "@/services/api";
-import { Save, Loader2, Server, Shield, Mail, Building, LayoutDashboard } from "lucide-react";
+import { Save, Loader2, Mail } from "lucide-react";
+import { Building3D, LayoutDashboard3D, Mail3D, Server3D, Shield3D } from "@/components/ui/icons3d";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
 import { useRouter } from "next/navigation";
@@ -57,11 +58,11 @@ export default function SettingsPage() {
   if (loading) return <PageLoader />;
 
   const tabs = [
-    { id: "company", label: "Company Profile", icon: Building },
-    { id: "dashboard", label: "Dashboard Widgets", icon: LayoutDashboard },
-    { id: "smtp", label: "SMTP Configuration", icon: Mail },
-    { id: "security", label: "Security & Backup", icon: Shield },
-    { id: "system", label: "System Maintenance", icon: Server },
+    { id: "company", label: "Company Profile", icon: Building3D },
+    { id: "dashboard", label: "Dashboard Widgets", icon: LayoutDashboard3D },
+    { id: "smtp", label: "SMTP Configuration", icon: Mail3D },
+    { id: "security", label: "Security & Backup", icon: Shield3D },
+    { id: "system", label: "System Maintenance", icon: Server3D },
   ];
 
   return (

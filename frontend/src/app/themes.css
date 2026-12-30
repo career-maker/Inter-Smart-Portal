@@ -917,7 +917,7 @@ html[data-ui-skin="vercel"] #recent-sidebar, html[data-ui-skin="jira"] #recent-s
   background: var(--k-side); background-image: none; color: var(--k-text);
   border-right: 1px solid var(--k-line); box-shadow: none;
 }
-#recent-sidebar a[aria-label="Home"] img { filter: brightness(0); }
+#recent-sidebar a[aria-label="Home"] img:not(.icon3d) { filter: brightness(0); }
 html[data-ui-skin="vercel"] #recent-sidebar .recent-nav-link, html[data-ui-skin="jira"] #recent-sidebar .recent-nav-link {
   min-height: 32px; padding: 6px 10px; gap: 10px; border-radius: var(--k-radius);
   color: var(--k-sub); font-weight: 500; font-size: 14px; letter-spacing: 0;
@@ -1275,7 +1275,7 @@ html[data-bento="dark"] [style*="background: rgb(255, 255, 255)"], html[data-ben
 /* Shell: header, sidebar, tabs */
 html[data-bento="dark"] #portal-top-header, html[data-bento="dark"] #sub-header-tabs-bar { background: color-mix(in oklch, var(--bn-bg) 88%, transparent) !important; border-color: var(--bn-line) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 html[data-bento="dark"] #recent-sidebar { background: var(--bn-bg); border-right: 1px solid var(--bn-line); }
-html[data-bento="dark"] #portal-top-header img.invert, html[data-bento="dark"] #recent-sidebar a[aria-label="Home"] img { filter: brightness(0) invert(1) !important; }
+html[data-bento="dark"] #portal-top-header img.invert, html[data-bento="dark"] #recent-sidebar a[aria-label="Home"] img:not(.icon3d) { filter: brightness(0) invert(1) !important; }
 html[data-bento="dark"] #portal-top-header .portal-search-input-btn { background: var(--bn-card) !important; border: 1px solid var(--bn-line) !important; border-radius: 9999px !important; color: var(--bn-mfg); }
 html[data-bento="dark"] #recent-sidebar .recent-nav-link[data-active="true"] { background: oklch(1 0 0 / 9%); color: var(--bn-fg); }
 html[data-bento="dark"] #recent-sidebar .recent-nav-link[data-active="true"] svg { color: var(--bn-accent); }
@@ -2249,7 +2249,7 @@ html[data-analytics] main [data-tone="7"] { --tone: #5F6430; --tone-ink: #FFFFFF
 html[data-analytics] main [data-tone="8"] { --tone: #30363C; --tone-ink: #FFFFFF; }
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *) { background-color: var(--tone) !important; border-color: transparent !important; border-radius: 28px !important; }
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *), html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] *:not(#welcome-hero-banner *) { color: var(--tone-ink) !important; border-color: color-mix(in srgb, var(--tone-ink) 22%, transparent) !important; }
-html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *) { background-color: color-mix(in srgb, var(--tone-ink) 14%, transparent) !important; border-radius: 12px; }
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *, .icon3d) { background-color: color-mix(in srgb, var(--tone-ink) 14%, transparent) !important; border-radius: 12px; }
 html[data-analytics] main [data-dash-card].dash-card, html[data-analytics] main [data-dash-card].dash-card * { --fg2: #404040 !important; --fg3: #4A4A4A !important; }
 
 /* content cards (numbered by CardTones): a light colour each, dark text */

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
-import { Clock, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Clock3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
@@ -133,7 +134,7 @@ export default function MyAttendancePage() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Clock aria-hidden="true" /> Attendance
+            <Clock3D aria-hidden="true" /> Attendance
           </h1>
           <p className="text-slate-600 dark:text-slate-300">
             {isTeamLead ? "Attendance history for you and your team." : "Your attendance history."}
@@ -255,7 +256,7 @@ export default function MyAttendancePage() {
         ) : (
           !error && (
             <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 p-12 text-center">
-              <Clock className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" aria-hidden="true" />
+              <Clock3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" aria-hidden="true" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No attendance data found for {date}</p>
               <p className="text-xs text-slate-400 mt-1">No punch on this date, or it is a holiday/weekend.</p>
             </div>

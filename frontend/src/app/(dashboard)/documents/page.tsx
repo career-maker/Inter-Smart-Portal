@@ -3,7 +3,8 @@
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useRef } from "react";
-import { FileText, Plus, Upload, Download, Clock, CheckCircle, ExternalLink, Link2, Loader2 } from "lucide-react";
+import { Plus, Upload, Download, Clock, CheckCircle, ExternalLink, Link2, Loader2 } from "lucide-react";
+import { FileText3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { format } from "date-fns";
@@ -122,7 +123,7 @@ export default function DocumentsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-            <FileText className="w-7 h-7 text-amber-400" /> Document Requests
+            <FileText3D className="w-7 h-7 text-amber-400" /> Document Requests
           </h1>
           <p className="text-slate-600 dark:text-slate-300 mt-1">Request official documents from HR.</p>
         </div>
@@ -138,7 +139,7 @@ export default function DocumentsPage() {
         <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-slate-500 dark:text-slate-400" /></div>
       ) : requests.length === 0 ? (
         <div className="bg-white/5 border border-slate-200 dark:border-white/10 rounded-md py-16 text-center space-y-3">
-          <FileText className="h-12 w-12 mx-auto text-slate-600" />
+          <FileText3D className="h-12 w-12 mx-auto text-slate-600" />
           <p className="text-slate-500 dark:text-slate-400">No document requests yet.</p>
           <button onClick={() => setShowRequestDialog(true)} className="text-sm text-amber-400 hover:text-amber-300 underline underline-offset-2">
             Make your first request

@@ -4,9 +4,8 @@ import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import {
-  Users, Building2, Palmtree, Home, Loader2, Search, Filter
-} from "lucide-react";
+import { Loader2, Search, Filter } from "lucide-react";
+import { Building23D, Home3D, Palmtree3D, Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { Input } from "@/components/ui/input";
@@ -128,7 +127,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Employees</span>
-            <Users className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+            <Users3D className="h-5 w-5 text-slate-500 dark:text-slate-400" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-slate-900 dark:text-white">{data.summary.total}</span>
         </div>
@@ -136,7 +135,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-green-500 dark:border-b-green-500 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Working</span>
-            <Building2 className="h-5 w-5 text-green-500" />
+            <Building23D className="h-5 w-5 text-green-500" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-green-600 dark:text-green-400">{data.summary.working}</span>
         </div>
@@ -144,7 +143,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-red-500 dark:border-b-red-500 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">On Leave</span>
-            <Palmtree className="h-5 w-5 text-red-500" />
+            <Palmtree3D className="h-5 w-5 text-red-500" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-red-600 dark:text-red-400">{data.summary.on_leave}</span>
         </div>
@@ -152,7 +151,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-rose-400 dark:border-b-rose-400 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Not Checked In</span>
-            <Users className="h-5 w-5 text-rose-400" />
+            <Users3D className="h-5 w-5 text-rose-400" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-rose-500 dark:text-rose-400">{data.summary.not_checked_in ?? 0}</span>
         </div>
@@ -160,7 +159,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-blue-500 dark:border-b-blue-500 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">WFH</span>
-            <Home className="h-5 w-5 text-blue-500" />
+            <Home3D className="h-5 w-5 text-blue-500" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-blue-600 dark:text-blue-400">{data.summary.wfh}</span>
         </div>

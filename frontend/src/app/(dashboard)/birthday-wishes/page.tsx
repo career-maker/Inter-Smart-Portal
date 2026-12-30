@@ -1,19 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Heart,
-  Cake,
-  Send,
-  Loader2,
-  Search,
-  Calendar,
-  MessageSquare,
-  Smile,
-  CheckCircle2,
-  Inbox,
-  UserCheck,
-} from "lucide-react";
+import { Send, Loader2, Search, Calendar, MessageSquare, CheckCircle2, Inbox } from "lucide-react";
+import { Cake3D, Heart3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RoyalAvatar } from "@/components/ui/RoyalAvatar";
@@ -212,7 +201,7 @@ export default function BirthdayWishesPage() {
             }}
             className="dark:text-white flex items-center gap-2"
           >
-            <Cake className="w-5 h-5 text-amber-500" />
+            <Cake3D className="w-5 h-5 text-amber-500" />
             Birthday Wishes Inbox
           </h1>
           <p
@@ -356,7 +345,7 @@ export default function BirthdayWishesPage() {
             ) : activeTab === "received" ? (
               filteredWishes.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
-                  <Heart className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                  <Heart3D className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                   <p
                     style={{
                       fontSize: "13px",
@@ -447,7 +436,7 @@ export default function BirthdayWishesPage() {
               )
             ) : filteredUpcoming.length === 0 ? (
               <div className="p-8 text-center space-y-2">
-                <Cake className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                <Cake3D className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                 <p
                   style={{
                     fontSize: "13px",
@@ -719,7 +708,7 @@ export default function BirthdayWishesPage() {
               <div className="flex-1 flex items-center justify-center p-8 text-center">
                 <div className="max-w-xs space-y-2">
                   <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-950 text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center justify-center mx-auto">
-                    <Cake className="w-6 h-6" />
+                    <Cake3D data-tile="" className="w-6 h-6" />
                   </div>
                   <h3
                     style={{

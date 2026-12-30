@@ -5,18 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { format } from "date-fns";
-import {
-  Award,
-  Plus,
-  Trash2,
-  ShieldCheck,
-  PowerOff,
-  Power,
-  Loader2,
-  Trophy,
-  Eye,
-  Download,
-} from "lucide-react";
+import { Plus, Trash2, ShieldCheck, PowerOff, Power, Loader2, Trophy, Eye } from "lucide-react";
+import { Award3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import Link from "next/link";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
@@ -196,7 +186,7 @@ export default function RecognitionsPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2 text-slate-900 dark:text-white">
-            <Award className="w-6 h-6 text-amber-400" />
+            <Award3D className="w-6 h-6 text-amber-400" />
             Achievement & Awards Management
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Assign and manage employee recognition awards.</p>
@@ -367,7 +357,7 @@ export default function RecognitionsPage() {
           <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-lg shadow-xl my-8">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-800 rounded-t-2xl z-10">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-400" />
+                <Award3D className="w-5 h-5 text-amber-400" />
                 Assign Achievement
               </h2>
               <button

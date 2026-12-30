@@ -2,20 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useMemo } from "react";
-import {
-  X,
-  Loader2,
-  RefreshCw,
-  Link2,
-  Unlink,
-  Check,
-  Search,
-  AlertCircle,
-  Users,
-  Building2,
-  Save,
-  CheckCircle2,
-} from "lucide-react";
+import { X, Loader2, Unlink, Check, Search, AlertCircle, Users, Save, CheckCircle2 } from "lucide-react";
+import { Link23D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
@@ -271,7 +259,7 @@ export function SyncHubstaffUsersModal({ isOpen, onClose }: SyncHubstaffUsersMod
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                <Link2 className="w-5 h-5" />
+                <Link23D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">

@@ -1,18 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  X,
-  Cake,
-  PartyPopper,
-  Send,
-  Loader2,
-  Heart,
-  MessageSquare,
-  Gift,
-  Smile,
-  CheckCircle2,
-} from "lucide-react";
+import { X, Cake, PartyPopper, Send, Loader2, MessageSquare, CheckCircle2 } from "lucide-react";
+import { PartyPopper3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -262,7 +252,7 @@ export function BirthdayWishDrawer({
               </div>
             ) : wishes.length === 0 ? (
               <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/40 rounded-md border border-dashed border-slate-200 dark:border-slate-700/60 p-6">
-                <PartyPopper className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
+                <PartyPopper3D className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
                 <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                   Be the first one to wish {person.name}!
                 </p>

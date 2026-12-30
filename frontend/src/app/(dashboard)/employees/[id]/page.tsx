@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { PageLoader } from "@/components/ui/PageLoader";
 import Link from "next/link";
-import { ArrowLeft, Camera, KeyRound, Link2, Upload, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Link2, Upload, Loader2, CheckCircle2 } from "lucide-react";
+import { Camera3D, KeyRound3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 
@@ -205,7 +206,7 @@ export default function EditEmployeePage() {
                 {employee.profile_photo_path && !imgError ? (
                   <img src={employee.profile_photo_path} alt="Profile" className="h-full w-full object-cover" onError={() => setImgError(true)} />
                 ) : (
-                  <Camera className="h-12 w-12 text-slate-500" />
+                  <Camera3D className="h-12 w-12 text-slate-500" />
                 )}
               </div>
               <p className="text-sm text-slate-500 dark:text-slate-400 text-center">
@@ -305,7 +306,7 @@ export default function EditEmployeePage() {
         <TabsContent value="password">
           <Card className="max-w-xl shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Change Password</CardTitle>
+              <CardTitle className="flex items-center gap-2"><KeyRound3D className="h-5 w-5" /> Change Password</CardTitle>
               <CardDescription>Force a password reset for this employee.</CardDescription>
             </CardHeader>
             <CardContent>

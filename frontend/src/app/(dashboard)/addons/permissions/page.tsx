@@ -14,31 +14,10 @@ import teamPermissionsApi, {
   UserPermissionMatrix,
 } from "@/services/teamPermissions";
 import {
-  Shield,
-  Layers,
-  Pencil,
-  UserPlus,
-  Bug,
-  CalendarCheck,
-  Clock,
-  Check,
-  X,
-  Search,
-  RefreshCw,
-  Save,
-  Crown,
-  Users,
-  AlertCircle,
-  CheckCircle2,
-  ChevronRight,
-  Info,
-  FolderKanban,
-  FolderPlus,
-  CloudDownload,
-  Eye,
-  FilePlus,
-  Code,
+  Check, X, Search, RefreshCw, Save, Crown, Users, AlertCircle, CheckCircle2,
+  ChevronRight, Info, Eye, Code,
 } from "lucide-react";
+import { Bug3D, CalendarCheck3D, Clock3D, CloudDownload3D, FilePlus3D, FolderKanban3D, FolderPlus3D, Layers3D, Pencil3D, Shield3D, UserPlus3D } from "@/components/ui/icons3d";
 
 export default function PermissionsManagementPage() {
   const router = useRouter();
@@ -195,31 +174,31 @@ export default function PermissionsManagementPage() {
   const getPermissionIcon = (iconName: string) => {
     switch (iconName) {
       case "Layers":
-        return <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
+        return <Layers3D className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
       case "Pencil":
-        return <Pencil className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />;
+        return <Pencil3D className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />;
       case "UserPlus":
-        return <UserPlus className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
+        return <UserPlus3D className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
       case "Bug":
-        return <Bug className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
+        return <Bug3D className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
       case "CalendarCheck":
-        return <CalendarCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
+        return <CalendarCheck3D className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
       case "Clock":
-        return <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
+        return <Clock3D className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
       case "Eye":
         return <Eye className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />;
       case "FilePlus":
-        return <FilePlus className="w-5 h-5 text-orange-600 dark:text-orange-400" />;
+        return <FilePlus3D className="w-5 h-5 text-orange-600 dark:text-orange-400" />;
       case "Code":
         return <Code className="w-5 h-5 text-violet-600 dark:text-violet-400" />;
       case "FolderKanban":
-        return <FolderKanban className="w-5 h-5 text-teal-600 dark:text-teal-400" />;
+        return <FolderKanban3D className="w-5 h-5 text-teal-600 dark:text-teal-400" />;
       case "FolderPlus":
-        return <FolderPlus className="w-5 h-5 text-green-600 dark:text-green-400" />;
+        return <FolderPlus3D className="w-5 h-5 text-green-600 dark:text-green-400" />;
       case "CloudDownload":
-        return <CloudDownload className="w-5 h-5 text-sky-600 dark:text-sky-400" />;
+        return <CloudDownload3D className="w-5 h-5 text-sky-600 dark:text-sky-400" />;
       default:
-        return <Shield className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
+        return <Shield3D className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
     }
   };
 
@@ -249,7 +228,7 @@ export default function PermissionsManagementPage() {
             </span>
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Shield className="w-5 h-5 text-[var(--portal-primary-color)] dark:text-purple-400" />
+            <Shield3D className="w-5 h-5 text-[var(--portal-primary-color)] dark:text-purple-400" />
             <span>Team & Role Permissions Management</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

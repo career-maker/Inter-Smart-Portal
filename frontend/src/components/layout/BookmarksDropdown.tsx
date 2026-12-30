@@ -3,15 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bookmark,
-  BookmarkCheck,
-  Plus,
-  Trash2,
-  ExternalLink,
-  ChevronRight,
-  Layers,
-} from "lucide-react";
+import { Bookmark, BookmarkCheck, Plus, Trash2, ChevronRight, Layers } from "lucide-react";
+import { Bookmark3D } from "@/components/ui/icons3d";
 import { useFavoritesStore, type Favorite } from "@/store/favorites";
 
 // Helper to derive a clean human-readable title for the current route
@@ -185,7 +178,7 @@ export function BookmarksDropdown() {
           <div className="max-h-72 overflow-y-auto p-1.5 space-y-1 custom-scrollbar">
             {favorites.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500 space-y-1.5">
-                <Bookmark className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-600 opacity-80" />
+                <Bookmark3D className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-600 opacity-80" />
                 <p className="font-semibold text-slate-600 dark:text-slate-400">No bookmarks yet</p>
                 <p className="text-xs text-slate-400 max-w-[200px] mx-auto leading-normal">
                   Click the button above to bookmark your current page for instant access.

@@ -7,12 +7,10 @@ import Link from "next/link";
 import { useAuthStore } from "@/store/auth";
 import { useThemeStore } from "@/store/theme";
 import {
-  LogOut, Menu, X, ChevronRight, Home, ChevronDown,
-  LayoutDashboard, CalendarCheck, Briefcase, UserCircle, Download,
-  Users, ShieldCheck, PanelLeftClose, PanelLeftOpen, Wallet, TrendingUp, ClipboardList, Layers,
-  FolderKanban, CheckSquare, Clock, Building2, HeartHandshake, HelpCircle,
-  Search, Command, Bell, Settings, Puzzle, Laptop, StickyNote, MessageSquare, Volume2, VolumeX
+  LogOut, Menu, X, ChevronRight, Home, ChevronDown, PanelLeftClose, PanelLeftOpen,
+  Search, Command, StickyNote, MessageSquare, Volume2, VolumeX,
 } from "lucide-react";
+import { HelpCircle3D, LayoutDashboard3D, PenLine3D } from "@/components/ui/icons3d";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 import DoubleClickGuard from "@/components/layout/DoubleClickGuard";
 import StaleTabGuard from "@/components/layout/StaleTabGuard";
@@ -50,8 +48,8 @@ type StandaloneLink = {
 };
 
 const STANDALONE: StandaloneLink[] = [
-  { href: "/dashboard", label: "Home", icon: Home },
-  { href: "/help", label: "How to use portal", icon: HelpCircle },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard3D },
+  { href: "/help", label: "How to use portal", icon: HelpCircle3D },
 ];
 
 function isItemVisible(item: NavItem, role: string, permissions: Record<string, boolean> = {}) {
@@ -127,7 +125,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // icon on every entry, menu open until the person collapses it
   const wideMenu = isVault || (!isDark && ["register", "analytics-bento"].includes(customizationSettings?.ui_theme || ""));
   const isPlanner = !isDark && customizationSettings?.ui_theme === "planner";
-  const isModern = !isDark && customizationSettings?.ui_theme === "modern";
   const router = useRouter();
   const pathname = usePathname();
   const [currentTab, setCurrentTab] = useState<string | null>(null);
@@ -660,7 +657,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={active ? "true" : "false"}
                       className="recent-nav-link"
                     >
-                      {(isModern || wideMenu || isPlanner) && <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
+                      <NavIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />
                       {label}
                       {active && <span aria-hidden="true" className="recent-nav-dot" />}
                     </Link>
@@ -692,7 +689,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={groupActive ? "true" : "false"}
                       className="recent-nav-group"
                     >
-                      {isModern && <group.icon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />}
+                      <group.icon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />
                       <span className="truncate">{group.label}</span>
                       {!isOpen && groupCount > 0 && <span className="recent-nav-count">{groupCount}</span>}
                       <ChevronDown
@@ -707,10 +704,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             ? pathname === item.href
                             : pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
                           const count = countFor(item.href);
-                          const ItemIcon = wideMenu || isPlanner ? NAV_ITEM_ICONS[item.href] || group.icon : null;
+                          const ItemIcon = NAV_ITEM_ICONS[item.href] || group.icon;
                           const content = (
                             <>
-                              {ItemIcon && <ItemIcon aria-hidden="true" className="w-4 h-4 shrink-0" />}
+                              <ItemIcon aria-hidden="true" className="w-4 h-4 shrink-0" />
                               <span className="truncate">{item.label}</span>
                               {count > 0 && <span className="recent-nav-count">{count}</span>}
                               {active && <span aria-hidden="true" className="recent-nav-dot" />}
@@ -1534,7 +1531,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold rounded-xl border border-white/10 shadow-sm cursor-pointer hover:bg-[#133249]"
               >
                 <div className="flex items-center gap-3.5">
-                  <StickyNote className="h-5 w-5 text-amber-400 shrink-0" />
+                  <PenLine3D className="h-5 w-5 shrink-0" />
                   <span style={{ color: "#ffffff" }} className="font-semibold text-white">Sticky Notes</span>
                 </div>
                 {notesCount > 0 && (

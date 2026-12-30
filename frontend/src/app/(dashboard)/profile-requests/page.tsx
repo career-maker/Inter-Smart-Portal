@@ -5,7 +5,8 @@ import { PageLoader } from "@/components/ui/PageLoader";
 import api from "@/services/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ClipboardEdit, CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle3D, ClipboardEdit3D } from "@/components/ui/icons3d";
 
 export default function ProfileRequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
@@ -59,7 +60,7 @@ export default function ProfileRequestsPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
-          <ClipboardEdit className="h-6 w-6" />
+          <ClipboardEdit3D className="h-6 w-6" />
         </div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Profile Edit Approvals</h1>
@@ -70,7 +71,7 @@ export default function ProfileRequestsPage() {
       {requests.length === 0 ? (
         <Card className="shadow-sm border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-            <CheckCircle className="h-12 w-12 text-gray-300 mb-4" />
+            <CheckCircle3D className="h-12 w-12 text-gray-300 mb-4" />
             <p className="text-lg font-medium text-gray-900">All caught up</p>
             <p>No pending profile update requests.</p>
           </CardContent>

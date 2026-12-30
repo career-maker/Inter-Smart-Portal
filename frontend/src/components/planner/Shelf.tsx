@@ -1,6 +1,6 @@
 "use client";
 
-import { LibraryBig } from "lucide-react";
+import { LibraryBig3D } from "@/components/ui/icons3d";
 import { PlannerHead } from "./Celebrations";
 import { TONE, type Tone } from "./store";
 
@@ -12,7 +12,7 @@ export function PlannerShelf({ title, sub, books, onOpen }: { title: string; sub
   const groups = [...new Set(books.map((b) => b.group))];
   return (
     <section className="dl dl-card overflow-hidden" aria-label={title}>
-      <div className="p-5 pb-0 sm:p-6 sm:pb-0"><PlannerHead icon={LibraryBig} tone="violet" title={title} sub={sub} /></div>
+      <div className="p-5 pb-0 sm:p-6 sm:pb-0"><PlannerHead icon={LibraryBig3D} tone="violet" title={title} sub={sub} /></div>
       <div className="flex h-[262px] items-end gap-1 overflow-x-auto px-6 pt-6">
         <svg viewBox="0 0 60 120" className="mr-2 h-[120px] w-[60px] shrink-0" aria-hidden="true">
           <path d="M30 76 C10 60 6 34 8 20 C22 30 30 50 30 76 Z" fill="#2f9f68" /><path d="M30 76 C50 60 56 38 54 24 C40 32 30 52 30 76 Z" fill="#5fc06c" /><path d="M30 78 C22 50 24 22 31 6 C38 24 38 52 30 78 Z" fill="#7fd08a" />

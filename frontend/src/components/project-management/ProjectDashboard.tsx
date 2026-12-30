@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
-import { CheckCircle2, Circle, Flag, Loader2, MessageSquare } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, MessageSquare } from "lucide-react";
+import { CheckCircle23D, Flag3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 
 type Stage = { name: string; tasks: number; percent: number; state: "Completed" | "In progress" | "Waiting" };
@@ -93,7 +94,7 @@ export function ProjectDashboard({ projectId }: { projectId: number }) {
           {stages.map((s) => (
             <div key={s.name} className="flex flex-col items-center text-center gap-1">
               <span className="text-sm font-medium text-slate-900 dark:text-white">{s.name}</span>
-              {s.state === "Completed" ? <CheckCircle2 className="w-8 h-8 text-emerald-500" /> : s.state === "In progress" ? <span className="text-sm font-semibold" style={{ color: INDIGO }}>{s.percent}%</span> : <Circle className="w-8 h-8 text-slate-300" />}
+              {s.state === "Completed" ? <CheckCircle23D className="w-8 h-8 text-emerald-500" /> : s.state === "In progress" ? <span className="text-sm font-semibold" style={{ color: INDIGO }}>{s.percent}%</span> : <Circle className="w-8 h-8 text-slate-300" />}
               <span className="text-[11px] text-slate-500">{s.state}{s.tasks > 0 ? ` · ${s.tasks} task${s.tasks === 1 ? "" : "s"}` : ""}</span>
             </div>
           ))}
@@ -103,7 +104,7 @@ export function ProjectDashboard({ projectId }: { projectId: number }) {
 
       <Card title={launch.is_live ? "Live Since" : "Projected Launch Date"} className="lg:col-span-3 !bg-emerald-50 dark:!bg-emerald-950/30">
         <div className="flex items-center justify-center gap-3">
-          <Flag className="w-8 h-8 text-emerald-600 shrink-0" />
+          <Flag3D className="w-8 h-8 text-emerald-600 shrink-0" />
           <div>
             <div className="text-xs text-slate-600 dark:text-slate-300">{fmt(launch.is_live ? launch.live_date : launch.date)}</div>
             {!launch.is_live && launch.days_left !== null && (

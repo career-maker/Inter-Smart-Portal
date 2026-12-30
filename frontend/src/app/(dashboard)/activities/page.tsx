@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Palmtree, UserCircle, BookOpen, Loader2 } from "lucide-react";
+import { Activity3D, BookOpen3D, Palmtree3D, UserCircle3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
@@ -55,7 +55,7 @@ export default function ActivitiesPage() {
         </Link>
         <div>
           <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-3 text-slate-900 dark:text-white">
-            <Activity className="w-8 h-8 text-cyan-600" />
+            <Activity3D className="w-8 h-8 text-cyan-600" />
             All Activities
           </h1>
           <p className="text-slate-600 dark:text-slate-300 mt-2">Organization-wide recent activity log.</p>
@@ -67,7 +67,7 @@ export default function ActivitiesPage() {
           {data?.data.map((act: any, i: number) => (
             <div key={i} className="flex items-start gap-4 p-4 rounded-md hover:bg-gray-50/70 transition-colors border border-transparent hover:border-gray-100">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${act.type === 'leave' ? 'bg-orange-100 text-orange-600' : act.type === 'user' ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-600'}`}>
-                {act.type === 'leave' ? <Palmtree className="w-5 h-5"/> : act.type === 'user' ? <UserCircle className="w-5 h-5"/> : <BookOpen className="w-5 h-5"/>}
+                {act.type === 'leave' ? <Palmtree3D data-tile="" className="w-5 h-5"/> : act.type === 'user' ? <UserCircle3D data-tile="" className="w-5 h-5"/> : <BookOpen3D data-tile="" className="w-5 h-5"/>}
               </div>
               <div className="flex-1">
                 <p className="text-base font-medium text-gray-900">{act.message}</p>

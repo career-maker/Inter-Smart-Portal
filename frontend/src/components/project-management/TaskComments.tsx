@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
-import { MessageSquare, Send, Loader2, User, AlertCircle, RefreshCw } from "lucide-react";
+import { Send, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { MessageSquare3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import { ProjectTaskComment } from "@/types/pm";
@@ -96,7 +97,7 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
       <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-            <MessageSquare className="w-5 h-5" />
+            <MessageSquare3D className="w-5 h-5" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white">
@@ -145,7 +146,7 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
           </div>
         ) : comments.length === 0 ? (
           <div className="py-10 text-center rounded-xl bg-slate-50/50 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-800 p-6 space-y-2">
-            <MessageSquare className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
+            <MessageSquare3D className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               No comments posted yet
             </p>

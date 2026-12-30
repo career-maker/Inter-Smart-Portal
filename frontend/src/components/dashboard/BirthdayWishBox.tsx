@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Heart, Send, Loader2, Smile } from "lucide-react";
+import { Heart3D } from "@/components/ui/icons3d";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import api from "@/services/api";
@@ -71,7 +72,7 @@ export function BirthdayWishBox({ userId }: { userId: number }) {
   return (
     <div className="bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6 space-y-6">
       <div className="flex items-center gap-2">
-        <Heart className="w-5 h-5 text-pink-400" />
+        <Heart3D className="w-5 h-5 text-pink-400" />
         <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Birthday Wishes</h2>
         <span className="text-xs text-pink-600 dark:text-pink-300 ml-auto">
           {wishes.length} wishes
@@ -190,7 +191,7 @@ export function BirthdayWishBox({ userId }: { userId: number }) {
           <div className="text-center py-4 text-slate-500 dark:text-slate-400">Loading wishes...</div>
         ) : wishes.length === 0 ? (
           <div className="text-center py-6 text-slate-500 dark:text-slate-400">
-            <Heart className="w-8 h-8 mx-auto mb-2 opacity-50" />
+            <Heart3D className="w-8 h-8 mx-auto mb-2 opacity-50" />
             <p>No wishes yet. Be the first to wish!</p>
           </div>
         ) : (

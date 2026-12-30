@@ -5,23 +5,10 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import {
-  BookOpen,
-  Search,
-  Plus,
-  Filter,
-  Edit2,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  RefreshCw,
-  AlertCircle,
-  ChevronRight,
-  ChevronLeft,
-  ShieldCheck,
-  ToggleLeft,
-  ToggleRight,
-  Layers,
+  Search, Plus, Filter, Edit2, Trash2, RefreshCw, AlertCircle, ChevronRight,
+  ChevronLeft, ToggleLeft, ToggleRight,
 } from "lucide-react";
+import { BookOpen3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import { ProjectTaskCatalog, PaginatedResponse } from "@/types/pm";
@@ -141,7 +128,7 @@ export default function TaskCatalogPage() {
       <div className="space-y-6">
         <div className="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-300 space-y-2">
           <h2 className="text-base font-semibold flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-amber-600" />
+            <ShieldCheck3D className="w-5 h-5 text-amber-600" />
             <span>Administrator Access Required</span>
           </h2>
           <p className="text-xs text-amber-800/90 dark:text-amber-400">
@@ -276,12 +263,12 @@ export default function TaskCatalogPage() {
       <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-slate-500 space-y-3 animate-pulse">
-            <BookOpen className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
+            <BookOpen3D className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
             <p className="text-sm font-semibold">Loading task templates…</p>
           </div>
         ) : itemsList.length === 0 ? (
           <div className="py-16 text-center p-6 space-y-3">
-            <BookOpen className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
+            <BookOpen3D className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
             <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
               No catalog templates found
             </p>

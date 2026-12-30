@@ -1,6 +1,7 @@
 "use client";
 
-import { Layers, PlayCircle, Cloud, CheckCircle2, XCircle } from "lucide-react";
+import { Cloud, XCircle } from "lucide-react";
+import { CheckCircle23D, Layers3D, PlayCircle3D } from "@/components/ui/icons3d";
 
 export interface DashboardStatsMetrics {
   totalProjects: number;
@@ -38,7 +39,7 @@ export function PMDashboardStats({
       id: "all_projects",
       title: "Total Projects",
       filter: "All",
-      icon: Layers,
+      icon: Layers3D,
       primaryValue: metrics.totalProjects,
       secondaryText: isTeamLead ? "Team projects" : isEmployee ? "Assigned projects" : "Visible projects",
       accentBg: "bg-blue-500/10 text-blue-500 border-blue-500/20",
@@ -48,7 +49,7 @@ export function PMDashboardStats({
       id: "active",
       title: "Active Tasks",
       filter: "active",
-      icon: PlayCircle,
+      icon: PlayCircle3D,
       // For Employee: only show their active tasks. For Team Lead: show Team total + my tasks. For Super Admin: department total
       primaryValue: isEmployee ? (metrics.myActiveTasks ?? metrics.activeTasks) : metrics.activeTasks,
       subBadge: isTeamLead && metrics.myActiveTasks !== undefined ? `My: ${metrics.myActiveTasks}` : undefined,
@@ -71,7 +72,7 @@ export function PMDashboardStats({
       id: "completed",
       title: "Completed",
       filter: "Completed",
-      icon: CheckCircle2,
+      icon: CheckCircle23D,
       primaryValue: isEmployee ? (metrics.myCompletedTasks ?? metrics.completedTasks) : metrics.completedTasks,
       subBadge: isTeamLead && metrics.myCompletedTasks !== undefined ? `My: ${metrics.myCompletedTasks}` : undefined,
       secondaryText: isEmployee ? "My completed" : isTeamLead ? "Team completed" : "Delivered deliverables",

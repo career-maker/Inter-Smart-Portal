@@ -2,7 +2,7 @@
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays3D } from "@/components/ui/icons3d";
 
 export default function LeaveChart({ data }: { data: any[] }) {
   const hasLeaves = data.some((d) => d.leaves > 0);
@@ -11,7 +11,7 @@ export default function LeaveChart({ data }: { data: any[] }) {
     <Card className="shadow-sm border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CalendarDays className="h-5 w-5 text-primary" />
+          <CalendarDays3D className="h-5 w-5 text-primary" />
           Leave Usage
         </CardTitle>
         <CardDescription>Leaves taken per month in the current year.</CardDescription>

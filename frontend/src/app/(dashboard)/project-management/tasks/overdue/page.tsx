@@ -2,16 +2,8 @@
 
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ChevronRight,
-  RefreshCw,
-  Search,
-  Users,
-  Layers,
-  Clock,
-  Plus
-} from "lucide-react";
+import { AlertTriangle, ChevronRight, RefreshCw, Search, Users, Layers, Plus } from "lucide-react";
+import { Clock3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import {
@@ -372,7 +364,7 @@ export default function OverdueTasksPage() {
       {/* Main Content */}
       {loading ? (
         <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-16 text-center text-slate-500 space-y-3 animate-pulse">
-          <Clock className="w-8 h-8 mx-auto text-rose-400 opacity-60" />
+          <Clock3D className="w-8 h-8 mx-auto text-rose-400 opacity-60" />
           <p className="text-sm font-semibold">Checking overdue deadlines…</p>
         </div>
       ) : overdueTasks.length === 0 ? (

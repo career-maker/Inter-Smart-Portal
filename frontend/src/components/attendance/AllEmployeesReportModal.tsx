@@ -12,16 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Loader2,
-  Copy,
-  Check,
-  Search,
-  Users,
-  FileSpreadsheet,
-  AlertCircle,
-  FileText,
-} from "lucide-react";
+import { Loader2, Copy, Check, Search, AlertCircle, FileText } from "lucide-react";
+import { FileSpreadsheet3D, Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import {
@@ -164,7 +156,7 @@ export function AllEmployeesReportModal({
         <DialogHeader className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-purple-50/50 via-white to-transparent dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--portal-primary-color)]/10 dark:bg-purple-950/50 flex items-center justify-center text-[var(--portal-primary-color)] dark:text-purple-300 border border-[var(--portal-primary-color)]/20 dark:border-purple-800/40 shrink-0">
-              <FileSpreadsheet className="w-5 h-5" />
+              <FileSpreadsheet3D data-tile="" className="w-5 h-5" />
             </div>
             <div>
               <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-white">
@@ -301,7 +293,7 @@ export function AllEmployeesReportModal({
           {!hasGenerated ? (
             <div className="text-center py-16 px-4">
               <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/40 flex items-center justify-center text-[var(--portal-primary-color)] dark:text-purple-300 mx-auto mb-3">
-                <FileSpreadsheet className="w-6 h-6" />
+                <FileSpreadsheet3D data-tile="" className="w-6 h-6" />
               </div>
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Ready to Generate All Employee Reports
@@ -319,7 +311,7 @@ export function AllEmployeesReportModal({
             </div>
           ) : employeesData.length === 0 ? (
             <div className="text-center py-12 px-4">
-              <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
+              <Users3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 No employee attendance records found
               </p>

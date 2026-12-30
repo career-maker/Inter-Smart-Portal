@@ -2,25 +2,8 @@
 
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useRef, useMemo } from "react";
-import {
-  Megaphone,
-  Pin,
-  Plus,
-  Pencil,
-  Trash2,
-  Loader2,
-  Calendar,
-  Clock,
-  Tag,
-  X,
-  Check,
-  Search,
-  Globe,
-  SlidersHorizontal,
-  FileText,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
+import { Pin, Plus, Pencil, Trash2, Loader2, Calendar, Clock, Tag, X, Check, Search, Globe } from "lucide-react";
+import { Megaphone3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { getStorageUrl } from "@/lib/utils";
@@ -290,7 +273,7 @@ export default function AnnouncementsPage() {
             <span className="text-slate-900 dark:text-white">Updates & Announcements</span>
           </div>
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-white flex items-center gap-2.5 mt-1">
-            <Megaphone className="w-6 h-6 text-[var(--portal-primary-color)] dark:text-purple-400" />
+            <Megaphone3D className="w-6 h-6 text-[var(--portal-primary-color)] dark:text-purple-400" />
             <span>Company Updates & Announcements</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -377,7 +360,7 @@ export default function AnnouncementsPage() {
       ) : filteredAnnouncements.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-center border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-2xs">
           <div className="w-14 h-14 rounded-full bg-purple-50 dark:bg-purple-950/40 flex items-center justify-center text-[var(--portal-primary-color)] dark:text-purple-400">
-            <Megaphone className="h-7 w-7" />
+            <Megaphone3D data-tile="" className="h-7 w-7" />
           </div>
           <p className="text-slate-700 dark:text-slate-300 font-semibold text-sm">
             No announcements found.

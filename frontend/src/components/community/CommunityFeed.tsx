@@ -3,33 +3,11 @@
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useRef } from "react";
 import {
-  MessageSquare,
-  ThumbsUp,
-  Send,
-  Loader2,
-  Trash2,
-  Star,
-  Image as ImageIcon,
-  X,
-  Edit3,
-  BarChart2,
-  Medal,
-  Calendar,
-  CheckCircle2,
-  Paperclip,
-  Award,
-  ChevronDown,
-  Search,
-  Filter,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  UserPlus,
-  Plus,
-  Globe,
-  Smile,
-  Mail,
+  MessageSquare, ThumbsUp, Send, Loader2, Trash2, Image as ImageIcon, X, Edit3,
+  BarChart2, Medal, Paperclip, ChevronDown, Search, Filter, ChevronLeft, ChevronRight,
+  RotateCcw, Plus, Globe, Smile, Mail,
 } from "lucide-react";
+import { MessageSquare3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -1390,7 +1368,7 @@ export function CommunityFeed() {
         </div>
       ) : posts.length === 0 ? (
         <div className="bg-white dark:bg-slate-800 rounded-md border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-8 text-center">
-          <MessageSquare className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
+          <MessageSquare3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
           <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-200">No community posts found</h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Try adjusting your filters or be the first to create a post!

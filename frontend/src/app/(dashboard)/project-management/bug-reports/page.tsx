@@ -4,23 +4,10 @@ import { slAfter } from "@/lib/slNo";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
-  Bug,
-  FolderKanban,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Layers,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Search,
-  Filter,
-  RefreshCw,
-  Edit3,
-  TrendingUp,
-  ShieldCheck,
-  User,
-  } from "lucide-react";
+  Bug, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight, ExternalLink,
+  Search, Filter, RefreshCw, Edit3,
+} from "lucide-react";
+import { Bug3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import { ProjectTask, BugReportSummary } from "@/types/pm";
@@ -113,7 +100,7 @@ export default function BugReportsPage() {
             <span className="text-slate-900 dark:text-white">QA Bug Reports</span>
           </div>
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Bug className="w-6 h-6 text-[var(--portal-primary-color)]" />
+            <Bug3D className="w-6 h-6 text-[var(--portal-primary-color)]" />
             <span>Bug Reports & QA Metrics</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -2,7 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect } from "react";
-import { X, Loader2, FolderPlus, AlertCircle, Calendar, Building2, User, Link2, Unlink, CloudDownload, Check } from "lucide-react";
+import { X, Loader2, AlertCircle, Link2, Unlink, CloudDownload } from "lucide-react";
+import { FolderPlus3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
 import { Project, ProjectStatus, PROJECT_STATUSES, StoreProjectPayload, HubstaffProject } from "@/types/pm";
@@ -203,7 +204,7 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <FolderPlus className="w-5 h-5" />
+                <FolderPlus3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Create New Project</h2>

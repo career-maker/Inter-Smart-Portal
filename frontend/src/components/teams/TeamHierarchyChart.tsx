@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, Users, ChevronDown, ChevronRight } from "lucide-react";
+import { Users, ChevronDown, ChevronRight } from "lucide-react";
+import { Building23D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -73,7 +74,7 @@ export function TeamHierarchyChart() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 mb-6">
-        <Building2 className="h-6 w-6 text-amber-400" />
+        <Building23D className="h-6 w-6 text-amber-400" />
         <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
           Department Hierarchy
         </h2>

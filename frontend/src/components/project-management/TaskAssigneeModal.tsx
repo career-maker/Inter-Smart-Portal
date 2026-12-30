@@ -2,7 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useMemo } from "react";
-import { X, Loader2, UserPlus, Trash2, AlertCircle, Users, Check } from "lucide-react";
+import { X, Loader2, UserPlus, Trash2, AlertCircle } from "lucide-react";
+import { Users3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
@@ -138,7 +139,7 @@ export function TaskAssigneeModal({
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <Users className="w-5 h-5" />
+                <Users3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Manage Task Assignees</h2>

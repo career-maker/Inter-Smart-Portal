@@ -5,7 +5,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { ChevronRight, Clock, Home, Info, Loader2, Send, Sun, Sunset } from "lucide-react";
+import { ChevronRight, Home, Info, Loader2, Send, Sunset } from "lucide-react";
+import { Clock3D, Home3D, Sun3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { WfhDateRangeField } from "./WfhDateRangeField";
@@ -26,7 +27,7 @@ const TYPE_OPTIONS = [
     title: "Full Day WFH",
     desc: "Work from home the entire day",
     hours: null,
-    Icon: Home,
+    Icon: Home3D,
     iconClass: "portal-accent-text",
   },
   {
@@ -34,7 +35,7 @@ const TYPE_OPTIONS = [
     title: "Half Day – Morning",
     desc: "Work from home during morning session",
     hours: "9:00 AM – 1:00 PM",
-    Icon: Sun,
+    Icon: Sun3D,
     iconClass: "text-amber-500",
   },
   {
@@ -119,7 +120,7 @@ function CutoffWarningModal({ message, onClose }: { message: string; onClose: ()
       <div className="w-full max-w-md rounded-2xl border border-red-500/40 bg-white p-6 shadow-2xl dark:bg-slate-900">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-500/20">
-            <Clock className="h-6 w-6 text-red-600 dark:text-red-400" />
+            <Clock3D data-tile="" className="h-6 w-6 text-red-600 dark:text-red-400" />
           </div>
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Application Not Allowed</h3>
@@ -306,7 +307,7 @@ export function WfhRequestForm({ onCancel, onViewAll, onSubmitted }: WfhRequestF
       <div className="portal-accent-tint portal-accent-border flex items-center justify-between gap-4 overflow-hidden rounded-2xl border px-5 py-5 sm:px-7">
         <div className="flex min-w-0 items-center gap-4">
           <div className="portal-accent-tint-strong portal-accent-text flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl">
-            <Home className="h-9 w-9" />
+            <Home3D className="h-9 w-9" />
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight text-[#0B1F4B] sm:text-3xl dark:text-white">
@@ -459,7 +460,7 @@ export function WfhRequestForm({ onCancel, onViewAll, onSubmitted }: WfhRequestF
           {/* Cutoff note */}
           <div className="flex items-start gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-amber-400 text-amber-500">
-              <Clock className="h-6 w-6" />
+              <Clock3D data-tile="" className="h-6 w-6" />
             </span>
             <div className="space-y-0.5 text-[15px] text-slate-800 dark:text-slate-200">
               <p className="text-base font-semibold text-amber-800 dark:text-amber-300">Same-Day Cutoff Times</p>

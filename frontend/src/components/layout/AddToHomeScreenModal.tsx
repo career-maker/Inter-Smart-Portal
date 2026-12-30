@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { X, Download } from "lucide-react";
+import { Download3D } from "@/components/ui/icons3d";
 
 export function AddToHomeScreenModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -121,7 +122,7 @@ export function AddToHomeScreenModal() {
               <line x1="12" y1="2" x2="12" y2="15" />
             </svg>
           ) : (
-            <Download className="w-7 h-7 text-[#f97316]" />
+            <Download3D data-tile="" className="w-7 h-7 text-[#f97316]" />
           )}
         </div>
 

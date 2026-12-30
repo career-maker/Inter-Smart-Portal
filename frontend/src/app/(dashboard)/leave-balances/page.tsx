@@ -10,28 +10,8 @@ import leavePolicyApi, {
   LeavePolicySettings,
   CycleInfo,
 } from "@/services/leavePolicy";
-import {
-  Shield,
-  Edit2,
-  X,
-  CheckCircle,
-  ChevronDown,
-  ChevronUp,
-  RefreshCw,
-  Users,
-  ClipboardList,
-  Loader2,
-  CalendarCheck,
-  Settings2,
-  Search,
-  Check,
-  Clock,
-  Save,
-  Sliders,
-  FileText,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
+import { X, RefreshCw, Loader2, Settings2, Search, Check, Clock, Save, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Shield3D } from "@/components/ui/icons3d";
 import { format, parseISO } from "date-fns";
 import { Portal } from "@/components/ui/portal";
 
@@ -239,7 +219,7 @@ export default function LeaveBalancesPage() {
             <span className="text-slate-900 dark:text-white">Leave Balances</span>
           </div>
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Shield className="w-6 h-6 text-[var(--portal-primary-color)]" />
+            <Shield3D className="w-6 h-6 text-[var(--portal-primary-color)]" />
             <span>Leave Balance Management</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">

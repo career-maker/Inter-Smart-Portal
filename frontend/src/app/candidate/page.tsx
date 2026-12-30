@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ElementType } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Check, Clock, FileText, LogOut, XCircle } from "lucide-react";
+import { Check, LogOut, XCircle } from "lucide-react";
+import { BadgeCheck3D, Clock3D, FileText3D } from "@/components/ui/icons3d";
 import api, { revokeLogin } from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { useCustomization } from "@/context/CustomizationContext";
@@ -15,22 +16,22 @@ const STEP_OF: Record<string, number> = { "Under Process": 0, Selected: 1, "Offe
 
 const STATUS: Record<string, { icon: ElementType; tone: string; title: string; body: string }> = {
   "Under Process": {
-    icon: Clock, tone: "bg-amber-50 text-amber-700",
+    icon: Clock3D, tone: "bg-amber-50 text-amber-700",
     title: "Your application is under process",
     body: "Thank you for your interest in Intersmart. Our team is reviewing your application and will update you on this page.",
   },
   Selected: {
-    icon: BadgeCheck, tone: "bg-emerald-50 text-emerald-700",
+    icon: BadgeCheck3D, tone: "bg-emerald-50 text-emerald-700",
     title: "Congratulations, you are selected for the job",
     body: "Your offer letter is being prepared. It will appear on this page as soon as it is sent.",
   },
   "Offer Sent": {
-    icon: FileText, tone: "bg-sky-50 text-sky-700",
+    icon: FileText3D, tone: "bg-sky-50 text-sky-700",
     title: "Your offer letter is ready",
     body: "Please read the offer letter below, then accept or decline it at the end of the page.",
   },
   "Offer Accepted": {
-    icon: BadgeCheck, tone: "bg-emerald-50 text-emerald-700",
+    icon: BadgeCheck3D, tone: "bg-emerald-50 text-emerald-700",
     title: "You have accepted the offer",
     body: "Welcome to Intersmart. Our HR team will contact you about your first day. Your employee account opens on your joining day with the same email and password.",
   },
@@ -155,7 +156,7 @@ export default function CandidatePortalPage() {
               {/* Status */}
               <div className="mt-8 flex gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${status.tone}`}>
-                  <status.icon className="h-5 w-5" aria-hidden="true" />
+                  <status.icon data-tile="" className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-lg font-semibold">{status.title}</h2>

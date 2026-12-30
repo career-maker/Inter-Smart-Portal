@@ -5,30 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import {
-  FolderKanban,
-  Edit3,
-  Trash2,
-  Plus,
-  Users,
-  UserPlus,
-  Calendar,
-  Building2,
-  User,
-  ShieldCheck,
-  AlertTriangle,
-  AlertCircle,
-  Clock,
-  ArrowLeft,
-  ChevronRight,
-  RefreshCw,
-  Loader2,
-  FileText,
-  DollarSign,
-  Layers,
-  CheckCircle2,
-  Info,
-  Link2,
+  Edit3, Trash2, Plus, Users, UserPlus, Calendar, Building2, User, ShieldCheck,
+  AlertTriangle, AlertCircle, Clock, ArrowLeft, ChevronRight, RefreshCw, Loader2,
+  FileText, Layers, Link2,
 } from "lucide-react";
+import { FolderKanban3D, Users3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
@@ -203,7 +184,7 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   if (loading) {
     return (
       <div className="p-8 py-24 text-center space-y-4 animate-pulse">
-        <FolderKanban className="w-10 h-10 mx-auto text-blue-500 opacity-60" />
+        <FolderKanban3D className="w-10 h-10 mx-auto text-blue-500 opacity-60" />
         <p className="text-sm font-semibold text-slate-500">Loading project details…</p>
       </div>
     );
@@ -453,7 +434,7 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
 
             {members.length === 0 ? (
               <div className="py-8 text-center rounded-xl bg-slate-50/50 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-800 p-4">
-                <Users className="w-6 h-6 text-slate-400 mx-auto mb-1.5 opacity-60" />
+                <Users3D className="w-6 h-6 text-slate-400 mx-auto mb-1.5 opacity-60" />
                 <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   No project members added yet
                 </p>

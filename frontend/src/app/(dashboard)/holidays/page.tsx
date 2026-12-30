@@ -4,19 +4,10 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
-  CalendarOff,
-  Gift,
-  Calendar as CalendarIcon,
-  CalendarCheck2,
-  Laptop,
-  Plus,
-  Trash2,
-  Edit,
-  Loader2,
-  CheckCircle,
-  Settings2,
-  X,
+  CalendarOff, Calendar as CalendarIcon, CalendarCheck2, Laptop, Plus, Trash2,
+  Edit, Loader2, CheckCircle, Settings2, X,
 } from "lucide-react";
+import { CheckCircle3D, Gift3D } from "@/components/ui/icons3d";
 import { PlannerHolidayCalendar } from "@/components/planner/HolidayCalendar";
 import { resolveCustomizationAssetUrl } from "@/services/customization";
 import api from "@/services/api";
@@ -991,7 +982,7 @@ export default function HolidaysPage() {
                     <div className="p-5 space-y-2">
                       {holidays.length === 0 ? (
                         <div className="text-center py-16">
-                          <Gift className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                          <Gift3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
                           <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">No holidays added yet.</p>
                           <button
                             type="button"
@@ -1155,7 +1146,7 @@ export default function HolidaysPage() {
           />
           <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-center z-10 space-y-3">
             <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-              <CheckCircle className="w-6 h-6" />
+              <CheckCircle3D data-tile="" className="w-6 h-6" />
             </div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white">
               {successMessage}

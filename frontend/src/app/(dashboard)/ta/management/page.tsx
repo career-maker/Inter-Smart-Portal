@@ -4,36 +4,11 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Loader2,
-  Calendar,
-  FileText,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  IndianRupee,
-  Plus,
-  Receipt,
-  ExternalLink,
-  Car,
-  Utensils,
-  Hotel,
-  HelpCircle,
-  AlertCircle,
-  Search,
-  Filter,
-  Check,
-  Edit2,
-  Upload,
-  User,
-  ShieldCheck,
-  ArrowRight,
-  TrendingUp,
-  CreditCard,
-  DollarSign,
-  Trash2,
-  Printer,
-  X,
+  Loader2, Calendar, FileText, CheckCircle2, XCircle, Clock, Receipt, ExternalLink,
+  Car, Utensils, Hotel, HelpCircle, AlertCircle, Search, Filter, Check, Edit2,
+  Upload, User, CreditCard, Trash2, X,
 } from "lucide-react";
+import { CheckCircle23D, Receipt3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { TAReceiptVoucherModal } from "@/components/ta/TAReceiptVoucherModal";
@@ -454,7 +429,7 @@ export default function TAManagementPage() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white mt-1 flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300">
-              <Receipt className="w-6 h-6" />
+              <Receipt3D className="w-6 h-6" />
             </div>
             <span>Travel Allowance Management</span>
           </h1>
@@ -536,7 +511,7 @@ export default function TAManagementPage() {
         </div>
       ) : filteredRequests.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <Receipt className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
+          <Receipt3D className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
           <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
             No travel claims match the selected filter
           </h3>
@@ -760,7 +735,7 @@ export default function TAManagementPage() {
             <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle23D className="w-5 h-5 text-emerald-600" />
                   <span>Approve Travel Allowance Claim</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -954,7 +929,7 @@ export default function TAManagementPage() {
             <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[var(--portal-primary-color)]" />
+                  <ShieldCheck3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
                   <span>Super Admin Request Override</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

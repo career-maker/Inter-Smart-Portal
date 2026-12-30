@@ -15,6 +15,7 @@ import {
   AlertCircle,
   FileText
 } from "lucide-react";
+import { FileSpreadsheet3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import html2canvas from "html2canvas";
 import { Portal } from "@/components/ui/portal";
@@ -555,7 +556,7 @@ export function DailyHubstaffReportModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 shrink-0 gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-xs">
-              <FileSpreadsheet className="w-5 h-5" />
+              <FileSpreadsheet3D className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -765,7 +766,7 @@ export function DailyHubstaffReportModal({
             </div>
           ) : activeDepartments.length === 0 ? (
             <div className="my-auto max-w-md p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-              <FileSpreadsheet className="w-10 h-10 text-slate-400 mx-auto" />
+              <FileSpreadsheet3D className="w-10 h-10 text-slate-400 mx-auto" />
               <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No Teams Selected</h4>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Please select at least one team from the filters above to generate the report preview and exports.

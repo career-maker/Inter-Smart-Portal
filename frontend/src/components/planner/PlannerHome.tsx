@@ -5,9 +5,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import {
-  ArrowRight, CalendarPlus, CheckCheck, CheckSquare, ClipboardCheck, Clock, Cloud, CloudRain, CloudSnow, Fingerprint, Home, MessageSquare, Moon, Palmtree, PartyPopper,
-  Search, Stethoscope, Sun, Sunrise, Sunset, Trophy, Users, type LucideIcon,
+  ArrowRight, CalendarPlus, CheckCheck, ClipboardCheck, Clock, Cloud, CloudRain,
+  CloudSnow, MessageSquare, Moon, Search, Sunrise, Sunset, Trophy, Sun, type LucideIcon,
 } from "lucide-react";
+import { CheckSquare3D, ClipboardCheck3D, Clock3D, Fingerprint3D, Home3D, Moon3D, Palmtree3D, PartyPopper3D, Stethoscope3D, Sun3D, Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { RoyalAvatar } from "@/components/ui/RoyalAvatar";
 import { dayBlocks, officeMinutes, workedMinutes, type DayDetails } from "@/lib/dayBlocks";
@@ -184,7 +185,7 @@ export const PlannerHero = memo(Hero, (a, b) => JSON.stringify(a) === JSON.strin
 
 // ── Tiles ───────────────────────────────────────────────────────────────
 
-export interface TileProps { icon: LucideIcon; tone: Tone; title: string; value: React.ReactNode; unit?: string; sub: string; pct?: number; href?: string; onClick?: () => void }
+export interface TileProps { icon: React.ElementType; tone: Tone; title: string; value: React.ReactNode; unit?: string; sub: string; pct?: number; href?: string; onClick?: () => void }
 
 function Tile({ icon: Icon, tone, title, value, unit, sub, pct, href, onClick }: TileProps) {
   const t = TONE[tone];
@@ -195,7 +196,7 @@ function Tile({ icon: Icon, tone, title, value, unit, sub, pct, href, onClick }:
       <span className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full opacity-25 transition-transform duration-500 group-hover:scale-125" style={{ background: t.ink }} aria-hidden />
       <span className="pointer-events-none absolute -bottom-12 -left-6 h-24 w-24 rounded-full bg-[var(--dl-veil)]" aria-hidden />
       <span className="relative flex items-center gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white shadow-sm" style={{ background: t.ink }}><Icon className="h-4 w-4" /></span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white shadow-sm" style={{ background: t.ink }}><Icon data-tile="" className="h-4 w-4" /></span>
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: `color-mix(in srgb, ${t.ink} 72%, #0e1530)` }}>{title}</span>
       </span>
       <span className="relative mt-3 flex min-w-0 items-baseline gap-1.5">
@@ -241,11 +242,11 @@ export function employeeTiles(day: PlannerDay, leave: Record<string, any>, holid
   const cl = Number(leave.casual_leave_balance ?? 0), cf = Number(leave.cl_carry_forward ?? 0), sl = Number(leave.sick_leave_balance ?? 0);
   const clAll = Number(leave.cl_total ?? 0), slAll = Number(leave.sl_total ?? 0), next = holidays[0], away = next ? daysTo(next.date) : 0;
   return [
-    { icon: Clock, tone: "blue", title: "Worked today", value: worked ? span(worked) : "0h", sub: first ? `In since ${fmt(first.start)}` : "No punches yet", href: "/attendance" },
-    { icon: Palmtree, tone: "green", title: "Casual leave", value: half(cl), unit: clAll ? `of ${clAll} left` : "left", sub: leave.is_in_probation ? "In probation" : leave.pending_leaves ? `${leave.pending_leaves} waiting for approval` : cf ? `${cf} carried forward` : "Nothing waiting", pct: clAll ? cl / clAll : undefined, href: "/leaves" },
-    { icon: Stethoscope, tone: "coral", title: "Sick leave", value: half(sl), unit: slAll ? `of ${slAll} left` : "left", sub: `${Number(leave.sl_used ?? 0)} used this year`, pct: slAll ? sl / slAll : undefined, href: "/leaves" },
-    { icon: CheckSquare, tone: "violet", title: "Open tasks", value: tasks ? <CountUp value={tasks.length} /> : "-", sub: late ? `${late} overdue` : due ? `${due} due today` : "Nothing overdue", href: "/project-management/tasks/my" },
-    { icon: PartyPopper, tone: "sun", title: "Next holiday", value: !next ? "-" : away <= 0 ? "Today" : <><CountUp value={away} />d</>, unit: next && away > 0 ? `to ${format(parseISO(next.date), "d MMM")}` : "", sub: next?.name ?? "None listed", href: "/calendar" },
+    { icon: Clock3D, tone: "blue", title: "Worked today", value: worked ? span(worked) : "0h", sub: first ? `In since ${fmt(first.start)}` : "No punches yet", href: "/attendance" },
+    { icon: Palmtree3D, tone: "green", title: "Casual leave", value: half(cl), unit: clAll ? `of ${clAll} left` : "left", sub: leave.is_in_probation ? "In probation" : leave.pending_leaves ? `${leave.pending_leaves} waiting for approval` : cf ? `${cf} carried forward` : "Nothing waiting", pct: clAll ? cl / clAll : undefined, href: "/leaves" },
+    { icon: Stethoscope3D, tone: "coral", title: "Sick leave", value: half(sl), unit: slAll ? `of ${slAll} left` : "left", sub: `${Number(leave.sl_used ?? 0)} used this year`, pct: slAll ? sl / slAll : undefined, href: "/leaves" },
+    { icon: CheckSquare3D, tone: "violet", title: "Open tasks", value: tasks ? <CountUp value={tasks.length} /> : "-", sub: late ? `${late} overdue` : due ? `${due} due today` : "Nothing overdue", href: "/project-management/tasks/my" },
+    { icon: PartyPopper3D, tone: "sun", title: "Next holiday", value: !next ? "-" : away <= 0 ? "Today" : <><CountUp value={away} />d</>, unit: next && away > 0 ? `to ${format(parseISO(next.date), "d MMM")}` : "", sub: next?.name ?? "None listed", href: "/calendar" },
   ];
 }
 
@@ -253,18 +254,18 @@ export function employeeTiles(day: PlannerDay, leave: Record<string, any>, holid
 export function officeTiles(kpis: Record<string, any>, openList: (title: string, list: any[]) => void): TileProps[] {
   const all = Math.max(1, Number(kpis.total_employees ?? 0)), share = (n: any) => Number(n ?? 0) / all, text = (n: any) => `${Math.round(share(n) * 100)}% of the office`;
   return [
-    { icon: Users, tone: "blue", title: "Employees", value: <CountUp value={kpis.total_employees ?? 0} />, sub: "Open the list", pct: 1, href: "/employees" },
-    { icon: Fingerprint, tone: "green", title: "ESSL entries", value: <CountUp value={kpis.present_today ?? 0} />, sub: text(kpis.present_today), pct: share(kpis.present_today), onClick: () => openList("Essl Entries Today", kpis.present_today_list || []) },
-    { icon: Palmtree, tone: "sun", title: "On Leave", value: <CountUp value={kpis.on_leave_today ?? 0} />, sub: text(kpis.on_leave_today), pct: share(kpis.on_leave_today), onClick: () => openList("On Leave Today", kpis.on_leave_today_list || []) },
-    { icon: Home, tone: "sky", title: "WFH", value: <CountUp value={kpis.wfh_today ?? 0} />, sub: text(kpis.wfh_today), pct: share(kpis.wfh_today), onClick: () => openList("Working From Home Today", kpis.wfh_today_list || []) },
-    { icon: ClipboardCheck, tone: "coral", title: "Pending items", value: <CountUp value={kpis.pending_requests ?? 0} />, sub: "Awaiting review", href: "/leaves/approvals" },
+    { icon: Users3D, tone: "blue", title: "Employees", value: <CountUp value={kpis.total_employees ?? 0} />, sub: "Open the list", pct: 1, href: "/employees" },
+    { icon: Fingerprint3D, tone: "green", title: "ESSL entries", value: <CountUp value={kpis.present_today ?? 0} />, sub: text(kpis.present_today), pct: share(kpis.present_today), onClick: () => openList("Essl Entries Today", kpis.present_today_list || []) },
+    { icon: Palmtree3D, tone: "sun", title: "On Leave", value: <CountUp value={kpis.on_leave_today ?? 0} />, sub: text(kpis.on_leave_today), pct: share(kpis.on_leave_today), onClick: () => openList("On Leave Today", kpis.on_leave_today_list || []) },
+    { icon: Home3D, tone: "sky", title: "WFH", value: <CountUp value={kpis.wfh_today ?? 0} />, sub: text(kpis.wfh_today), pct: share(kpis.wfh_today), onClick: () => openList("Working From Home Today", kpis.wfh_today_list || []) },
+    { icon: ClipboardCheck3D, tone: "coral", title: "Pending items", value: <CountUp value={kpis.pending_requests ?? 0} />, sub: "Awaiting review", href: "/leaves/approvals" },
   ];
 }
 
 // ── Your day ────────────────────────────────────────────────────────────
 
 const START = 6 * 60, LABELS = 104, ROW = 94, GAP = 10;
-const PARTS = [{ name: "Morning", Icon: Sunrise, tone: "sun" as const }, { name: "Afternoon", Icon: Sun, tone: "sky" as const }, { name: "Evening", Icon: Moon, tone: "violet" as const }];
+const PARTS = [{ name: "Morning", Icon: Sunrise, tone: "sun" as const }, { name: "Afternoon", Icon: Sun3D, tone: "sky" as const }, { name: "Evening", Icon: Moon3D, tone: "violet" as const }];
 
 /** Today from 6:00 to midnight in rows: work, breaks and the time now, with the person's open tasks above. */
 export function PlannerBoard({ day }: { day: PlannerDay }) {

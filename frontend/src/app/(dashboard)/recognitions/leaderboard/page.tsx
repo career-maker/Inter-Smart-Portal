@@ -5,7 +5,8 @@ import { PageLoader } from "@/components/ui/PageLoader";
 import { AwardBars } from "@/components/planner/Charts";
 import { useCustomization } from "@/context/CustomizationContext";
 import api from "@/services/api";
-import { Trophy, Star, Award, TrendingUp, Crown, Info, X, Loader2 } from "lucide-react";
+import { Star, Award, Crown, Info, X, Loader2 } from "lucide-react";
+import { Award3D, Star3D, TrendingUp3D, Trophy3D } from "@/components/ui/icons3d";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { useTopAwardee } from "@/context/TopAwardeeContext";
@@ -38,7 +39,7 @@ function StatCard({ label, value, icon: Icon, color }: { label: string; value: s
   return (
     <div className="bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/60 rounded-xl p-5 flex items-center gap-4 shadow-xs">
       <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center shrink-0`}>
-        <Icon className="w-6 h-6" />
+        <Icon data-tile="" className="w-6 h-6" />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{label}</p>
@@ -202,7 +203,7 @@ export default function RecognitionLeaderboardPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2.5 text-slate-900 dark:text-white">
-            <Trophy className="w-7 h-7 text-amber-500" />
+            <Trophy3D className="w-7 h-7 text-amber-500" />
             Recognition Leaderboard
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -234,14 +235,14 @@ export default function RecognitionLeaderboardPage() {
           <StatCard
             label="TOTAL AWARDS ISSUED"
             value={data.stats.total_issued}
-            icon={Award}
+            icon={Award3D}
             color="bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"
           />
 
           <StatCard
             label="ACTIVE HOLDERS"
             value={data.stats.active_holders}
-            icon={Star}
+            icon={Star3D}
             color="bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400"
           />
 
@@ -260,7 +261,7 @@ export default function RecognitionLeaderboardPage() {
           <StatCard
             label="MOST AWARDED"
             value={data.stats.most_awarded || "—"}
-            icon={TrendingUp}
+            icon={TrendingUp3D}
             color="bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
           />
         </div>
@@ -272,7 +273,7 @@ export default function RecognitionLeaderboardPage() {
         <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/20 text-amber-500 dark:text-amber-400 flex items-center justify-center">
-              <Award className="w-6 h-6" />
+              <Award3D data-tile="" className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -295,7 +296,7 @@ export default function RecognitionLeaderboardPage() {
           if (awardedEntries.length === 0) {
             return (
               <div className="text-center py-16 px-4">
-                <Trophy className="w-12 h-12 text-amber-400/40 mx-auto mb-3" />
+                <Trophy3D className="w-12 h-12 text-amber-400/40 mx-auto mb-3" />
                 <p className="text-slate-800 dark:text-white font-semibold text-base">No achievements recorded yet</p>
                 <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
                   {tab === "week"
@@ -470,7 +471,7 @@ export default function RecognitionLeaderboardPage() {
                 </div>
               ) : employeeAwards.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <Trophy className="w-16 h-16 text-slate-300 dark:text-slate-600 mb-3" />
+                  <Trophy3D className="w-16 h-16 text-slate-300 dark:text-slate-600 mb-3" />
                   <h4 className="text-base font-semibold text-slate-800 dark:text-white">No awards on record</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">This employee has not received any recognition awards yet.</p>
                 </div>

@@ -3,28 +3,10 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import {
-  Layers,
-  Puzzle,
-  Bug,
-  CalendarCheck,
-  ShieldCheck,
-  Mail,
-  Users,
-  Check,
-  CheckCircle2,
-  AlertCircle,
-  RefreshCw,
-  Loader2,
-  Plus,
-  Settings2,
-  ToggleLeft,
-  ToggleRight,
-  HardDrive,
-  LifeBuoy,
-  Palette,
-  ListOrdered,
-  PartyPopper,
+  ShieldCheck, Users, Check, CheckCircle2, AlertCircle, RefreshCw, Loader2,
+  Settings2, ToggleLeft, ToggleRight,
 } from "lucide-react";
+import { Bug3D, CalendarCheck3D, HardDrive3D, LifeBuoy3D, ListOrdered3D, Mail3D, Palette3D, PartyPopper3D, Puzzle3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import { PmAddon, PmTeamSummary } from "@/types/pm";
@@ -168,7 +150,7 @@ export default function PmAddonsPage() {
     return (
       <div className="">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-center space-y-3">
-          <ShieldCheck className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldCheck3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-lg font-semibold">Super Admin Access Only</h2>
           <p className="text-xs">Only Super Administrators can configure and assign project management add-ons.</p>
         </div>
@@ -185,7 +167,7 @@ export default function PmAddonsPage() {
             <span className="text-slate-900 dark:text-white">Add-ons Directory</span>
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Puzzle className="w-5 h-5 text-[var(--portal-primary-color)]" />
+            <Puzzle3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
             <span>Portal Add-ons</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -227,7 +209,7 @@ export default function PmAddonsPage() {
       {/* ── Add-on Cards Grid ── */}
       {loading ? (
         <div className="py-20 text-center text-slate-500 space-y-3 animate-pulse">
-          <Puzzle className="w-10 h-10 mx-auto text-slate-400 opacity-60" />
+          <Puzzle3D className="w-10 h-10 mx-auto text-slate-400 opacity-60" />
           <p className="text-sm font-medium">Loading Add-on modules…</p>
         </div>
       ) : (
@@ -250,25 +232,25 @@ export default function PmAddonsPage() {
                   <div className="flex items-start gap-3">
                     <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300 shrink-0">
                       {addon.key === "bug_tracker" ? (
-                        <Bug className="w-6 h-6" />
+                        <Bug3D className="w-6 h-6" />
                       ) : addon.key === "bugzilla" ? (
-                        <Bug className="w-6 h-6 text-rose-600 dark:text-rose-400" />
+                        <Bug3D className="w-6 h-6 text-rose-600 dark:text-rose-400" />
                       ) : addon.key === "leave_policy" ? (
-                        <CalendarCheck className="w-6 h-6" />
+                        <CalendarCheck3D className="w-6 h-6" />
                       ) : addon.key === "permissions" ? (
-                        <ShieldCheck className="w-6 h-6" />
+                        <ShieldCheck3D className="w-6 h-6" />
                       ) : addon.key === "email_management" ? (
-                        <Mail className="w-6 h-6" />
+                        <Mail3D className="w-6 h-6" />
                       ) : addon.key === "emergency_contacts" ? (
-                        <LifeBuoy className="w-6 h-6" />
+                        <LifeBuoy3D className="w-6 h-6" />
                       ) : addon.key === "customization" ? (
-                        <Palette className="w-6 h-6" />
+                        <Palette3D className="w-6 h-6" />
                       ) : addon.key === "menu_layout" ? (
-                        <ListOrdered className="w-6 h-6" />
+                        <ListOrdered3D className="w-6 h-6" />
                       ) : addon.key === "season_celebration" ? (
-                        <PartyPopper className="w-6 h-6" />
+                        <PartyPopper3D className="w-6 h-6" />
                       ) : (
-                        <Puzzle className="w-6 h-6" />
+                        <Puzzle3D className="w-6 h-6" />
                       )}
                     </div>
                     <div>
@@ -566,7 +548,7 @@ export default function PmAddonsPage() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300 shrink-0">
-                  <HardDrive className="w-6 h-6" />
+                  <HardDrive3D className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">

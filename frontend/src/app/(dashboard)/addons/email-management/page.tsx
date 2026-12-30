@@ -4,35 +4,10 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  Mail,
-  Server,
-  Send,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  RefreshCw,
-  Save,
-  Plus,
-  Trash2,
-  Edit2,
-  Search,
-  Check,
-  Users,
-  Calendar,
-  Home,
-  Award,
-  FileText,
-  DollarSign,
-  Info,
-  Clock,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  UserCheck,
-  X,
-  RotateCcw,
+  Server, Send, ShieldCheck, CheckCircle2, AlertCircle, Loader2, RefreshCw,
+  Save, Plus, Trash2, Edit2, Search, Check, Info, Eye, EyeOff, X, RotateCcw,
 } from "lucide-react";
+import { Award3D, Calendar3D, Clock3D, DollarSign3D, FileText3D, Home3D, Mail3D, Send3D, Server3D, ShieldCheck3D, UserCheck3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import emailSettingsApi, {
   SmtpConfig,
@@ -52,43 +27,43 @@ const ACTION_DEFINITIONS: Record<
   leave_application: {
     label: "General Leave Application",
     description: "Fired when an employee submits a standard leave request (planned in advance).",
-    icon: Calendar,
+    icon: Calendar3D,
     color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800",
   },
   leave_cl_short_notice: {
     label: "Casual Leave (Short Notice / Late Notice)",
     description: "Fired when an employee applies for Casual Leave with less notice than policy requirement.",
-    icon: Clock,
+    icon: Clock3D,
     color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800",
   },
   wfh_application: {
     label: "Work From Home (WFH) Request",
     description: "Fired when an employee submits a Work From Home application.",
-    icon: Home,
+    icon: Home3D,
     color: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 border-purple-200 dark:border-purple-800",
   },
   recognition_award: {
     label: "Employee Awards & Recognitions",
     description: "Fired when an employee receives an award or star of the month recognition.",
-    icon: Award,
+    icon: Award3D,
     color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800",
   },
   ta_claim: {
     label: "Travel Allowance (TA) Claim Submission",
     description: "Fired when an employee submits a new Travel Allowance reimbursement claim.",
-    icon: DollarSign,
+    icon: DollarSign3D,
     color: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800",
   },
   ta_approved: {
     label: "Travel Allowance (TA) Approval & Receipt Voucher",
     description: "Fired when an admin approves or settles a claim, sending the invoice receipt voucher and payment screenshot to the employee + CCs.",
-    icon: FileText,
+    icon: FileText3D,
     color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800",
   },
   document_request: {
     label: "HR Document & Policy Requests",
     description: "Fired when an employee requests HR letters, salary slips, or certificates.",
-    icon: FileText,
+    icon: FileText3D,
     color: "text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 border-teal-200 dark:border-teal-800",
   },
 };
@@ -449,7 +424,7 @@ export default function EmailManagementPage() {
     return (
       <div className="">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-center space-y-3">
-          <ShieldCheck className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldCheck3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-lg font-semibold">Super Admin Access Required</h2>
           <p className="text-xs">Only Super Administrators can view and adjust email server settings and notification routing.</p>
         </div>
@@ -485,7 +460,7 @@ export default function EmailManagementPage() {
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300">
-              <Mail className="w-5 h-5" />
+              <Mail3D className="w-5 h-5" />
             </div>
             <span>Email & SMTP Management</span>
           </h1>
@@ -583,7 +558,7 @@ export default function EmailManagementPage() {
               <div className="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
                 <div>
                   <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title flex items-center gap-2">
-                    <Server className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                    <Server3D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                     <span>SMTP Mailer Credentials</span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -750,7 +725,7 @@ export default function EmailManagementPage() {
               <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5 h-fit">
                 <div className="space-y-1">
                   <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Send className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                    <Send3D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                     <span>Send Test Email</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1125,7 +1100,7 @@ export default function EmailManagementPage() {
               {/* Overrides Table / Cards */}
               {filteredOverrides.length === 0 ? (
                 <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                  <UserCheck className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
+                  <UserCheck3D className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
                   <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
                     No custom employee email overrides
                   </h3>
@@ -1145,7 +1120,7 @@ export default function EmailManagementPage() {
                   {filteredOverrides.map((item, idx) => {
                     const actDef = ACTION_DEFINITIONS[item.action] || {
                       label: item.action,
-                      icon: Send,
+                      icon: Send3D,
                       color: "text-purple-600 bg-purple-50",
                     };
                     const ActIcon = actDef.icon;
@@ -1315,7 +1290,7 @@ export default function EmailManagementPage() {
             <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-purple-50/80 to-white dark:from-slate-850 dark:to-slate-900 flex items-start justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-[var(--portal-primary-color)]" />
+                  <UserCheck3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
                   <span>{editingIndex !== null ? "Edit Employee Override" : "New Employee Email Override"}</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

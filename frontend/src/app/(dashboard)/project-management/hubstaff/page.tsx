@@ -5,31 +5,11 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link";
 import { format, parseISO, subDays, addDays, startOfMonth } from "date-fns";
 import {
-  Clock,
-  Activity,
-  Users,
-  FolderKanban,
-  Calendar,
-  RefreshCw,
-  Download,
-  Search,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  ArrowUpDown,
-  ExternalLink,
-  Layers,
-  X,
-  Loader2,
-  AlertCircle,
-  TrendingUp,
-  BarChart3,
-  UserCheck,
-  CheckCircle2,
-  PieChart,
-  Filter,
-  FileSpreadsheet
+  Clock, Activity, Users, FolderKanban, Calendar, RefreshCw, Download, Search,
+  ChevronRight, ChevronLeft, ArrowUpDown, X, Loader2, AlertCircle, TrendingUp,
+  UserCheck, Filter, FileSpreadsheet,
 } from "lucide-react";
+import { Activity3D, BarChart33D, FolderKanban3D, PieChart3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -1434,7 +1414,7 @@ export default function HubstaffAnalyticsPage() {
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-purple-600" />
+                <BarChart33D className="w-4 h-4 text-purple-600" />
                 <span>Tracked Work Hours by Date</span>
               </h3>
             </div>
@@ -1466,7 +1446,7 @@ export default function HubstaffAnalyticsPage() {
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-emerald-600" />
+                <Activity3D className="w-4 h-4 text-emerald-600" />
                 <span>Average Activity % Trend</span>
               </h3>
             </div>
@@ -1496,7 +1476,7 @@ export default function HubstaffAnalyticsPage() {
           {/* Project Distribution */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 lg:col-span-2">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <PieChart className="w-4 h-4 text-amber-600" />
+              <PieChart3D className="w-4 h-4 text-amber-600" />
               <span>Project Work Time Distribution</span>
             </h3>
 
@@ -1627,7 +1607,7 @@ export default function HubstaffAnalyticsPage() {
               <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center">
-                    <FolderKanban className="w-5 h-5" />
+                    <FolderKanban3D data-tile="" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-base font-semibold text-slate-900 dark:text-white">{selectedProjectDetail.name}</h3>

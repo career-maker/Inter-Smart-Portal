@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { FileCheck2 } from "lucide-react";
+import { FileCheck23D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +34,7 @@ export default function OutOfScopePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <FileCheck2 className="h-7 w-7 text-amber-500" /> Out-of-scope requests
+          <FileCheck23D className="h-7 w-7 text-amber-500" /> Out-of-scope requests
         </h1>
         <p className="text-slate-600 dark:text-slate-300">Extra work asked for by clients. Approval tells Sales to agree the extra cost with the client.</p>
       </div>

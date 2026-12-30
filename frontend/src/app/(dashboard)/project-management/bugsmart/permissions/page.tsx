@@ -11,24 +11,8 @@ import teamPermissionsApi, {
   PermissionMatrix,
   PermissionScope,
 } from "@/services/teamPermissions";
-import {
-  ShieldCheck,
-  Eye,
-  FilePlus,
-  Code,
-  Check,
-  X,
-  Search,
-  RefreshCw,
-  Save,
-  Crown,
-  Users,
-  AlertCircle,
-  CheckCircle2,
-  ChevronRight,
-  Info,
-  Bug,
-} from "lucide-react";
+import { Eye, Code, X, Search, RefreshCw, Save, Crown, Users, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FilePlus3D } from "@/components/ui/icons3d";
 
 export default function BugSmartPermissionsPage() {
   const router = useRouter();
@@ -161,7 +145,7 @@ export default function BugSmartPermissionsPage() {
       return <Eye className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
     }
     if (key.includes("reporter")) {
-      return <FilePlus className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
+      return <FilePlus3D className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
     }
     return <Code className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
   };

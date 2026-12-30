@@ -4,28 +4,10 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
-  LifeBuoy,
-  Plus,
-  Search,
-  RefreshCw,
-  Edit2,
-  Trash2,
-  Mail,
-  Phone,
-  ArrowUp,
-  ArrowDown,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  ToggleLeft,
-  ToggleRight,
-  User,
-  Building2,
-  Layers,
-  ArrowLeft,
-  Users,
+  LifeBuoy, Plus, Search, RefreshCw, Edit2, Trash2, Mail, Phone, ArrowUp,
+  ArrowDown, CheckCircle2, AlertCircle, X, User, Building2, ArrowLeft, Users,
 } from "lucide-react";
+import { LifeBuoy3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import emergencyContactsApi, {
@@ -581,7 +563,7 @@ export default function EmergencyContactsManagementPage() {
     return (
       <div className="">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-center space-y-3">
-          <ShieldCheck className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldCheck3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-lg font-semibold">Super Admin Access Only</h2>
           <p className="text-xs">
             Only Super Administrators can configure and manage emergency contacts for employee
@@ -634,7 +616,7 @@ export default function EmergencyContactsManagementPage() {
             <span className="text-slate-900 dark:text-white font-semibold">Emergency Contacts</span>
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <LifeBuoy className="w-5 h-5 text-[var(--portal-primary-color)] shrink-0" />
+            <LifeBuoy3D className="w-5 h-5 text-[var(--portal-primary-color)] shrink-0" />
             <span>Emergency Contacts Management</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -788,12 +770,12 @@ export default function EmergencyContactsManagementPage() {
       <div className="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-16 text-center text-slate-500 space-y-3 animate-pulse">
-            <LifeBuoy className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
+            <LifeBuoy3D className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
             <p className="text-xs font-medium">Loading emergency contacts…</p>
           </div>
         ) : filteredContacts.length === 0 ? (
           <div className="p-16 text-center space-y-3">
-            <LifeBuoy className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+            <LifeBuoy3D className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               No emergency contacts found
             </p>

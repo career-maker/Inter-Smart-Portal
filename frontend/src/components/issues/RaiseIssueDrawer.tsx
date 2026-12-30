@@ -4,18 +4,8 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/services/api";
-import {
-  X,
-  LifeBuoy,
-  Link2,
-  UploadCloud,
-  FileText,
-  Trash2,
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
-  ArrowRight,
-} from "lucide-react";
+import { X, Link2, UploadCloud, FileText, Trash2, AlertCircle, Loader2, ArrowRight } from "lucide-react";
+import { CheckCircle23D, LifeBuoy3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 
 const CATEGORIES = [
@@ -192,7 +182,7 @@ export function RaiseIssueDrawer({
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[var(--portal-primary-color)]/10 dark:bg-purple-500/20 text-[var(--portal-primary-color)] dark:text-purple-300 flex items-center justify-center shrink-0">
-              <LifeBuoy className="w-5 h-5" />
+              <LifeBuoy3D data-tile="" className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -211,7 +201,7 @@ export function RaiseIssueDrawer({
             /* Success View */
             <div className="py-12 px-4 text-center flex flex-col items-center justify-center animate-in zoom-in-95 duration-200">
               <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 shadow-sm">
-                <CheckCircle2 className="w-9 h-9" />
+                <CheckCircle23D data-tile="" className="w-9 h-9" />
               </div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
                 Issue Raised Successfully!

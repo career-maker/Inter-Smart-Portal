@@ -1,14 +1,15 @@
 "use client";
 
-import { Monitor, Smartphone, Download } from "lucide-react";
+import { Download } from "lucide-react";
+import { Monitor3D, Smartphone3D } from "@/components/ui/icons3d";
 
 // Stable links: the Windows installer is refreshed by desktop/publish.py, the APK by the "Build Android APK" workflow.
 const WINDOWS_URL = "https://workplace.intersmart.in/api/desktop-updates/Inter-Smart-Portal-Setup.exe";
 const APK_URL = "https://github.com/career-maker/Inter-Smart-Portal/releases/download/apk-latest/intersmart-portal.apk";
 
 const APPS = [
-  { name: "Windows app", icon: Monitor, url: WINDOWS_URL, cta: "Download for Windows", note: "Installer (.exe). Updates itself after install. If Windows SmartScreen warns, choose More info, then Run anyway." },
-  { name: "Android app", icon: Smartphone, url: APK_URL, cta: "Download APK", note: "Open the file on your phone and allow installs from this source when asked. Feed and Chat." },
+  { name: "Windows app", icon: Monitor3D, url: WINDOWS_URL, cta: "Download for Windows", note: "Installer (.exe). Updates itself after install. If Windows SmartScreen warns, choose More info, then Run anyway." },
+  { name: "Android app", icon: Smartphone3D, url: APK_URL, cta: "Download APK", note: "Open the file on your phone and allow installs from this source when asked. Feed and Chat." },
 ];
 
 export default function AppDownloadsPage() {
@@ -22,7 +23,7 @@ export default function AppDownloadsPage() {
         {APPS.map(({ name, icon: Icon, url, cta, note }) => (
           <div key={name} className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-3">
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center"><Icon className="w-5 h-5 text-slate-700" /></span>
+              <span className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center"><Icon data-tile="" className="w-5 h-5 text-slate-700" /></span>
               <h2 className="font-semibold text-slate-900">{name}</h2>
             </div>
             <p className="text-xs text-slate-500 flex-1">{note}</p>

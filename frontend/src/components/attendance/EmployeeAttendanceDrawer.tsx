@@ -3,18 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  X,
-  Calendar,
-  Plus,
-  ArrowUpRight,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Loader2,
+  X, Calendar, Plus, ArrowUpRight, ArrowLeft, ChevronLeft, ChevronRight, Loader2,
   ExternalLink,
-  CalendarDays,
 } from "lucide-react";
+import { Clock3D } from "@/components/ui/icons3d";
 import { format, addDays, subDays, parseISO } from "date-fns";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -355,7 +347,7 @@ export function EmployeeAttendanceDrawer({
                   </div>
                 ) : (
                   <div className="bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-10 text-center">
-                    <Clock className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
+                    <Clock3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-60" />
                     <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                       No attendance record found
                     </p>

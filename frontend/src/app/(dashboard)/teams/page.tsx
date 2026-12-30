@@ -3,7 +3,8 @@
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Users, Network, GripVertical } from "lucide-react";
+import { Plus, Search, Users, Network } from "lucide-react";
+import { Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { TeamHierarchyChart } from "@/components/teams/TeamHierarchyChart";
 import { TeamCard } from "@/components/teams/TeamCard";
@@ -115,7 +116,7 @@ export default function TeamsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
-          <Users className="h-8 w-8 text-amber-400" />
+          <Users3D className="h-8 w-8 text-amber-400" />
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Departments</h1>
         </div>
         <div className="flex items-center gap-2">

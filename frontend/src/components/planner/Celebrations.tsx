@@ -54,10 +54,10 @@ export function CelebrationRows({ people, onWish, empty }: { people: Celebrant[]
   );
 }
 
-export function PlannerHead({ icon: Icon, tone, title, sub, right }: { icon: typeof Cake; tone: Tone; title: string; sub?: React.ReactNode; right?: React.ReactNode }) {
+export function PlannerHead({ icon: Icon, tone, title, sub, right }: { icon: React.ElementType; tone: Tone; title: string; sub?: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="dl mb-4 flex items-start gap-3">
-      <span className="dl-badge" style={{ background: TONE[tone].soft, color: TONE[tone].ink }}><Icon className="h-[18px] w-[18px]" /></span>
+      <span className="dl-badge" style={{ background: TONE[tone].soft, color: TONE[tone].ink }}><Icon data-tile="" className="h-[18px] w-[18px]" /></span>
       <div className="min-w-0 flex-1"><h2 className="dl-head">{title}</h2>{sub && <p className="mt-0.5 text-[13px] text-[var(--dl-ink-2)]">{sub}</p>}</div>
       {right}
     </div>

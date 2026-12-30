@@ -9,7 +9,7 @@ import api from "@/services/api";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { LifeBuoy } from "lucide-react";
+import { LifeBuoy3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import { toastManager } from "@/components/ui/toast";
 import {
@@ -470,7 +470,7 @@ export default function EmployeeForm({ initialData, isEdit, candidate }: Employe
           <Card className="shadow-sm border-purple-200/80 dark:border-purple-800/40 bg-purple-50/25 dark:bg-purple-950/10">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2 text-slate-900 dark:text-white">
-                <LifeBuoy className="w-5 h-5 text-[var(--portal-primary-color)] dark:text-purple-400 shrink-0" />
+                <LifeBuoy3D className="w-5 h-5 text-[var(--portal-primary-color)] dark:text-purple-400 shrink-0" />
                 <span>Emergency Contact Settings</span>
               </CardTitle>
               <CardDescription>

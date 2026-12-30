@@ -4,19 +4,10 @@ import { slAfter } from "@/lib/slNo";
 import { useState, useMemo } from "react";
 import { ProjectTask, TaskStatus } from "@/types/pm";
 import {
-  Layers,
-  Search,
-  Calendar,
-  PlayCircle,
-  Circle,
-  CheckCircle2,
-  PauseCircle,
-  XCircle,
-  Clock,
-  User,
-  ChevronLeft,
-  ChevronRight
+  Search, Calendar, PlayCircle, Circle, CheckCircle2, PauseCircle, XCircle,
+  ChevronLeft, ChevronRight,
 } from "lucide-react";
+import { Layers3D } from "@/components/ui/icons3d";
 import { format, parseISO, isToday } from "date-fns";
 import { UiverseSelect } from "@/components/ui/UiverseSelect";
 
@@ -167,7 +158,7 @@ export function PMAllTasksTable({
         {/* Title */}
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[var(--portal-primary-color)] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Layers className="w-5 h-5" />
+            <Layers3D className="w-5 h-5" />
           </div>
           <h2
             style={{

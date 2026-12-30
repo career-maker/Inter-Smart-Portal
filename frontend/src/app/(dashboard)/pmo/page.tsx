@@ -3,7 +3,8 @@
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import OpenLink from "@/components/OpenLink";
 import { useEffect, useState, useCallback } from "react";
-import { ClipboardList, Search, Loader2 } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
+import { ClipboardList3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +46,7 @@ export default function PmoProjectsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <ClipboardList className="h-7 w-7 text-amber-500" /> Project Office
+          <ClipboardList3D className="h-7 w-7 text-amber-500" /> Project Office
         </h1>
         <p className="text-slate-600 dark:text-slate-300">Every project from sale to delivery: coordinator, payment, department budgets and holds.</p>
       </div>

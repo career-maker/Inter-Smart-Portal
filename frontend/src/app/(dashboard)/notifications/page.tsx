@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Bell, CheckCheck, Loader2, Palmtree, Home, Award, BarChart3, Heart, MessageSquare, Cake, User } from "lucide-react";
+import { Bell3D } from "@/components/ui/icons3d";
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = { Palmtree, Home, Award, BarChart3, Heart, MessageSquare, Cake, User, Bell };
 import api from "@/services/api";
@@ -229,7 +230,7 @@ export default function NotificationsPage() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold flex items-center gap-2 text-slate-800 dark:text-white">
               <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-950/60 flex items-center justify-center text-[var(--portal-primary-color)] dark:text-purple-300">
-                <Bell className="h-4 w-4" />
+                <Bell3D className="h-4 w-4" />
               </div>
               Timeline
             </CardTitle>
@@ -247,7 +248,7 @@ export default function NotificationsPage() {
           ) : filteredNotifications.length === 0 ? (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400">
               <div className="mx-auto w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
-                <Bell className="h-6 w-6 text-slate-400" />
+                <Bell3D data-tile="" className="h-6 w-6 text-slate-400" />
               </div>
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">No {filter === "unread" ? "unread " : ""}notifications found</p>
               <p className="text-xs text-slate-400 mt-1">You're all caught up with your workplace activity</p>
@@ -274,7 +275,7 @@ export default function NotificationsPage() {
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
                       {/* Category Icon Badge */}
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${cat.bg} shadow-2xs transition-transform`}>
-                        {(() => { const Icon = CATEGORY_ICONS[cat.icon] || Bell; return <Icon className="w-4 h-4" />; })()}
+                        {(() => { const Icon = CATEGORY_ICONS[cat.icon] || Bell; return <Icon data-tile="" className="w-4 h-4" />; })()}
                       </div>
 
                       <div className="flex-1 space-y-1 min-w-0">

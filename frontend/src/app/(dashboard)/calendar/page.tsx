@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
+import { CalendarDays3D } from "@/components/ui/icons3d";
 import {
   addMonths,
   addWeeks,
@@ -239,7 +240,7 @@ export default function CalendarPage() {
       {/* Header */}
       <div className="relative z-10 flex items-center gap-4">
         <div className="portal-accent-tint portal-accent-border portal-accent-text flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-3xl border shadow-xs">
-          <CalendarDays className="h-9 w-9" />
+          <CalendarDays3D className="h-9 w-9" />
         </div>
         <div className="min-w-0">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">

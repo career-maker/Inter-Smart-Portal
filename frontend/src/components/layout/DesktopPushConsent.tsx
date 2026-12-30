@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bell, X, CheckCircle2 } from "lucide-react";
+import { X, CheckCircle2 } from "lucide-react";
+import { Bell3D } from "@/components/ui/icons3d";
 import { useChatPushNotifications } from "@/hooks/useChatPushNotifications";
 
 export function DesktopPushConsent() {
@@ -100,7 +101,7 @@ export function DesktopPushConsent() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-xs">
-            <Bell className="w-5 h-5 animate-pulse" />
+            <Bell3D data-tile="" className="w-5 h-5 animate-pulse" />
           </div>
           <div>
             <h4 className="font-semibold text-sm text-slate-900 dark:text-white leading-tight">

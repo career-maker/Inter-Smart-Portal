@@ -12,7 +12,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 py-10 text-center text-slate-500">
-      {icon && <div className="h-8 w-8 text-slate-400 [&>svg]:h-8 [&>svg]:w-8">{icon}</div>}
+      {icon && <div className="h-8 w-8 text-slate-400 [&>*]:h-8 [&>*]:w-8">{icon}</div>}
       <p className="text-sm">{text}</p>
       {action}
     </div>

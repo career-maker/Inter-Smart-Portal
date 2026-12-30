@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, PartyPopper, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { PartyPopper3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import { useCustomization } from "@/context/CustomizationContext";
 
@@ -24,7 +25,7 @@ export default function SeasonCelebrationPage() {
   if (!isSuperAdmin) {
     return (
       <div className="p-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-center space-y-3">
-        <ShieldCheck className="w-12 h-12 mx-auto" />
+        <ShieldCheck3D className="w-12 h-12 mx-auto" />
         <h2 className="text-lg font-semibold">Super Admin Access Only</h2>
       </div>
     );
@@ -51,7 +52,7 @@ export default function SeasonCelebrationPage() {
           <ArrowLeft className="w-3.5 h-3.5" /> Add-ons
         </Link>
         <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2.5">
-          <PartyPopper className="w-5 h-5 text-[var(--portal-primary-color)]" />
+          <PartyPopper3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
           Season Celebration
         </h1>
         <p className="text-xs text-slate-500">Select a celebration to theme the whole portal, or select none to switch it off.</p>

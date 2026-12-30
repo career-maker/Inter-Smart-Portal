@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronDown, ExternalLink, HelpCircle, Search, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Search, X } from "lucide-react";
+import { BookOpen3D, HelpCircle3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 
 type RoleKey = "Employee" | "Team Lead" | "Super Admin";
@@ -322,7 +323,7 @@ export default function HelpPage() {
     <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
       <header className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-slate-100">
-          <BookOpen className="h-5 w-5 text-amber-400" aria-hidden="true" /> How to use the portal
+          <BookOpen3D className="h-5 w-5 text-amber-400" aria-hidden="true" /> How to use the portal
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Step-by-step guides and answers for your role. Search for any word, for example &ldquo;leave&rdquo;, &ldquo;task&rdquo; or &ldquo;TA&rdquo;.
@@ -412,7 +413,7 @@ export default function HelpPage() {
 
       <section aria-labelledby="faq-h" className="space-y-3">
         <h2 id="faq-h" className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
-          <HelpCircle className="h-4 w-4" aria-hidden="true" /> Frequently asked questions <span className="text-sm font-normal text-slate-500">({faqs.length})</span>
+          <HelpCircle3D className="h-4 w-4" aria-hidden="true" /> Frequently asked questions <span className="text-sm font-normal text-slate-500">({faqs.length})</span>
         </h2>
         {faqs.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-400">No question matches your search.</p>}
         {faqs.map((f) => (

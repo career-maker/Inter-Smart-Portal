@@ -2,17 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  MoreHorizontal,
-  FileEdit,
-  Trash2,
-  Users,
-  ChevronDown,
-  ChevronUp,
-  TrendingUp,
-  CheckCircle2,
-  Clock,
-} from "lucide-react";
+import { MoreHorizontal, FileEdit, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle23D, Clock3D, TrendingUp3D, Users3D } from "@/components/ui/icons3d";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import {
@@ -73,7 +64,7 @@ export function TeamCard({
     if (metrics?.attendance_rate && metrics.attendance_rate >= 95) {
       badges.push({
         label: "Highest Attendance",
-        icon: TrendingUp,
+        icon: TrendingUp3D,
         color: "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
       });
     }
@@ -81,7 +72,7 @@ export function TeamCard({
     if (metrics?.approval_speed && metrics.approval_speed <= 24) {
       badges.push({
         label: "Fastest Approvals",
-        icon: Clock,
+        icon: Clock3D,
         color: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
       });
     }
@@ -89,7 +80,7 @@ export function TeamCard({
     if (metrics?.leave_balance_health && metrics.leave_balance_health >= 80) {
       badges.push({
         label: "Healthy Balances",
-        icon: CheckCircle2,
+        icon: CheckCircle23D,
         color: "bg-purple-500/20 text-purple-600 dark:text-purple-400",
       });
     }
@@ -236,7 +227,7 @@ export function TeamCard({
       <div className="px-6 py-4 bg-slate-50 dark:bg-white/5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-amber-500" />
+            <Users3D className="h-5 w-5 text-amber-500" />
             <span className="text-lg font-semibold text-gray-900 dark:text-white">
               {team.members_count || 0}
             </span>

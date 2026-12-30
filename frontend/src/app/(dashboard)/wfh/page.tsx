@@ -6,9 +6,10 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect } from "react";
 import {
-  Calendar, Clock, CheckCircle, XCircle, Loader2, Home,
-  X, Plus, Check, Users, User, Trash2, Paperclip, Eye
+  Calendar, Clock, CheckCircle, XCircle, Loader2, X, Plus, Check, Users, User,
+  Trash2, Paperclip, Eye,
 } from "lucide-react";
+import { Home3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { format } from "date-fns";
@@ -365,7 +366,7 @@ export default function WfhPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 border border-amber-200 dark:border-amber-800/60">
-            <Home className="w-6 h-6" />
+            <Home3D data-tile="" className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">
@@ -544,7 +545,7 @@ export default function WfhPage() {
           ) : displayedRequests.length === 0 ? (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400 space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto border border-slate-200 dark:border-slate-700">
-                <Home className="w-6 h-6 text-slate-400 dark:text-slate-500" />
+                <Home3D data-tile="" className="w-6 h-6 text-slate-400 dark:text-slate-500" />
               </div>
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No WFH requests found.</p>
               <p className="text-xs text-slate-500">Try changing your filters or submit a new request.</p>

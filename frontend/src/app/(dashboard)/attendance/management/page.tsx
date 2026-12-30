@@ -5,25 +5,10 @@ import { DayFilter, type DayChoice } from "@/components/attendance/DayFilter";
 import { dayGroup, dayLabel, dayNotes, type DayGroup, type DayRow } from "@/lib/dayStatus";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  Search,
-  Calendar,
-  AlertCircle,
-  Loader2,
-  Users,
-  Plus,
-  Download,
-  Clock,
-  ChevronRight,
-  ArrowUpRight,
-  Filter,
-  Palmtree,
-  CalendarDays,
-  CalendarRange,
-  X,
-  FileSpreadsheet,
-  FileText,
+  ArrowLeft, Search, Calendar, AlertCircle, Loader2, Users, Plus, Download,
+  ChevronRight, ArrowUpRight, Filter, CalendarRange, X, FileSpreadsheet, FileText,
 } from "lucide-react";
+import { Calendar3D, CalendarDays3D, Clock3D, Users3D } from "@/components/ui/icons3d";
 import Link from "next/link";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -527,7 +512,7 @@ export default function AttendanceManagementPage() {
                   }}
                   className="dark:text-white flex items-center gap-2 box-title"
                 >
-                  <CalendarDays className="w-5 h-5 text-[#00806E] dark:text-purple-400" />
+                  <CalendarDays3D className="w-5 h-5 text-[#00806E] dark:text-purple-400" />
                   View All Employees on a Date
                 </h3>
                 <p
@@ -587,7 +572,7 @@ export default function AttendanceManagementPage() {
                     }}
                     className="dark:text-white flex items-center gap-2 box-title"
                   >
-                    <Clock className="w-5 h-5 text-emerald-500" />
+                    <Clock3D className="w-5 h-5 text-emerald-500" />
                     Select Employee for Attendance Details
                   </h3>
                   <p
@@ -636,7 +621,7 @@ export default function AttendanceManagementPage() {
               </div>
             ) : filteredEmployees.length === 0 ? (
               <div className="text-center py-16 px-4">
-                <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
+                <Users3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   No employees found
                 </p>
@@ -1089,7 +1074,7 @@ export default function AttendanceManagementPage() {
                 </div>
               ) : (
                 <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 p-12 text-center">
-                  <Clock className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
+                  <Clock3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
                   <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                     No attendance data found for {dateWiseSelectedDate}
                   </p>
@@ -1325,7 +1310,7 @@ export default function AttendanceManagementPage() {
             </>
           ) : (
             <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/60 p-12 text-center shadow-sm">
-              <Calendar className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
+              <Calendar3D className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2 opacity-50" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 No attendance data found for {selectedDate}
               </p>

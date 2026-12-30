@@ -3,23 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import {
-  FolderKanban,
-  Search,
-  RefreshCw,
-  Rocket,
-  ChevronRight,
-  Filter,
-  CheckCircle2,
-  Clock,
-  Layers,
-  AlertCircle,
-  Building2,
-  Calendar,
-  Users,
-  Eye,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Search, RefreshCw, Rocket, ChevronRight, Filter, AlertCircle, Eye } from "lucide-react";
+import { FolderKanban3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import pmApi from "@/services/pm";
@@ -325,7 +310,7 @@ export default function ProjectStatusPage() {
           </div>
         ) : filteredProjects.length === 0 ? (
           <div className="py-24 text-center text-slate-400 space-y-3">
-            <FolderKanban className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto" />
+            <FolderKanban3D className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto" />
             <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No projects match the selected filters.</p>
             <p className="text-xs text-slate-400">Try changing your search keywords or switching department filters.</p>
           </div>

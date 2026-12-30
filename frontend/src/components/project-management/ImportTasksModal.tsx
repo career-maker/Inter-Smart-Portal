@@ -2,18 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useRef, useEffect } from "react";
-import {
-  Upload,
-  Download,
-  FileSpreadsheet,
-  AlertCircle,
-  CheckCircle2,
-  X,
-  Loader2,
-  Table as TableIcon,
-  FileCheck,
-  ArrowRight
-} from "lucide-react";
+import { Upload, Download, FileSpreadsheet, AlertCircle, X, Loader2, Table as TableIcon, ArrowRight } from "lucide-react";
+import { CheckCircle23D, FileCheck3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import { Project } from "@/types/pm";
 import pmApi from "@/services/pm";
@@ -542,7 +532,7 @@ export function ImportTasksModal({
                 <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3.5 animate-in fade-in">
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
-                      <CheckCircle2 className="w-6 h-6" />
+                      <CheckCircle23D className="w-6 h-6" />
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
@@ -633,7 +623,7 @@ export function ImportTasksModal({
                         ? "bg-purple-100 text-[var(--portal-primary-color)] border-purple-200 dark:bg-purple-950 dark:text-purple-300 dark:border-purple-800"
                         : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-[var(--portal-primary-color)] dark:text-purple-300"
                     }`}>
-                      {selectedFile ? <FileCheck className="w-6 h-6" /> : <Upload className="w-6 h-6" />}
+                      {selectedFile ? <FileCheck3D className="w-6 h-6" /> : <Upload className="w-6 h-6" />}
                     </div>
 
                     {selectedFile ? (

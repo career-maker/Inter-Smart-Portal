@@ -6,22 +6,10 @@ import { useRouter } from "next/navigation";
 import api, { apiCache } from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import {
-  Database,
-  HardDrive,
-  Calendar,
-  Trash2,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  ArrowLeft,
-  RefreshCw,
-  ShieldAlert,
-  MessageSquare,
-  Layers,
-  Save,
-  HelpCircle,
-  FileCheck
+  HardDrive, Trash2, AlertTriangle, CheckCircle2, Clock, ArrowLeft, RefreshCw,
+  MessageSquare, Save,
 } from "lucide-react";
+import { FileCheck3D, HardDrive3D, ShieldAlert3D } from "@/components/ui/icons3d";
 import { format, parseISO } from "date-fns";
 
 export default function StorageRetentionAddonPage() {
@@ -122,7 +110,7 @@ export default function StorageRetentionAddonPage() {
   if (!isSuperAdmin) {
     return (
       <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-        <ShieldAlert className="w-12 h-12 text-rose-500 mx-auto mb-3" />
+        <ShieldAlert3D className="w-12 h-12 text-rose-500 mx-auto mb-3" />
         <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Access Denied</h2>
         <p className="text-xs text-slate-500 mt-1">
           This storage management tool is restricted to Super Admins.
@@ -156,7 +144,7 @@ export default function StorageRetentionAddonPage() {
               <span className="text-xs text-slate-500 font-medium">Data Lifecycle</span>
             </div>
             <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 mt-0.5 flex items-center gap-2">
-              <HardDrive className="w-5 h-5 text-[var(--portal-primary-color)]" />
+              <HardDrive3D className="w-5 h-5 text-[var(--portal-primary-color)]" />
               Storage & Data Retention Policy
             </h1>
           </div>
@@ -369,7 +357,7 @@ export default function StorageRetentionAddonPage() {
         <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/40 text-[var(--portal-primary-color)] dark:text-purple-300 rounded-xl mt-0.5">
-              <FileCheck className="w-5 h-5" />
+              <FileCheck3D className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Upload, Download, CheckCircle, AlertCircle } from "lucide-react";
+import { Upload, Download, AlertCircle } from "lucide-react";
+import { CheckCircle3D, Download3D } from "@/components/ui/icons3d";
 import { Button } from "@/components/ui/button";
 import api from "@/services/api";
 
@@ -69,7 +70,7 @@ export function CSVImport() {
 
       {/* Download Sample */}
       <div className="border-2 border-dashed border-slate-200 dark:border-white/20 rounded-lg p-6 text-center">
-        <Download className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+        <Download3D className="w-8 h-8 text-amber-400 mx-auto mb-3" />
         <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Download Sample CSV</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
           Download a template with all required fields to fill in and upload
@@ -106,7 +107,7 @@ export function CSVImport() {
           <section className="rounded-lg border border-emerald-300 p-4 dark:border-emerald-500/40">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h4 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <CheckCircle3D className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 {results.imported} {results.imported === 1 ? "employee" : "employees"} imported
               </h4>
               <Button href="/employees" variant="outline" size="sm">View employees</Button>

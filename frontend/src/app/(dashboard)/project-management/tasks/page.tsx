@@ -19,6 +19,7 @@ import {
   Columns3,
   ArrowUpDown,
 } from "lucide-react";
+import { Layers3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import pmApi from "@/services/pm";
 import {
@@ -828,12 +829,12 @@ export default function AllTasksPage() {
       {/* ── Main Content Area ── */}
       {loading ? (
         <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-16 text-center text-slate-500 space-y-3 animate-pulse">
-          <Layers className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
+          <Layers3D className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
           <p className="text-sm font-semibold">Loading deliverables directory…</p>
         </div>
       ) : tasksList.length === 0 ? (
         <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 py-16 text-center p-6 space-y-3">
-          <Layers className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
+          <Layers3D className="w-10 h-10 mx-auto text-slate-400 opacity-50" />
           <p className="text-base font-semibold text-slate-800 dark:text-slate-200">No tasks found</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             {search || statusFilter !== "All" || priorityFilter !== "All" || projectFilter

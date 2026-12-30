@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { addDays, format, parseISO, startOfWeek, subDays, subWeeks } from "date-fns";
-import { CalendarRange, ChartColumn } from "lucide-react";
+import { CalendarRange3D, ChartColumn3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { span } from "./DayDial";
 import { PlannerHead } from "./Celebrations";
@@ -37,7 +37,7 @@ export function PlannerHoursHistory({ userId, name }: { userId: number; name?: s
   return (
     <div className="dl grid grid-cols-1 gap-5 lg:grid-cols-2" onMouseLeave={() => setOn(null)}>
       <section className="dl-card p-5 sm:p-6" aria-label="Last twelve weeks">
-        <PlannerHead icon={CalendarRange} tone="sky" title="Last 12 weeks" sub={say(on, "One square a day, darker means more hours")} />
+        <PlannerHead icon={CalendarRange3D} tone="sky" title="Last 12 weeks" sub={say(on, "One square a day, darker means more hours")} />
         <div className="flex gap-2">
           <div aria-hidden="true" className="grid grid-rows-7 gap-1 text-[12px] text-[var(--dl-ink-2)]">{["Mon", "", "Wed", "", "Fri", "", "Sun"].map((d, i) => <span key={i} className="flex items-center">{d}</span>)}</div>
           <div className="grid flex-1 grid-flow-col grid-rows-7 gap-1" role="img" aria-label={`${done.length} days worked, ${span(mean)} a day on average`}>
@@ -50,7 +50,7 @@ export function PlannerHoursHistory({ userId, name }: { userId: number; name?: s
         </dl>
       </section>
       <section className="dl-card flex flex-col p-5 sm:p-6" aria-label="Last fourteen days">
-        <PlannerHead icon={ChartColumn} tone="green" title={`${whose} last 14 days`} sub={say(on, mean ? `${span(mean)} a day on average over 12 weeks` : "Hours worked each day")} />
+        <PlannerHead icon={ChartColumn3D} tone="green" title={`${whose} last 14 days`} sub={say(on, mean ? `${span(mean)} a day on average over 12 weeks` : "Hours worked each day")} />
         <div className="relative flex min-h-[250px] flex-1 items-end gap-1.5 sm:gap-2.5">
           {mean > 0 && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-[1] border-t border-dashed border-[#7d88ab]" style={{ bottom: `calc((100% - 28px) * ${mean / top} + 28px)` }}><span className="absolute bottom-0.5 left-0 bg-white pr-1 text-[12px] text-[var(--dl-ink-2)]">average</span></span>}
           {last.map((d, i) => { const m = days[d] ?? 0, today = i === 13; return (

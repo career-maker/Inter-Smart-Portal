@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, CheckCircle2, Car, Utensils, Hotel, HelpCircle, ShieldCheck, Banknote } from "lucide-react";
+import { Plus, Hotel } from "lucide-react";
+import { Banknote3D, Car3D, CheckCircle23D, HelpCircle3D, Hotel3D, Utensils3D } from "@/components/ui/icons3d";
 import { TAApplyModal } from "@/components/ta/TAApplyModal";
 
 export default function TAApplyPage() {
@@ -52,7 +53,7 @@ export default function TAApplyPage() {
       {/* Success Notification */}
       {showSuccess && (
         <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 rounded-xl p-4 flex items-center gap-3 text-emerald-800 dark:text-emerald-200 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <CheckCircle23D className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <p className="text-sm font-semibold">
             Travel allowance request submitted successfully! Redirecting to tracking status...
           </p>
@@ -109,14 +110,14 @@ export default function TAApplyPage() {
         {/* Expense Categories */}
         <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <Banknote3D className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Eligible Expense Categories</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <Car className="w-4 h-4" />
+                <Car3D data-tile="" className="w-4 h-4" />
               </div>
               <div>
                 <span className="font-semibold text-slate-800 dark:text-slate-200 block">Travel</span>
@@ -126,7 +127,7 @@ export default function TAApplyPage() {
 
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <Utensils className="w-4 h-4" />
+                <Utensils3D data-tile="" className="w-4 h-4" />
               </div>
               <div>
                 <span className="font-semibold text-slate-800 dark:text-slate-200 block">Food & Meals</span>
@@ -136,7 +137,7 @@ export default function TAApplyPage() {
 
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                <Hotel className="w-4 h-4" />
+                <Hotel3D data-tile="" className="w-4 h-4" />
               </div>
               <div>
                 <span className="font-semibold text-slate-800 dark:text-slate-200 block">Stay & Lodging</span>
@@ -146,7 +147,7 @@ export default function TAApplyPage() {
 
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <HelpCircle className="w-4 h-4" />
+                <HelpCircle3D data-tile="" className="w-4 h-4" />
               </div>
               <div>
                 <span className="font-semibold text-slate-800 dark:text-slate-200 block">Other Expenses</span>

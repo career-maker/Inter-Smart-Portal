@@ -3,15 +3,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  BookmarkCheck,
-  Search,
-  Trash2,
-  ExternalLink,
-  RefreshCw,
-  Layers,
-  ArrowRight,
-} from "lucide-react";
+import { Search, Trash2, RefreshCw, ArrowRight } from "lucide-react";
+import { BookmarkCheck3D } from "@/components/ui/icons3d";
 import { bugzillaApi } from "@/services/bugzilla";
 import { BugzillaSavedSearch } from "@/types/bugzilla";
 import { PageLoader } from "@/components/ui/PageLoader";
@@ -75,7 +68,7 @@ export default function BugzillaSavedSearchesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <BookmarkCheck className="w-4 h-4 text-rose-600" />
+            <BookmarkCheck3D className="w-4 h-4 text-rose-600" />
             <span>Saved Search Queries</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -111,7 +104,7 @@ export default function BugzillaSavedSearchesPage() {
 
       {searches.length === 0 ? (
         <div className="p-12 text-center text-slate-400 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <BookmarkCheck className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+          <BookmarkCheck3D className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
           <h3 className="font-semibold text-slate-700 dark:text-slate-300">No Saved Searches Yet</h3>
           <p className="text-xs max-w-sm mx-auto">
             You can save queries on the Bugs list page by clicking "Save Search" after configuring filters.

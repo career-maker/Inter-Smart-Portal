@@ -1,8 +1,7 @@
 import type React from "react";
 import {
-  CalendarCheck, Briefcase, UserCircle, Download, Users, ShieldCheck, Wallet, TrendingUp,
-  ClipboardList, Layers, FolderKanban, Clock, Building2, HeartHandshake, HelpCircle, Puzzle, Laptop, BookOpen, Handshake,
-} from "lucide-react";
+  Bell3D, BookOpen3D, Briefcase3D, CalendarCheck3D, ClipboardList3D, Clock3D, FolderKanban3D, Handshake3D, HeartHandshake3D, Laptop3D, Layers3D, LifeBuoy3D, Puzzle3D, ShieldCheck3D, Smartphone3D, Target3D, ThumbsUp3D, TrendingUp3D, Users3D, Wallet3D,
+} from "@/components/ui/icons3d";
 
 export const KNOWLEDGE_HUB_URL = "https://wp.intersmarthosting.in/PVKH";
 
@@ -30,7 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "leaves",
     label: "Leaves",
     shortLabel: "Leaves",
-    icon: CalendarCheck,
+    icon: CalendarCheck3D,
     items: [
       { href: "/leaves",           label: "All Leaves", roles: ["Super Admin"] },
       { href: "/leaves",           label: "My Leaves", roles: ["Employee", "Team Lead", "HR"] },
@@ -47,7 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "wfh",
     label: "Work From Home",
     shortLabel: "WFH",
-    icon: Laptop,
+    icon: Laptop3D,
     items: [
       { href: "/wfh",                     label: "WFH Requests" },
       { href: "/leaves/approvals?tab=wfh", label: "WFH Approvals", roles: ["Super Admin", "Team Lead"] },
@@ -57,7 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "client-meetings",
     label: "Client Meetings",
     shortLabel: "Clients",
-    icon: Handshake,
+    icon: Handshake3D,
     items: [
       { href: "/client-meetings", label: "Client Meeting Requests" },
     ],
@@ -66,7 +65,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "project-management",
     label: "Project Management",
     shortLabel: "Projects",
-    icon: FolderKanban,
+    icon: FolderKanban3D,
     items: [
       { href: "/project-management",          label: "Overview" },
       { href: "/project-management/status",    label: "Project Status", roles: ["Super Admin", "Team Lead"] },
@@ -86,7 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "addons",
     label: "Add-ons",
     shortLabel: "Add-ons",
-    icon: Puzzle,
+    icon: Puzzle3D,
     roles: ["Super Admin"],
     items: [
       { href: "/addons", label: "All Add-ons Directory" },
@@ -100,7 +99,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "app-downloads",
     label: "App Downloads",
     shortLabel: "Apps",
-    icon: Download,
+    icon: Smartphone3D,
     webOnly: true,
     items: [{ href: "/app-downloads", label: "Windows & Android apps" }],
   },
@@ -108,14 +107,14 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "knowledge-hub",
     label: "Knowledge Hub",
     shortLabel: "Knowledge",
-    icon: BookOpen,
+    icon: BookOpen3D,
     items: [{ href: KNOWLEDGE_HUB_URL, label: "Knowledge Hub", external: true }],
   },
   {
     id: "ta",
     label: "Travel Allowance",
     shortLabel: "Finances",
-    icon: Briefcase,
+    icon: Briefcase3D,
     roles: ["Employee", "Team Lead", "Super Admin"],
     items: [
       { href: "/ta/apply",        label: "Apply for TA", roles: ["Employee", "Team Lead"] },
@@ -127,7 +126,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "hr-services",
     label: "HR Services",
     shortLabel: "Services",
-    icon: Building2,
+    icon: LifeBuoy3D,
     items: [
       { href: "/community",     label: "Community Feed" },
       { href: "/chat",          label: "Direct Chat" },
@@ -140,7 +139,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "people",
     label: "People & Teams",
     shortLabel: "Org",
-    icon: Users,
+    icon: Users3D,
     items: [
       { href: "/community",        label: "Community & Chat" },
       { href: "/employees",        label: "Employees",            roles: ["Super Admin", "HR"] },
@@ -164,7 +163,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "my-account",
     label: "My Account",
     shortLabel: "Account",
-    icon: UserCircle,
+    icon: Bell3D,
     items: [
       { href: "/notifications",  label: "Notifications" },
       { href: "/issues",         label: "Raise an Issue" },
@@ -174,7 +173,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "sales",
     label: "Sales",
     shortLabel: "Sales",
-    icon: TrendingUp,
+    icon: TrendingUp3D,
     feature: "sales", // per-person: GET /features is true only for Super Admin / Sales team
     items: [
       { href: "/sales",          label: "Dashboard" },
@@ -190,7 +189,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "work",
     label: "My Work",
     shortLabel: "Work",
-    icon: Layers,
+    icon: Layers3D,
     feature: "workflow", // per-person: GET /features is true only for people with a project on their work list
     items: [
       { href: "/work/inbox", label: "My inbox" },
@@ -204,7 +203,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "appreciation",
     label: "Appreciation",
     shortLabel: "Thanks",
-    icon: HeartHandshake,
+    icon: HeartHandshake3D,
     feature: "appreciation", // per-person: GET /features is true only for team leads, HR and Project Office
     items: [{ href: "/appreciation", label: "Nominations" }],
   },
@@ -212,7 +211,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "hr_performance",
     label: "Performance",
     shortLabel: "Perf.",
-    icon: TrendingUp,
+    icon: Target3D,
     feature: "hr_performance", // per-person: GET /features is true only for HR and Super Admin
     items: [{ href: "/hr-performance", label: "Performance figures" }],
   },
@@ -220,7 +219,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "customer_feedback",
     label: "Customer feedback",
     shortLabel: "Feedback",
-    icon: HelpCircle,
+    icon: ThumbsUp3D,
     feature: "customer_feedback", // per-person: GET /features is true only for project managers and HR
     items: [{ href: "/customer-feedback", label: "Feedback notes" }],
   },
@@ -228,7 +227,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "meetings",
     label: "Meetings",
     shortLabel: "Meetings",
-    icon: Clock,
+    icon: Clock3D,
     feature: "meetings", // per-person: GET /features is true for every signed-in person once switched on
     items: [{ href: "/meetings", label: "All meetings" }],
   },
@@ -236,7 +235,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "pmo",
     label: "Project Office",
     shortLabel: "PMO",
-    icon: ClipboardList,
+    icon: ClipboardList3D,
     feature: "pmo", // per-person: GET /features is true only for Super Admin / PMO team members
     items: [
       { href: "/pmo",           label: "Office projects" },
@@ -249,7 +248,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "accounts",
     label: "Accounts",
     shortLabel: "Accounts",
-    icon: Wallet,
+    icon: Wallet3D,
     feature: "accounts", // per-person: GET /features is true only for Super Admin / Accounts team
     items: [
       { href: "/accounts",         label: "Projects & Payments" },
@@ -262,7 +261,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "admin",
     label: "Administration",
     shortLabel: "Admin",
-    icon: ShieldCheck,
+    icon: ShieldCheck3D,
     roles: ["Super Admin"],
     items: [
       { href: "/profile-requests", label: "Profile Approvals" },

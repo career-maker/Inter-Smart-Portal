@@ -5,7 +5,8 @@ import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useEffect, useState, useMemo } from "react";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
-import { FileText, Users, CalendarDays, BarChart3, Download, Printer, Search, ChevronUp, ChevronDown, Loader2, AlertCircle, Activity } from "lucide-react";
+import { Download, Printer, Search, ChevronUp, ChevronDown, Loader2, AlertCircle } from "lucide-react";
+import { Activity3D, BarChart33D, CalendarDays3D, FileText3D, Users3D } from "@/components/ui/icons3d";
 import api, { apiCache } from "@/services/api";
 import { format } from "date-fns";
 
@@ -171,15 +172,15 @@ export default function ReportsPage() {
   }
 
   const tabs: { key: ReportType; label: string; icon: any }[] = [
-    { key: "employees", label: "Employee Report", icon: Users },
-    { key: "leave-balances", label: "Leave Balance Report", icon: BarChart3 },
-    { key: "attendance-summary", label: "Attendance Summary", icon: Activity },
+    { key: "employees", label: "Employee Report", icon: Users3D },
+    { key: "leave-balances", label: "Leave Balance Report", icon: BarChart33D },
+    { key: "attendance-summary", label: "Attendance Summary", icon: Activity3D },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold text-slate-900 dark:text-white flex items-center gap-3"><FileText aria-hidden="true" className="w-7 h-7 text-slate-500" /> Reports</h1>
+        <h1 className="text-3xl font-semibold text-slate-900 dark:text-white flex items-center gap-3"><FileText3D aria-hidden="true" className="w-7 h-7 text-slate-500" /> Reports</h1>
         <p className="text-slate-500 dark:text-slate-400 mt-1">Generate, filter, and export HR reports.</p>
       </div>
 
@@ -445,7 +446,7 @@ function SingleEmployeeReport({ emp }: { emp: any }) {
   return (
     <div className="space-y-6">
       <div className="bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2"><Users aria-hidden="true" className="w-5 h-5 text-slate-500" /> Employee Profile — {emp.full_name}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2"><Users3D aria-hidden="true" className="w-5 h-5 text-slate-500" /> Employee Profile — {emp.full_name}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16">
           <div>
             <InfoRow label="Employee Code" value={emp.employee_code} />
@@ -479,7 +480,7 @@ function SingleEmployeeReport({ emp }: { emp: any }) {
         </div>
       </div>
       <div className="bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-5 flex items-center gap-2"><CalendarDays className="w-5 h-5 text-emerald-700" /> Leave Information</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-5 flex items-center gap-2"><CalendarDays3D className="w-5 h-5 text-emerald-700" /> Leave Information</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           <StatBox label="CL Balance" value={emp.casual_leave_balance} color="text-emerald-700" />
           <StatBox label="SL Balance" value={emp.sick_leave_balance} color="text-rose-700" />
@@ -504,7 +505,7 @@ function SingleLeaveBalanceReport({ emp }: { emp: any }) {
   const fmtDate = (v: any) => v ? format(new Date(v), "dd MMM yyyy") : "—";
   return (
     <div className="bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-5 flex items-center gap-2"><BarChart3 aria-hidden="true" className="w-5 h-5 text-slate-500" /> Leave Balance — {emp.full_name}</h2>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-5 flex items-center gap-2"><BarChart33D aria-hidden="true" className="w-5 h-5 text-slate-500" /> Leave Balance — {emp.full_name}</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 mb-6">
         <InfoRow label="Probation Status" value={emp.is_in_probation ? <span className="text-amber-700 font-semibold">In Probation</span> : <span className="text-emerald-700 font-semibold">Completed</span>} />
         <InfoRow label="Probation End Date" value={fmtDate(emp.probation_end_date)} />

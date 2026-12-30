@@ -1,28 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  X,
-  Award,
-  Calendar,
-  Mail,
-  Phone,
-  Building2,
-  Shield,
-  Clock,
-  Heart,
-  Copy,
-  Check,
-  Loader2,
-  Trophy,
-  Search,
-  ChevronRight,
-  ArrowLeft,
-  Briefcase,
-  User,
-  Users,
-  Send,
-} from "lucide-react";
+import { X, Mail, Building2, Loader2, Search, ChevronRight, ArrowLeft, Briefcase } from "lucide-react";
+import { Calendar3D, Clock3D, Send3D, User3D, Users3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
@@ -417,7 +397,7 @@ export function EmployeeIdCardDrawer({
                     {/* Card 1: EMPLOYEE CODE */}
                     <div className="p-3.5 rounded-2xl bg-[#F5F3FF] border border-purple-100/80 shadow-2xs flex flex-col justify-between">
                       <div className="w-8 h-8 rounded-full bg-[#EDE9FE] text-[#7C3AED] flex items-center justify-center mb-2.5">
-                        <User className="w-4 h-4" />
+                        <User3D data-tile="" className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs sm:text-xs font-semibold text-slate-400 block leading-none">
@@ -432,7 +412,7 @@ export function EmployeeIdCardDrawer({
                     {/* Card 2: JOINED DATE */}
                     <div className="p-3.5 rounded-2xl bg-[#ECFDF5] border border-emerald-100/80 shadow-2xs flex flex-col justify-between">
                       <div className="w-8 h-8 rounded-full bg-[#D1FAE5] text-[#059669] flex items-center justify-center mb-2.5">
-                        <Calendar className="w-4 h-4" />
+                        <Calendar3D data-tile="" className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs sm:text-xs font-semibold text-slate-400 block leading-none">
@@ -447,7 +427,7 @@ export function EmployeeIdCardDrawer({
                     {/* Card 3: EXPERIENCE */}
                     <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-amber-100/80 shadow-2xs flex flex-col justify-between">
                       <div className="w-8 h-8 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center mb-2.5">
-                        <Clock className="w-4 h-4" />
+                        <Clock3D data-tile="" className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs sm:text-xs font-semibold text-slate-400 block leading-none">
@@ -465,7 +445,7 @@ export function EmployeeIdCardDrawer({
                     {/* Card 4: BLOOD GROUP */}
                     <div className="p-3.5 rounded-2xl bg-[#F0F9FF] border border-sky-100/80 shadow-2xs flex flex-col justify-between w-[58%] shrink-0">
                       <div className="w-8 h-8 rounded-full bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center mb-2.5">
-                        <Users className="w-4 h-4" />
+                        <Users3D data-tile="" className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs sm:text-xs font-semibold text-slate-400 block leading-none">
@@ -491,7 +471,7 @@ export function EmployeeIdCardDrawer({
                         </svg>
                       </div>
                       <div className="absolute top-1 right-2 sm:right-4">
-                        <Send className="w-5 h-5 text-amber-500 fill-amber-100 -rotate-12" />
+                        <Send3D className="w-5 h-5 text-amber-500 fill-amber-100 -rotate-12" />
                       </div>
                     </div>
                   </div>

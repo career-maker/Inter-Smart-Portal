@@ -2,7 +2,8 @@
 
 import OpenLink from "@/components/OpenLink";
 import { useEffect, useState } from "react";
-import { Inbox, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Inbox3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +25,7 @@ export default function InboxPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><Inbox className="h-7 w-7 text-amber-500" /> My inbox</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><Inbox3D className="h-7 w-7 text-amber-500" /> My inbox</h1>
         <p className="text-slate-600 dark:text-slate-300">Late work comes first. Open a project to start, update or finish a task.</p>
       </div>
 

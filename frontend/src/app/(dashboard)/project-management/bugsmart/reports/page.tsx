@@ -2,15 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  BarChart3,
-  Download,
-  Filter,
-  RefreshCw,
-  TrendingUp,
-  Layers,
-  PieChart as PieIcon,
-} from "lucide-react";
+import { Filter, RefreshCw } from "lucide-react";
+import { BarChart33D } from "@/components/ui/icons3d";
 import {
   ResponsiveContainer,
   BarChart,
@@ -134,7 +127,7 @@ export default function BugzillaReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-rose-600" />
+            <BarChart33D className="w-4 h-4 text-rose-600" />
             <span>Defect Analytics & Reports</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">

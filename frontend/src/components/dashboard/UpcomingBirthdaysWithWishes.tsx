@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Cake } from "lucide-react";
+import { Cake3D } from "@/components/ui/icons3d";
 import { CelebrationRows, PlannerHead } from "@/components/planner/Celebrations";
 import { BirthdayWishDrawer, WishTargetPerson } from "@/components/community/BirthdayWishDrawer";
 
@@ -28,7 +28,7 @@ export function UpcomingBirthdaysWithWishes({ items }: UpcomingBirthdaysProps) {
 
   return (
     <div>
-      <PlannerHead icon={Cake} tone="pink" title="Birthdays" sub="In the next 30 days. Point at a cake to light it" />
+      <PlannerHead icon={Cake3D} tone="pink" title="Birthdays" sub="In the next 30 days. Point at a cake to light it" />
       <CelebrationRows
         people={upcomingItems.slice(0, 4).map((p: any) => ({ id: p.id, name: p.name, date: p.date, days: p.days_remaining, sub: p.designation }))}
         onWish={(id) => wish(upcomingItems.find((p: any) => p.id === id))}

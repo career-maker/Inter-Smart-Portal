@@ -2,23 +2,10 @@
 
 import { useState, useEffect } from "react";
 import {
-  Loader2,
-  Calendar,
-  FileText,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  IndianRupee,
-  Plus,
-  Receipt,
-  ExternalLink,
-  Car,
-  Utensils,
-  Hotel,
-  HelpCircle,
-  AlertCircle,
-  Trash2,
+  Loader2, Calendar, FileText, CheckCircle2, XCircle, Clock, Plus, Receipt,
+  ExternalLink, Car, Utensils, Hotel, HelpCircle, Trash2,
 } from "lucide-react";
+import { Receipt3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { TAApplyModal } from "@/components/ta/TAApplyModal";
@@ -230,7 +217,7 @@ export default function TAStatusPage() {
         </div>
       ) : requests.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <Receipt className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
+          <Receipt3D className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
           <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
             No travel allowance claims found
           </h3>

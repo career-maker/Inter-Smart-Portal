@@ -3,27 +3,10 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
-  FolderTree,
-  Plus,
-  RefreshCw,
-  ExternalLink,
-  Layers,
-  Trash2,
-  X,
-  CheckCircle2,
-  AlertCircle,
-  Bug,
-  CheckSquare,
-  Search,
-  User,
-  Users,
-  Calendar,
-  Clock,
-  ArrowRight,
-  ShieldCheck,
-  Building2,
-  Loader2,
+  Plus, RefreshCw, ExternalLink, Layers, Trash2, X, CheckCircle2, AlertCircle,
+  Bug, CheckSquare, Search, User, Users, Clock, Building2, Loader2,
 } from "lucide-react";
+import { Bug3D, CheckSquare3D, FolderTree3D } from "@/components/ui/icons3d";
 import { bugzillaApi } from "@/services/bugzilla";
 import pmApi from "@/services/pm";
 import { BugzillaProject, BugzillaComponent, BugzillaBug } from "@/types/bugzilla";
@@ -314,7 +297,7 @@ export default function BugSmartProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FolderTree className="w-4 h-4 text-rose-600" />
+            <FolderTree3D className="w-4 h-4 text-rose-600" />
             <span>BugSmart Projects & Components</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -374,7 +357,7 @@ export default function BugSmartProjectsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredProjects.length === 0 ? (
           <div className="col-span-full p-12 text-center text-slate-400 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <FolderTree className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+            <FolderTree3D className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
             <h3 className="font-semibold text-slate-700 dark:text-slate-300">No Projects Found</h3>
             <p className="text-xs max-w-sm mx-auto">
               {searchQuery ? "No projects match your search query." : "Projects created or imported in Project Management will appear here automatically for defect tracking."}
@@ -624,7 +607,7 @@ export default function BugSmartProjectsPage() {
 
                   {filteredBugs.length === 0 ? (
                     <div className="py-16 text-center text-slate-400 space-y-3 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-                      <Bug className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
+                      <Bug3D className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
                       <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         {bugSearch ? "No bugs match your search." : "No defects reported for this project yet."}
                       </div>
@@ -700,7 +683,7 @@ export default function BugSmartProjectsPage() {
 
                   {filteredTasks.length === 0 ? (
                     <div className="py-16 text-center text-slate-400 space-y-2 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-                      <CheckSquare className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
+                      <CheckSquare3D className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
                       <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         {taskSearch ? "No tasks match your search." : "No tasks found for this project in Project Management."}
                       </div>

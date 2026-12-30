@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Coffee, Loader2, PartyPopper, Smile } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Smile } from "lucide-react";
+import { Clock3D, Coffee3D, PartyPopper3D, Smile3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { officeMinutes } from "@/lib/dayBlocks";
@@ -122,10 +123,10 @@ function useCountUp(value: number) {
 
 const RING = 2 * Math.PI * 42;
 
-const NOTE: Record<DayTone, { icon: typeof Smile; box: string }> = {
-  good: { icon: Smile, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
-  gentle: { icon: Coffee, box: "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200" },
-  done: { icon: PartyPopper, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
+const NOTE: Record<DayTone, { icon: React.ElementType; box: string }> = {
+  good: { icon: Smile3D, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
+  gentle: { icon: Coffee3D, box: "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200" },
+  done: { icon: PartyPopper3D, box: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" },
 };
 
 /** How today is going, in one friendly line. */
@@ -264,7 +265,7 @@ export function WorkTargetCard({ userId, name, date }: { userId?: number; name?:
     <section aria-label="Working hours" className={CARD}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-          <Clock className="h-4 w-4" aria-hidden="true" /> {name ? `${name}'s hours` : "Your hours"}
+          <Clock3D className="h-4 w-4" aria-hidden="true" /> {name ? `${name}'s hours` : "Your hours"}
         </h2>
         <div role="group" aria-label="Period" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
           {PERIODS.map((k) => (

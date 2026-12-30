@@ -3,19 +3,8 @@
 import { useEffect, useState } from "react";
 import { gradientButtonClass } from "@/components/ui/gradient-button";
 import Link from "next/link";
-import {
-  Trophy,
-  Award,
-  ChevronRight,
-  X,
-  Star,
-  Clock,
-  Crown,
-  CheckCircle2,
-  Mail,
-  HelpCircle,
-  Flame
-} from "lucide-react";
+import { Trophy, Award, ChevronRight, X, Star, Crown, Mail } from "lucide-react";
+import { CheckCircle23D, Star3D, Trophy3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { useAuthStore } from "@/store/auth";
@@ -85,7 +74,7 @@ export function LeaderboardWidget() {
                 }}
                 className="dark:text-white flex items-center gap-2 box-title"
               >
-                <Trophy className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
+                <Trophy3D className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400" />
                 Hall of Fame
               </h3>
               <p
@@ -115,7 +104,7 @@ export function LeaderboardWidget() {
               </div>
             ) : leaders.length === 0 ? (
               <div className="py-6 text-center">
-                <Trophy className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-1.5 opacity-50" />
+                <Trophy3D className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-1.5 opacity-50" />
                 <p style={{ fontSize: "var(--portal-body-size, 12px)", lineHeight: "18px" }} className="text-slate-500 dark:text-slate-400 empty-state-text">No achievements recorded yet.</p>
               </div>
             ) : isPlanner ? (
@@ -226,7 +215,7 @@ export function LeaderboardWidget() {
                   }}
                   className="dark:text-white flex items-center gap-2"
                 >
-                  <Trophy aria-hidden="true" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
+                  <Trophy3D aria-hidden="true" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
                   How to Get Recognized
                 </h2>
                 <p
@@ -253,7 +242,7 @@ export function LeaderboardWidget() {
               {/* Award Categories */}
               <div>
                 <h3 className="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5 text-amber-500" /> Recognition Categories
+                  <Star3D className="w-3.5 h-3.5 text-amber-500" /> Recognition Categories
                 </h3>
                 <div className="space-y-2.5">
                   <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-md border border-slate-200/60 dark:border-slate-750">
@@ -301,7 +290,7 @@ export function LeaderboardWidget() {
               {/* How Nominations Work */}
               <div>
                 <h3 className="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> How It Works
+                  <CheckCircle23D className="w-3.5 h-3.5 text-emerald-500" /> How It Works
                 </h3>
                 <div className="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   <div className="flex items-start gap-2.5">

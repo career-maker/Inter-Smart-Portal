@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, MessageCircle, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { Home3D, MessageCircle3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import { revokeLogin } from "@/services/api";
 import { PageLoader } from "@/components/ui/PageLoader";
@@ -28,8 +29,8 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
   if (!hydrated || !isAuthenticated) return <PageLoader />;
 
   const tabs = [
-    { href: "/m", label: "Feed", icon: Home },
-    { href: "/m/chat", label: "Chat", icon: MessageCircle },
+    { href: "/m", label: "Feed", icon: Home3D },
+    { href: "/m/chat", label: "Chat", icon: MessageCircle3D },
   ];
 
   return (

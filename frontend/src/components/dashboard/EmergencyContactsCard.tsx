@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Phone, Mail, LifeBuoy, ChevronRight, UserPlus, Search } from "lucide-react";
+import { Phone, Mail, ChevronRight, UserPlus, Search } from "lucide-react";
+import { LifeBuoy3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import emergencyContactsApi, { EmergencyContact } from "@/services/emergencyContacts";
@@ -200,7 +201,7 @@ export function EmergencyContactsCard({
             }}
             className="dark:text-white flex items-center gap-2 box-title"
           >
-            <LifeBuoy className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400 shrink-0" />
+            <LifeBuoy3D className="w-4 h-4 text-[var(--portal-primary-color)] dark:text-purple-400 shrink-0" />
             <span className="flex items-center gap-1.5">
               <span>{title}</span>
               {contacts.length > 0 && (
@@ -252,7 +253,7 @@ export function EmergencyContactsCard({
       {!loading && contacts.length === 0 && (
         <div className="py-6 px-4 text-center rounded-lg border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-900/30 my-1">
           <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-950/40 text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center justify-center mx-auto mb-2.5 shadow-2xs">
-            <LifeBuoy className="w-5 h-5" />
+            <LifeBuoy3D data-tile="" className="w-5 h-5" />
           </div>
           <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
             No emergency contacts assigned

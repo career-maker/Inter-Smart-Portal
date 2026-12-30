@@ -5,33 +5,11 @@ import React, { useState, useEffect, useCallback, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bug,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  AlertOctagon,
-  AlertTriangle,
-  RotateCcw,
-  MessageSquare,
-  History,
-  Paperclip,
-  GitCommit,
-  ExternalLink,
-  Edit2,
-  Check,
-  X,
-  Upload,
-  User as UserIcon,
-  Layers,
-  Send,
-  Trash2,
-  Lock,
-  Plus,
-  RefreshCw,
+  Bug, ArrowLeft, Eye, EyeOff, Clock, CheckCircle2, XCircle, RotateCcw, MessageSquare,
+  History, Paperclip, GitCommit, ExternalLink, Edit2, Check, X, Send, Trash2,
+  Lock, Plus,
 } from "lucide-react";
+import { Bug3D } from "@/components/ui/icons3d";
 import { bugzillaApi } from "@/services/bugzilla";
 import { pmApi } from "@/services/pm";
 import {
@@ -332,7 +310,7 @@ export default function BugzillaBugDetailPage({ params }: { params: Promise<{ id
   if (!bug) {
     return (
       <div className="p-8 text-center text-slate-500 space-y-3">
-        <Bug className="w-12 h-12 mx-auto text-slate-300" />
+        <Bug3D className="w-12 h-12 mx-auto text-slate-300" />
         <h3 className="font-semibold">Defect Not Found</h3>
         <p className="text-xs text-slate-400">The requested bug does not exist or you lack authorization.</p>
         <Link

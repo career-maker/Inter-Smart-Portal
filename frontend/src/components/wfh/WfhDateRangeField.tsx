@@ -14,7 +14,8 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { ArrowRight, Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Calendar3D } from "@/components/ui/icons3d";
 
 type Target = "start" | "end";
 
@@ -139,7 +140,7 @@ export function WfhDateRangeField({ mode, start, end, onChange, invalid = false 
           invalid ? "border-rose-400" : open ? "portal-accent-border-solid" : "border-slate-200 dark:border-slate-700"
         }`}
       >
-        <CalendarIcon className="mr-1 h-5 w-5 shrink-0 text-slate-500" />
+        <Calendar3D className="mr-1 h-5 w-5 shrink-0 text-slate-500" />
         {!start ? (
           <button
             type="button"

@@ -1,13 +1,14 @@
 "use client";
 
-import { Activity, Bell, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import { Bell, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import { Activity3D } from "@/components/ui/icons3d";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 
 export default function ActivityTimeline({ activities }: { activities: any[] }) {
   if (!activities || activities.length === 0) {
     return (
       <div className="bg-white border rounded-xl shadow-sm p-6 text-center text-muted-foreground flex flex-col items-center justify-center">
-        <Activity className="h-8 w-8 text-gray-300 mb-3" />
+        <Activity3D className="h-8 w-8 text-gray-300 mb-3" />
         <p>No recent activities found.</p>
       </div>
     );
@@ -32,7 +33,7 @@ export default function ActivityTimeline({ activities }: { activities: any[] }) 
   return (
     <div className="bg-white border rounded-xl shadow-sm p-5">
       <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-6">
-        <Activity className="w-5 h-5 text-indigo-500" />
+        <Activity3D className="w-5 h-5 text-indigo-500" />
         Recent Activities
       </h3>
       

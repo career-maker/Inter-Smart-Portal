@@ -3,28 +3,19 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bug,
-  LayoutDashboard,
-  ListOrdered,
-  FolderTree,
-  BarChart3,
-  BookmarkCheck,
-  Plus,
-  ShieldCheck,
-  ShieldAlert,
-} from "lucide-react";
+import { Bug, Plus } from "lucide-react";
+import { BarChart33D, BookmarkCheck3D, Bug3D, FolderTree3D, LayoutDashboard3D, ListOrdered3D, ShieldAlert3D, ShieldCheck3D } from "@/components/ui/icons3d";
 import { useBugzillaAuth } from "@/hooks/useBugzillaAuth";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { ReportBugDrawer, openReportBugDrawer } from "@/components/bugzilla/ReportBugDrawer";
 
 const SUB_NAV_ITEMS = [
-  { href: "/project-management/bugsmart/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/project-management/bugsmart/bugs", label: "Bugs", icon: ListOrdered },
-  { href: "/project-management/bugsmart/projects", label: "Projects & Components", icon: FolderTree },
-  { href: "/project-management/bugsmart/reports", label: "Reports", icon: BarChart3 },
-  { href: "/project-management/bugsmart/saved-searches", label: "Saved Searches", icon: BookmarkCheck },
-  { href: "/project-management/bugsmart/permissions", label: "Team Permissions", icon: ShieldCheck },
+  { href: "/project-management/bugsmart/overview", label: "Overview", icon: LayoutDashboard3D },
+  { href: "/project-management/bugsmart/bugs", label: "Bugs", icon: ListOrdered3D },
+  { href: "/project-management/bugsmart/projects", label: "Projects & Components", icon: FolderTree3D },
+  { href: "/project-management/bugsmart/reports", label: "Reports", icon: BarChart33D },
+  { href: "/project-management/bugsmart/saved-searches", label: "Saved Searches", icon: BookmarkCheck3D },
+  { href: "/project-management/bugsmart/permissions", label: "Team Permissions", icon: ShieldCheck3D },
 ];
 
 export default function BugzillaLayout({ children }: { children: React.ReactNode }) {
@@ -39,7 +30,7 @@ export default function BugzillaLayout({ children }: { children: React.ReactNode
     return (
       <div className="max-w-4xl mx-auto p-6 sm:p-12">
         <div className="p-8 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-center space-y-4">
-          <ShieldAlert className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
+          <ShieldAlert3D className="w-12 h-12 mx-auto text-amber-600 dark:text-amber-400" />
           <h2 className="text-xl font-semibold">BugSmart Access Restricted</h2>
           <p className="text-sm max-w-md mx-auto text-amber-800/90 dark:text-amber-300/90">
             BugSmart is either not enabled for your team, or your account does not have an active capability (Viewer, Reporter, or Developer).
@@ -69,7 +60,7 @@ export default function BugzillaLayout({ children }: { children: React.ReactNode
             {/* Title & Capability */}
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/50 text-rose-600 dark:text-rose-400">
-                <Bug className="w-6 h-6" />
+                <Bug3D className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2.5">

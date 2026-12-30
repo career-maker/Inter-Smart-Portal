@@ -1,7 +1,8 @@
 "use client";
 
 import { format, parseISO } from "date-fns";
-import { BookOpen, Check, Clock, Lightbulb, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { BookOpen3D, Clock3D, Lightbulb3D } from "@/components/ui/icons3d";
 
 const cardClass =
   "rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900";
@@ -18,7 +19,7 @@ export function GuidelinesCard() {
     <div className={cardClass}>
       <div className="flex items-center gap-3">
         <div className="portal-accent-tint-strong portal-accent-text flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-          <BookOpen className="h-5 w-5" />
+          <BookOpen3D data-tile="" className="h-5 w-5" />
         </div>
         <h3 className="text-lg font-semibold text-[#0B1F4B] dark:text-white">WFH Guidelines</h3>
       </div>
@@ -40,7 +41,7 @@ export function NeedHelpCard() {
   return (
     <div className="flex items-start gap-4 rounded-2xl border border-amber-200/80 bg-amber-50 p-5 dark:border-amber-900/40 dark:bg-amber-950/20">
       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-500 dark:bg-amber-900/40">
-        <Lightbulb className="h-6 w-6" />
+        <Lightbulb3D data-tile="" className="h-6 w-6" />
       </div>
       <div>
         <h3 className="text-lg font-semibold text-amber-800 dark:text-amber-300">Need Help?</h3>
@@ -111,7 +112,7 @@ export function RecentRequestsCard({ requests, onViewAll }: RecentRequestsCardPr
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="portal-accent-tint-strong portal-accent-text flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
-            <Clock className="h-5 w-5" />
+            <Clock3D data-tile="" className="h-5 w-5" />
           </div>
           <h3 className="text-base font-semibold text-[#0B1F4B] dark:text-white">Your Recent WFH Requests</h3>
         </div>

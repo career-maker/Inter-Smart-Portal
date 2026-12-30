@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import api from "@/services/api";
-import { UserCircle, ShieldAlert, Award, Eye, Download, CheckCircle2, Clock } from "lucide-react";
+import { Award, Eye, Download, CheckCircle2, Clock } from "lucide-react";
+import { Award3D, ShieldAlert3D, UserCircle3D } from "@/components/ui/icons3d";
 import { format } from "date-fns";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { FavoriteButton } from "@/components/layout/FavoriteButton";
@@ -119,7 +120,7 @@ export default function MyProfilePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <UserCircle className="h-8 w-8 text-amber-400" />
+          <UserCircle3D className="h-8 w-8 text-amber-400" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {isOwnProfile ? "My Profile" : "Employee Profile"}
@@ -194,7 +195,7 @@ export default function MyProfilePage() {
               {pendingRequest ? (
                 <div className="p-6 pt-0 space-y-6">
                   <div className="p-4 flex gap-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                    <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-amber-400" />
+                    <ShieldAlert3D className="h-5 w-5 shrink-0 mt-0.5 text-amber-400" />
                     <div>
                       <h4 className="font-semibold text-amber-200">Update Request Pending</h4>
                       <p className="text-sm mt-1 text-amber-300/80">
@@ -348,7 +349,7 @@ function AchievementsSection({ employeeName, employeeId }: { employeeName: strin
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Award className="w-5 h-5" />
+              <Award3D data-tile="" className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Achievements & Recognition</h2>

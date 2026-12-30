@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChartColumn, ChartPie } from "lucide-react";
+import { ChartColumn3D, ChartPie3D } from "@/components/ui/icons3d";
 import { RoyalAvatar, RoyalName } from "@/components/ui/RoyalAvatar";
 import { PlannerHead } from "./Celebrations";
 import { TONE, type Tone } from "./store";
@@ -30,7 +30,7 @@ export function AwardBars({ leaders }: { leaders: { user_id: number; name: strin
   );
 }
 export const AwardHead = ({ leader, total, right }: { leader?: string; total: number; right: React.ReactNode }) => (
-  <PlannerHead icon={ChartColumn} tone="blue" title="Hall of Fame" right={right} sub={leader ? <><span className="font-semibold text-[#c92f52]">{leader}</span> is leading, {total} {total === 1 ? "award" : "awards"} in all</> : "No awards recorded yet"} />
+  <PlannerHead icon={ChartColumn3D} tone="blue" title="Hall of Fame" right={right} sub={leader ? <><span className="font-semibold text-[#c92f52]">{leader}</span> is leading, {total} {total === 1 ? "award" : "awards"} in all</> : "No awards recorded yet"} />
 );
 
 /** A thick ring with round ends, its total in the middle and a list beside it. Point at a slice to read it. */
@@ -42,7 +42,7 @@ export function PlannerDonut({ title, sub, parts, total, unit }: { title: string
   const arcs = parts.filter((p) => p.value > 0).map((p) => { const a = from; from += p.value / sum; return { ...p, a, share: p.value / sum }; });
   return (
     <section className="dl dl-card flex h-full flex-col p-5 sm:p-6" aria-label={title}>
-      <PlannerHead icon={ChartPie} tone="violet" title={title} sub={sub} />
+      <PlannerHead icon={ChartPie3D} tone="violet" title={title} sub={sub} />
       <div className="flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-4" onMouseLeave={() => setOn(null)}>
         <div className="relative h-[196px] w-[196px] shrink-0">
           <svg viewBox="0 0 196 196" className="h-full w-full -rotate-90" role="img" aria-label={parts.map((p) => `${p.name} ${p.value}`).join(", ")}>

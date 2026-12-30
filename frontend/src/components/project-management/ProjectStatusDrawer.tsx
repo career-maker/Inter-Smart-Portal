@@ -2,27 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
-import {
-  X,
-  Rocket,
-  Calendar,
-  Clock,
-  Activity,
-  Users,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  FileText,
-  Building2,
-  User,
-  ShieldCheck,
-  TrendingUp,
-  AlertCircle,
-  ExternalLink,
-  ChevronRight,
-  Loader2,
-  FolderKanban,
-} from "lucide-react";
+import { X, Rocket, Calendar, Clock, Activity, Building2, User, AlertCircle, Loader2 } from "lucide-react";
+import { CheckCircle23D, FolderKanban3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import pmApi from "@/services/pm";
 import { Project, ProjectStatusDetailsData, TaskStatus } from "@/types/pm";
@@ -106,7 +87,7 @@ export function ProjectStatusDrawer({
           <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-purple-50 via-white to-white dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-900 shrink-0">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl bg-[var(--portal-primary-color)]/10 text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center justify-center border border-purple-500/20 shadow-xs shrink-0">
-                <FolderKanban className="w-5 h-5" />
+                <FolderKanban3D data-tile="" className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -490,7 +471,7 @@ export function ProjectStatusDrawer({
                   <div className="space-y-4">
                     {deviations.length === 0 ? (
                       <div className="p-8 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-center space-y-2">
-                        <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
+                        <CheckCircle23D className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
                         <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">No Deviations Recorded</h4>
                         <p className="text-xs text-emerald-700 dark:text-emerald-400 max-w-sm mx-auto">
                           All tasks were delivered on schedule and within their allotted timeframe with zero deviation.

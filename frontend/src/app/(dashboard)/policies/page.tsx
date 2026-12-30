@@ -2,7 +2,8 @@
 
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useState, useEffect, useRef } from "react";
-import { BookOpen, Upload, Trash2, Loader2, FileText, Search, Eye, Download } from "lucide-react";
+import { Upload, Trash2, Loader2, Search, Eye, Download } from "lucide-react";
+import { BookOpen3D, FileText3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { getStorageUrl } from "@/lib/utils";
@@ -199,7 +200,7 @@ export default function PoliciesPage() {
       ) : filteredPolicies.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-            <BookOpen className="h-12 w-12 text-muted-foreground/40" />
+            <BookOpen3D className="h-12 w-12 text-muted-foreground/40" />
             <p className="text-muted-foreground">
               {policies.length === 0 ? "No policies uploaded yet." : "No policies match your search."}
             </p>
@@ -227,7 +228,7 @@ export default function PoliciesPage() {
                   <Card key={policy.id} className="hover:shadow-md transition-shadow">
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
-                        <FileText className="h-8 w-8 text-primary shrink-0 mt-1" />
+                        <FileText3D className="h-8 w-8 text-primary shrink-0 mt-1" />
                         <div className="flex-1 min-w-0">
                           <CardTitle className="text-base leading-tight">{policy.title}</CardTitle>
                           {policy.version && (

@@ -2,16 +2,8 @@
 
 import Link from "next/link";
 import { format, isToday } from "date-fns";
-import {
-  ArrowRight,
-  Calendar as CalendarIcon,
-  Gift,
-  Info,
-  Laptop,
-  Leaf,
-  Plus,
-  Sun,
-} from "lucide-react";
+import { ArrowRight, Calendar as CalendarIcon, Gift, Info, Laptop, Leaf, Plus } from "lucide-react";
+import { Calendar3D, Sun3D } from "@/components/ui/icons3d";
 import { RoyalAvatar } from "@/components/ui/RoyalAvatar";
 import type { CalendarEvent, UpcomingDay, UpcomingItem } from "./types";
 import {
@@ -66,7 +58,7 @@ export function UpcomingCard({ days }: { days: UpcomingDay[] }) {
   return (
     <div className={cardClass}>
       <h3 className="flex items-center gap-2 text-base font-semibold text-[#0B1F4B] dark:text-white">
-        <CalendarIcon className="portal-accent-text h-4 w-4" />
+        <Calendar3D className="portal-accent-text h-4 w-4" />
         Upcoming (Next 7 Days)
       </h3>
 
@@ -152,7 +144,7 @@ export function DayDetailsCard({
     <div className={`${cardClass} space-y-4`}>
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
         <h3 className="flex items-center gap-2 text-base font-semibold text-[#0B1F4B] dark:text-white">
-          <CalendarIcon className="portal-accent-text h-5 w-5" />
+          <Calendar3D className="portal-accent-text h-5 w-5" />
           Events on {format(date, "EEEE, dd MMMM yyyy")}
         </h3>
         {isToday(date) && (
@@ -247,7 +239,7 @@ export function ApplyLeaveBanner() {
 export function QuoteCard() {
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-amber-100 bg-amber-50/80 p-5 dark:border-amber-900/40 dark:bg-amber-950/20">
-      <Sun className="h-9 w-9 shrink-0 text-amber-500" />
+      <Sun3D className="h-9 w-9 shrink-0 text-amber-500" />
       <p className="text-sm font-medium leading-snug text-slate-600 dark:text-slate-300">
         A well-rested team
         <br />

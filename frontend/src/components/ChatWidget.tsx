@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, Send, AlertCircle, RotateCcw, Clock, CheckCircle2, Palmtree, BarChart3, Users, FolderOpen, MessageCircleQuestion } from "lucide-react";
+import {
+  X, Send, AlertCircle, RotateCcw, Palmtree, BarChart3, Users, FolderOpen,
+  MessageCircleQuestion,
+} from "lucide-react";
+import { CheckCircle23D, Clock3D } from "@/components/ui/icons3d";
 
 const QUICK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = { Palmtree, BarChart3, Users, FolderOpen };
 import api from "@/services/api";
@@ -475,9 +479,9 @@ export default function ChatWidget() {
                       }`}
                     >
                       {countdown === 0 ? (
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle23D data-tile="" className="w-4 h-4" />
                       ) : (
-                        <Clock className="w-4 h-4" />
+                        <Clock3D data-tile="" className="w-4 h-4" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">

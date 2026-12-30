@@ -2,7 +2,8 @@
 
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect } from "react";
-import { X, Loader2, CheckCircle2, AlertCircle, Clock, Calendar, TrendingUp, FileText, Bug, Link2, Trash2 } from "lucide-react";
+import { X, Loader2, AlertCircle, TrendingUp, Bug, Link2, Trash2 } from "lucide-react";
+import { Clock3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import { TaskStatusSelect } from "@/components/project-management/priorityPalette";
 import pmApi from "@/services/pm";
@@ -229,7 +230,7 @@ export function TaskExecutionModal({
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <Clock className="w-5 h-5" />
+                <Clock3D className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Edit Task & Execution</h2>

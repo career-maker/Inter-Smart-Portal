@@ -4,7 +4,8 @@ import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { TeamEditSkeleton } from "@/components/teams/TeamEditSkeleton";
 import Link from "next/link";
-import { ArrowLeft, Users, Search, X, CheckSquare, Square, Filter, UserCheck, UserX } from "lucide-react";
+import { ArrowLeft, Search, X, CheckSquare, Square, Filter } from "lucide-react";
+import { Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 
 import { Button } from "@/components/ui/button";
@@ -173,7 +174,7 @@ export default function EditTeamPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Users className="h-5 w-5 text-amber-500" /> Manage Members
+                    <Users3D className="h-5 w-5 text-amber-500" /> Manage Members
                   </CardTitle>
                   <CardDescription className="mt-1">
                     Select unassigned employees or currently assigned members. Employees in other teams are hidden.

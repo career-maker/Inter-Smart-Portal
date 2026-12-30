@@ -3,26 +3,10 @@
 import { SelectCompat } from "@/components/ui/SelectCompat";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Users,
-  ShieldCheck,
-  UserCheck,
-  Save,
-  Plus,
-  Trash2,
-  Edit2,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Home,
-  Building2,
-  Calendar,
-  Layers,
-  X,
-  Search,
-  Check,
-  UserCheck2,
-  UserPlus,
+  ShieldCheck, UserCheck, Save, Plus, Trash2, Edit2, CheckCircle2, AlertCircle,
+  Loader2, Home, Building2, Calendar, Layers, X, Search, Check, UserCheck2,
 } from "lucide-react";
+import { Building23D, ShieldCheck3D, UserCheck3D, UserPlus3D } from "@/components/ui/icons3d";
 import emailSettingsApi, {
   ApprovalRoutingRules,
   ApprovalRoutingResponse,
@@ -1206,7 +1190,7 @@ export default function ApprovalRoutingTab() {
       {/* Global Fallback Notice */}
       <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 flex items-start gap-3 shadow-sm">
         <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 shrink-0">
-          <ShieldCheck className="w-5 h-5" />
+          <ShieldCheck3D className="w-5 h-5" />
         </div>
         <div className="space-y-0.5">
           <h4 className="text-xs font-semibold text-blue-900 dark:text-blue-200">
@@ -1296,7 +1280,7 @@ export default function ApprovalRoutingTab() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                <ShieldCheck3D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                 <span>Team Leads Approval & Mail Routing</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -1543,7 +1527,7 @@ export default function ApprovalRoutingTab() {
           <div className="space-y-3 pt-2">
             <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 space-y-1">
               <h4 className="text-xs font-semibold text-purple-900 dark:text-purple-200 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                <ShieldCheck3D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                 <span>Default Team Lead Routing (Fallback)</span>
               </h4>
               <p className="text-xs text-purple-700/80 dark:text-purple-300/80">
@@ -1574,7 +1558,7 @@ export default function ApprovalRoutingTab() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                <UserCheck3D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                 <span>Employee-Wise Approval & Mail Routing</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -1594,7 +1578,7 @@ export default function ApprovalRoutingTab() {
 
           {(rules.employee_rules || []).length === 0 ? (
             <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-              <UserCheck className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
+              <UserCheck3D className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
               <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 No Employee Overrides Configured
               </h4>
@@ -1848,7 +1832,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <ShieldCheck className="w-5 h-5" />
+                    <ShieldCheck3D className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -1952,7 +1936,7 @@ export default function ApprovalRoutingTab() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div className="space-y-1 min-w-0">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[var(--portal-primary-color)]" />
+                <Building23D className="w-4 h-4 text-[var(--portal-primary-color)]" />
                 <span>Department-Wise Approval & Mail Routing</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -1971,7 +1955,7 @@ export default function ApprovalRoutingTab() {
 
           {deptRules.length === 0 ? (
             <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-              <Building2 className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
+              <Building23D className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
               <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No Department Rules Configured</h4>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
                 Departments currently use the standard team lead and default approval routing.
@@ -2080,7 +2064,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <UserPlus className="w-5 h-5" />
+                    <UserPlus3D className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -2199,7 +2183,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <Building2 className="w-5 h-5" />
+                    <Building23D className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">

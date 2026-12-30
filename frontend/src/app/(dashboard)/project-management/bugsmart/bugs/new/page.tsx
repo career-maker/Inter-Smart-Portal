@@ -3,7 +3,8 @@
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Bug, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Bug3D } from "@/components/ui/icons3d";
 import { ReportBugDrawer } from "@/components/bugzilla/ReportBugDrawer";
 
 export default function NewBugzillaBugPage() {
@@ -37,7 +38,7 @@ export default function NewBugzillaBugPage() {
           </Link>
           <div>
             <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Bug className="w-5 h-5 text-rose-600" />
+              <Bug3D className="w-5 h-5 text-rose-600" />
               <span>Report Defect</span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -48,7 +49,7 @@ export default function NewBugzillaBugPage() {
       </div>
 
       <div className="py-20 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-        <Bug className="w-10 h-10 mx-auto text-rose-500/40 mb-3 animate-pulse" />
+        <Bug3D className="w-10 h-10 mx-auto text-rose-500/40 mb-3 animate-pulse" />
         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
           Side Drawer Open
         </h3>

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Search, ChevronDown, Check, FolderKanban, X, Link2, Layers } from "lucide-react";
+import { FolderKanban3D } from "@/components/ui/icons3d";
 import { Project } from "@/types/pm";
 
 interface SearchableProjectSelectProps {
@@ -234,7 +235,7 @@ export function SearchableProjectSelect({
 
             {filteredProjects.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500 space-y-1">
-                <FolderKanban className="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600" />
+                <FolderKanban3D className="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600" />
                 <p>No matching projects found</p>
               </div>
             ) : (

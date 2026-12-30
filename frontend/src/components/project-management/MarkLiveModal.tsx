@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { Rocket3D } from "@/components/ui/icons3d";
 import { Portal } from "@/components/ui/portal";
 import pmApi from "@/services/pm";
 import { Project } from "@/types/pm";
@@ -97,7 +98,7 @@ export function MarkLiveModal({
           <div className="px-6 py-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-purple-50 via-white to-white dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-900 shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-purple-600/10 text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center justify-center border border-purple-500/20 shadow-xs">
-                <Rocket className="w-5 h-5" />
+                <Rocket3D data-tile="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
