@@ -125,6 +125,27 @@ class UnapprovedLeaveTest extends TestCase
         $this->assertEquals([0.5, 0.5], [$daily[$half->id]['totals']['present'], $daily[$half->id]['totals']['absent']]);
     }
 
+    public function test_community_lists_the_same_people_on_leave_and_wfh_as_the_hall(): void
+    {
+        $this->at(self::DAY . ' 16:00');
+        $absent = $this->person();
+        $half = $this->person('11:30:00');
+        $present = $this->person('09:10:00');
+        $home = $this->person();
+        WfhRequest::create(['user_id' => $home->id, 'wfh_date' => self::DAY, 'start_date' => self::DAY, 'end_date' => self::DAY, 'reason' => 'x', 'status' => 'Approved']);
+
+        $hall = $this->as($present)->getJson('/api/hall')->assertOk()->json('summary');
+        $summary = $this->as($present)->getJson('/api/community/summary')->assertOk()->json();
+
+        $leave = array_column($summary['on_leave_today'], 'leave_type', 'id');
+        $this->assertSame('Leave (LOP)', $leave[$absent->id]);
+        $this->assertArrayNotHasKey($half->id, $leave);
+        $this->assertArrayNotHasKey($present->id, $leave);
+        $this->assertCount($hall['on_leave'], $leave);
+        $this->assertSame([$home->id], array_column($summary['wfh_today'], 'id'));
+        $this->assertSame(1, $hall['wfh']);
+    }
+
     public function test_command_adds_lop_once_and_leaves_balances_alone(): void
     {
         $this->at('2026-12-31 07:00');

@@ -9,8 +9,6 @@ use App\Models\CommunityPostLike;
 use App\Models\CommunityPostComment;
 use App\Models\User;
 use App\Models\Holiday;
-use App\Models\LeaveRequest;
-use App\Models\WfhRequest;
 use App\Models\LeaveBalance;
 use App\Models\Project;
 use App\Notifications\PraiseReceivedNotification;
@@ -763,35 +761,6 @@ class CommunityController extends Controller
             }
         }
 
-        $onLeaveToday = LeaveRequest::where('status', 'Approved')
-            ->whereDate('start_date', '<=', $today)
-            ->whereDate('end_date', '>=', $today)
-            ->with('user:id,first_name,last_name,designation,profile_photo_path,email')
-            ->get()
-            ->map(function ($req) {
-                return [
-                    'id' => $req->user_id,
-                    'name' => ($req->user ? "{$req->user->first_name} {$req->user->last_name}" : 'Employee'),
-                    'designation' => $req->user->designation ?? 'Team Member',
-                    'profile_photo_path' => $req->user ? $req->user->profilePhotoUrl() : null,
-                    'leave_type' => $req->leave_type,
-                ];
-            });
-
-        $wfhToday = WfhRequest::where('status', 'Approved')
-            ->whereDate('start_date', '<=', $today)
-            ->whereDate('end_date', '>=', $today)
-            ->with('user:id,first_name,last_name,designation,profile_photo_path,email')
-            ->get()
-            ->map(function ($req) {
-                return [
-                    'id' => $req->user_id,
-                    'name' => ($req->user ? "{$req->user->first_name} {$req->user->last_name}" : 'Employee'),
-                    'designation' => $req->user->designation ?? 'Team Member',
-                    'profile_photo_path' => $req->user ? $req->user->profilePhotoUrl() : null,
-                ];
-            });
-
         $balance = LeaveBalance::where('user_id', $user->id)->first();
         $casualDays = $balance ? (float)$balance->casual_leave_balance : 0;
         $sickDays = $balance ? (float)$balance->sick_leave_balance : 0;
@@ -799,6 +768,19 @@ class CommunityController extends Controller
         $allUsers = User::select('id', 'first_name', 'last_name', 'designation', 'profile_photo_path', 'email', 'dob', 'joining_date', 'status')
             ->where('status', 'Active')
             ->get();
+
+        // Same statuses as View The Hall (automatic LOP leave included). Half days are not listed: they are in the office part of the day.
+        $usersById = $allUsers->keyBy('id');
+        $hall = collect(app(HallController::class)->payload()['employees'])->map(fn ($e) => [
+            'id' => $e['id'],
+            'name' => trim("{$e['first_name']} {$e['last_name']}"),
+            'designation' => $e['designation'] ?? 'Team Member',
+            'profile_photo_path' => $usersById->get($e['id'])?->profilePhotoUrl(),
+            'leave_type' => $e['status'],
+        ]);
+        $wfhToday = $hall->where('leave_type', 'WFH')->values();
+        $onLeaveToday = $hall->reject(fn ($p) => in_array($p['leave_type'], ['Working', 'Holiday', 'Not Checked In', 'WFH'], true)
+            || str_contains($p['leave_type'], 'Half Day'))->values();
 
         $birthdaysToday = [];
         $birthdaysUpcoming = [];

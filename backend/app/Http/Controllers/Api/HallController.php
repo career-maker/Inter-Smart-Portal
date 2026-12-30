@@ -18,12 +18,16 @@ class HallController extends Controller
      */
     public function index(Request $request)
     {
+        return response()->json($this->payload());
+    }
+
+    /** Today's status of everyone; the Community page uses it too, so both always show the same people. */
+    public function payload(): array
+    {
         $today = Carbon::today('Asia/Kolkata');
 
         // Same answer for every viewer, so build it once per 30 seconds instead of once per request (audit H-05: this page is the heaviest one).
-        $payload = \Illuminate\Support\Facades\Cache::remember('hall:payload:' . $today->toDateString(), 30, fn () => $this->buildPayload($today));
-
-        return response()->json($payload);
+        return \Illuminate\Support\Facades\Cache::remember('hall:payload:' . $today->toDateString(), 30, fn () => $this->buildPayload($today));
     }
 
     private function buildPayload(Carbon $today): array
