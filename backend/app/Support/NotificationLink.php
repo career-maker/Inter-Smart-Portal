@@ -20,6 +20,9 @@ class NotificationLink
         if (str_starts_with($event, 'appreciation.')) {
             return '/appreciation';
         }
+        if (str_starts_with($event, 'star_award.')) {
+            return '/badges';
+        }
         if (str_starts_with($event, 'client_meeting.')) {
             return '/client-meetings';
         }

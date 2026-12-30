@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BadgeNomination;
 use App\Models\CommunityPost;
 use App\Models\EmployeeBadge;
 use App\Models\Holiday;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Models\WorkingDaysOverride;
 use App\Notifications\RecognitionNotification;
 use App\Services\Email\EmailService;
+use App\Support\Notify;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +24,8 @@ use Illuminate\Support\Facades\Log;
  * tracked time on all five days). Monthly: Productivity Star (192h Hubstaff, 70%), Performance Star
  * (192h ESSL, 192h Hubstaff, 65%). Activity is the time-weighted Hubstaff figure.
  *
- * The system only works out who is eligible; a Super Admin assigns. An award becomes a recognition (flash
+ * The system only nominates who is eligible (nominate(), by schedule); a Super Admin approves, may choose another person,
+ * or assigns directly. An award becomes a recognition (flash
  * ticker for 5 working days, Hall of Fame, email to the employee) and a praise post in Community.
  */
 class BadgeService
@@ -232,13 +235,76 @@ class BadgeService
             throw new \InvalidArgumentException('This employee does not meet the criteria. An override with a reason is needed.');
         }
 
-        return $this->grant($target, $badge, $start, $end, $row['figures'], [
+        $saved = $this->grant($target, $badge, $start, $end, $row['figures'], [
             'assigned_by' => $admin->id,
             'assigned_at' => now(),
             'assignment_type' => $eligible ? 'confirmed' : 'override',
             'eligibility_status' => $row['status'],
             'note' => $eligible ? null : trim((string) $note),
         ], $admin);
+        // Given directly, or as the replacement in another nomination: their own nomination is settled too.
+        BadgeNomination::where(['user_id' => $target->id, 'badge' => $badge, 'status' => 'Pending'])
+            ->whereDate('period_start', $start->toDateString())
+            ->update(['status' => 'Approved', 'awarded_user_id' => $target->id, 'decided_by' => $admin->id, 'decided_at' => now()]);
+
+        return $saved;
+    }
+
+    /**
+     * Nominate everyone who qualifies in the finished week or month containing $day and tell the Super Admins.
+     * Runs again safely: a person is nominated once per award and period, also after a rejection.
+     */
+    public function nominate(string $period, Carbon $day): array
+    {
+        $result = $this->evaluate($period, $day);
+        if (!$result['finished']) {
+            throw new \InvalidArgumentException('This period has not finished yet.');
+        }
+        $new = $names = [];
+        foreach ($result['badges'] as $badge => $list) {
+            foreach ($list['eligible'] as $row) {
+                if ($row['awarded']) {
+                    continue;
+                }
+                $nomination = BadgeNomination::firstOrCreate(
+                    ['user_id' => $row['user_id'], 'badge' => $badge, 'period_start' => $result['period_start']],
+                    ['period_end' => $result['period_end'], 'metrics' => $row['figures']]
+                );
+                if ($nomination->wasRecentlyCreated) {
+                    $new[] = $nomination;
+                    $names[$badge][] = $row['name'];
+                }
+            }
+        }
+        if ($new) {
+            $text = collect($names)->map(fn ($n, $badge) => EmployeeBadge::BADGES[$badge]['name'] . ': ' . implode(', ', $n))->implode('. ');
+            Notify::users(User::role('Super Admin')->where('status', 'Active')->get(), 'Star Awards waiting for your approval', $text, 'star_award.nominated', null);
+        }
+
+        return $new;
+    }
+
+    /** Give the nominated award to the nominee, or to $target when the Super Admin chose someone else. */
+    public function approve(BadgeNomination $nomination, User $admin, ?User $target = null, ?string $note = null): EmployeeBadge
+    {
+        $target ??= $nomination->user;
+        // Claimed first, so two admins cannot both decide the same nomination.
+        if (!$this->settle($nomination, $admin, ['status' => 'Approved', 'awarded_user_id' => $target->id])) {
+            throw new \InvalidArgumentException('This nomination has already been decided.');
+        }
+        try {
+            return $this->assign($target, $nomination->badge, $nomination->period_start, $admin, trim((string) $note) !== '', $note);
+        } catch (\Throwable $e) {
+            BadgeNomination::whereKey($nomination->id)->update(['status' => 'Pending', 'awarded_user_id' => null, 'decided_by' => null, 'decided_at' => null]);
+            throw $e;
+        }
+    }
+
+    /** Decide a nomination that is still pending; false when someone else was first. */
+    public function settle(BadgeNomination $nomination, User $admin, array $values): bool
+    {
+        return BadgeNomination::whereKey($nomination->id)->where('status', 'Pending')
+            ->update($values + ['decided_by' => $admin->id, 'decided_at' => now()]) === 1;
     }
 
     /** Recognition, community praise post, badge record, in-app notification and email. */

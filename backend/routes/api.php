@@ -544,6 +544,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::middleware('role:Super Admin|HR')->get('badges/all', [\App\Http\Controllers\Api\BadgeController::class, 'all']);
     Route::middleware('role:Super Admin|HR')->get('badges/eligibility', [\App\Http\Controllers\Api\BadgeController::class, 'eligibility']);
     Route::middleware('role:Super Admin')->post('badges/assign', [\App\Http\Controllers\Api\BadgeController::class, 'assign']);
+    Route::middleware('role:Super Admin|HR')->get('badges/nominations', [\App\Http\Controllers\Api\BadgeController::class, 'nominations']);
+    Route::middleware('role:Super Admin')->post('badges/nominations/{nomination}/approve', [\App\Http\Controllers\Api\BadgeController::class, 'approve']);
+    Route::middleware('role:Super Admin')->post('badges/nominations/{nomination}/reject', [\App\Http\Controllers\Api\BadgeController::class, 'reject']);
 
     // Flash ticker: everyone reads what to show; the Super Admin changes it.
     Route::get('ticker', [\App\Http\Controllers\Api\TickerController::class, 'show']);

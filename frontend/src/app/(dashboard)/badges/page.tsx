@@ -5,6 +5,7 @@ import Link from "next/link";
 import { addDays, format, parseISO, startOfWeek, subWeeks } from "date-fns";
 import api from "@/services/api";
 import { PageLoader } from "@/components/ui/PageLoader";
+import StarNominations from "@/components/badges/StarNominations";
 import { useAuthStore } from "@/store/auth";
 
 type Catalogue = Record<string, { name: string; icon: string; period: "week" | "month"; rule: string }>;
@@ -65,6 +66,7 @@ export default function StarAwardsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0); // reloads the nominations after a direct award
   const [override, setOverride] = useState<{ badge: string; person: Person; note: string } | null>(null);
 
   const date = period === "week" ? week : `${month}-01`;
@@ -92,6 +94,7 @@ export default function StarAwardsPage() {
     try {
       await api.post("/badges/assign", { user_id: p.user_id, badge, date, ...(note ? { override: true, note } : {}) });
       setOverride(null);
+      setRefresh((n) => n + 1);
       load();
       setMessage({ ok: true, text: `${catalogue[badge].name} assigned to ${p.name}.` });
     } catch (e: any) {
@@ -117,6 +120,8 @@ export default function StarAwardsPage() {
           Only employees who meet every condition are listed for an award. ESSL and Hubstaff hours are judged separately and never added together.
         </p>
       </div>
+
+      <StarNominations key={refresh} canDecide={isSuperAdmin} onDecided={load} />
 
       <div className="flex flex-wrap items-end gap-3">
         <div role="group" aria-label="Period type" className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">

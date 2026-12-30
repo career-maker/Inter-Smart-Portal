@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\BadgeNomination;
 use App\Models\EmployeeBadge;
 use App\Models\User;
 use App\Services\BadgeService;
@@ -71,8 +72,43 @@ class BadgeController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
 
+        return $this->give(fn () => $service->assign(User::findOrFail($data['user_id']), $data['badge'], Carbon::parse($data['date']), $request->user(), (bool) ($data['override'] ?? false), $data['note'] ?? null));
+    }
+
+    /** Nominations waiting for a decision, and the people a Super Admin can choose instead. */
+    public function nominations()
+    {
+        return response()->json([
+            'data' => BadgeNomination::with('user:id,first_name,last_name,employee_code')->where('status', 'Pending')
+                ->orderByDesc('period_start')->orderBy('badge')->orderBy('id')->get(),
+            'people' => User::where('status', 'Active')->orderBy('first_name')->get(['id', 'first_name', 'last_name']),
+            'catalogue' => EmployeeBadge::BADGES,
+        ]);
+    }
+
+    /** Super Admin approves a nomination, for the nominee or for another person. */
+    public function approve(Request $request, BadgeNomination $nomination, BadgeService $service)
+    {
+        $data = $request->validate(['user_id' => 'nullable|integer|exists:users,id', 'note' => 'nullable|string|max:500']);
+        $target = isset($data['user_id']) ? User::findOrFail($data['user_id']) : null;
+
+        return $this->give(fn () => $service->approve($nomination, $request->user(), $target, $data['note'] ?? null));
+    }
+
+    public function reject(Request $request, BadgeNomination $nomination, BadgeService $service)
+    {
+        if (!$service->settle($nomination, $request->user(), ['status' => 'Rejected'])) {
+            return response()->json(['message' => 'This nomination has already been decided.'], 422);
+        }
+
+        return response()->json(['message' => 'Nomination rejected. No award was given.']);
+    }
+
+    /** Run something that gives an award and turn its refusals into answers. */
+    private function give(callable $award)
+    {
         try {
-            $badge = $service->assign(User::findOrFail($data['user_id']), $data['badge'], Carbon::parse($data['date']), $request->user(), (bool) ($data['override'] ?? false), $data['note'] ?? null);
+            $badge = $award();
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {

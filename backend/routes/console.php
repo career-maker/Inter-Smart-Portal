@@ -30,3 +30,10 @@ Schedule::command('sales:amc-reminders')->dailyAt('08:00')->withoutOverlapping()
 
 // Automatic LOP entries for finished days; the noon run picks up punches the device sent late (switched on by the owner, 30 Dec 2026)
 Schedule::command('leave:auto-lop')->timezone('Asia/Kolkata')->twiceDaily(6, 12)->withoutOverlapping();
+
+// Star awards of the week and month just finished: nominated here, given only when a Super Admin approves.
+// The afternoon run retries if Hubstaff was unreachable in the morning and adds late data.
+foreach (['10:00', '15:00'] as $at) {
+    Schedule::command('badges:nominate week')->weeklyOn(1, $at)->timezone('Asia/Kolkata')->withoutOverlapping();
+    Schedule::command('badges:nominate month')->monthlyOn(1, $at)->timezone('Asia/Kolkata')->withoutOverlapping();
+}

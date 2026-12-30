@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\RecognitionMail;
+use App\Models\BadgeNomination;
 use App\Models\CommunityPost;
 use App\Models\EmployeeBadge;
 use App\Models\Recognition;
@@ -108,6 +109,66 @@ class BadgeAwardTest extends TestCase
         $this->assertSame('2026-11-29', $old->fresh()->period_end->toDateString());
 
         $this->getJson("/api/progress-report?user_id={$good->id}&start_date=2026-11-01&end_date=2026-11-30", $this->auth($admin))->assertOk();
+    }
+
+    public function test_nominations_wait_for_the_super_admin_who_may_choose_another_person(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-30 10:00', 'Asia/Kolkata')); // the Monday after
+        Mail::fake();
+        $admin = $this->user('Super Admin', ['first_name' => 'Zed']);
+        $people = collect(['Asha', 'Binu', 'Cyril', 'Dona'])->mapWithKeys(fn ($n) => [$n => $this->user('Employee', ['first_name' => $n])]);
+        [$asha, $binu, $cyril, $dona] = $people->values()->all();
+        $days = $full = [];
+        foreach (range(23, 27) as $d) {
+            $days[] = ['date' => "2026-11-{$d}", 'status' => 'P', 'total_working_minutes' => 490];
+            $full["2026-11-{$d}"] = ['sec' => 485 * 60, 'basis' => 485 * 60, 'weighted' => 50.0 * 485 * 60]; // Time Star only
+        }
+        $stats = $this->createMock(WorkTimeStats::class);
+        $stats->method('hubstaffPerDay')->willReturn(['hs' => $full]);
+        $stats->method('hubstaffIdFor')->willReturnCallback(fn (User $u) => in_array($u->id, [$asha->id, $binu->id, $cyril->id], true) ? 'hs' : null);
+        $stats->method('attendanceDays')->willReturn($days);
+        $this->app->instance(WorkTimeStats::class, $stats);
+
+        $this->artisan('badges:nominate week')->assertSuccessful();
+        $this->artisan('badges:nominate week')->assertSuccessful(); // the afternoon run adds nothing
+        $this->assertSame(3, BadgeNomination::where('status', 'Pending')->count());
+        $this->assertSame([0, 0, 0], [EmployeeBadge::count(), Recognition::count(), CommunityPost::count()]);
+        Mail::assertNothingSent();
+        $this->assertSame(1, $admin->notifications()->count());
+        $this->assertSame('/badges', $admin->notifications()->first()->data['action_url']);
+
+        $id = fn (User $u) => BadgeNomination::where('user_id', $u->id)->value('id');
+        $approve = fn (User $nominee, User $by, array $data = []) => $this->postJson("/api/badges/nominations/{$id($nominee)}/approve", $data, $this->auth($by));
+        $this->getJson('/api/badges/nominations', $this->auth($asha))->assertForbidden();
+        $this->getJson('/api/badges/nominations', $this->auth($admin))->assertOk()->assertJsonCount(3, 'data')->assertJsonCount(5, 'people');
+        $approve($asha, $asha)->assertForbidden();
+        $this->postJson("/api/badges/nominations/{$id($asha)}/reject", [], $this->auth($asha))->assertForbidden();
+
+        // Approved as nominated: the usual award follows, once.
+        $approve($asha, $admin)->assertCreated();
+        $this->assertSame(['confirmed', $admin->id], [EmployeeBadge::firstOrFail()->assignment_type, EmployeeBadge::firstOrFail()->assigned_by]);
+        Mail::assertSent(RecognitionMail::class, 1);
+        $approve($asha, $admin)->assertStatus(422);
+
+        // Someone else instead: a reason is needed when they do not qualify, and a refusal leaves the nomination waiting.
+        $approve($binu, $admin, ['user_id' => $dona->id])->assertStatus(422);
+        $this->assertSame('Pending', BadgeNomination::find($id($binu))->status);
+        $approve($binu, $admin, ['user_id' => $dona->id, 'note' => 'Covered the release'])->assertCreated();
+        $this->assertSame($dona->id, BadgeNomination::find($id($binu))->awarded_user_id);
+        $this->assertSame('override', EmployeeBadge::where('user_id', $dona->id)->firstOrFail()->assignment_type);
+        $this->assertFalse(EmployeeBadge::where('user_id', $binu->id)->exists());
+
+        // Rejected stays rejected, and gives nothing.
+        $this->postJson("/api/badges/nominations/{$id($cyril)}/reject", [], $this->auth($admin))->assertOk();
+        $approve($cyril, $admin)->assertStatus(422);
+        $this->artisan('badges:nominate week')->assertSuccessful();
+        $this->assertSame(0, BadgeNomination::where('status', 'Pending')->whereNotIn('user_id', [$binu->id])->count());
+        $this->assertSame(2, EmployeeBadge::count());
+
+        // Assigned directly on the page: that person's own nomination is settled as well.
+        BadgeNomination::where('user_id', $cyril->id)->update(['status' => 'Pending']);
+        $this->postJson('/api/badges/assign', ['user_id' => $cyril->id, 'badge' => 'time_star', 'date' => '2026-11-25'], $this->auth($admin))->assertCreated();
+        $this->assertSame('Approved', BadgeNomination::find($id($cyril))->status);
     }
 
     public function test_ticker_settings(): void
