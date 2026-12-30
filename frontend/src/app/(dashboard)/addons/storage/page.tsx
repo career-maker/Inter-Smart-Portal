@@ -357,7 +357,7 @@ export default function StorageRetentionAddonPage() {
         <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/40 text-[var(--portal-primary-color)] dark:text-purple-300 rounded-xl mt-0.5">
-              <FileCheck3D className="w-5 h-5" />
+              <FileCheck3D data-bare="" className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">

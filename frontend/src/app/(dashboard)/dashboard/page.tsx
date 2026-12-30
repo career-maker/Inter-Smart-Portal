@@ -10,7 +10,7 @@ import {
   ArrowRight, Activity, Trophy, TrendingUp, TrendingDown, Users, Calendar,
   ExternalLink,
 } from "lucide-react";
-import { Activity3D, BookOpen3D, CalendarDays3D, Clock3D, Download3D, FileText3D, Fingerprint3D, Gift3D, Home3D, Layers3D, Megaphone3D, Palmtree3D, PartyPopper3D, ShieldAlert3D, UserCircle3D, Users3D } from "@/components/ui/icons3d";
+import { Activity3D, BookOpen3D, CalendarDays3D, Clock3D, Download3D, FileText3D, Fingerprint3D, Gift3D, Home3D, Layers3D, Megaphone3D, Palmtree3D, PartyPopper3D, ShieldAlert3D, Stethoscope3D, UserCircle3D, Users3D } from "@/components/ui/icons3d";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { DotLottiePlayer } from "@dotlottie/react-player";
@@ -1277,7 +1277,7 @@ Upcoming Celebration
                   <p className="text-2xl font-semibold text-slate-900 dark:text-white mt-1">{Math.max(0, leave_metrics.sick_leave_balance)}</p>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 transition-transform">
-                  <AlertCircle className="w-5 h-5" />
+                  <Stethoscope3D data-tile="" className="w-5 h-5" />
                 </div>
               </div>
 

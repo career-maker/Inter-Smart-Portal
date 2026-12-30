@@ -1006,7 +1006,7 @@ export default function CustomizationPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-purple-600 text-white shadow-md shadow-purple-600/20">
-              <Palette3D className="w-5 h-5" />
+              <Palette3D data-bare="" className="w-5 h-5" />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -1079,7 +1079,7 @@ export default function CustomizationPage() {
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Image3D className="w-5 h-5" />
+                <Image3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Favicon & Company Logo Branding</h2>
@@ -1522,7 +1522,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Type3D className="w-5 h-5" />
+                <Type3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Portal Typography & Font Family</h2>
@@ -1576,7 +1576,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-teal-100 dark:border-teal-950">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300">
-                  <Palette3D className="w-5 h-5" />
+                  <Palette3D data-bare="" className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -2208,7 +2208,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Box3D className="w-5 h-5" />
+                <Box3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Sidebar Navigation Styling</h2>
@@ -2514,7 +2514,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Sliders3D className="w-5 h-5" />
+                <Sliders3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Font Sizing & Scale Multipliers</h2>
@@ -2611,7 +2611,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Layers3D className="w-5 h-5" />
+                <Layers3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Workplace Layout Density</h2>
@@ -2647,7 +2647,7 @@ Live Welcome Card Preview {isBannerVideo && "(Video Active)"}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[#56348f] dark:text-purple-300">
-                <Globe3D className="w-5 h-5" />
+                <Globe3D data-bare="" className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white box-title">Page Title & Browser Tab Format</h2>

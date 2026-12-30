@@ -5389,11 +5389,10 @@ html button[class~="bg-[#1F5C4E]"], html button[class~="bg-[#184a3e]"], html a[c
   main :is([data-slot="card"], div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]):nth-child(5) { animation-delay: 0.24s; }
   main :is([data-slot="card"], div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]):nth-child(6) { animation-delay: 0.30s; }
   main :is([data-slot="card"], div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]):nth-child(n+7) { animation-delay: 0.36s; }
-  /* hover lift, only on devices that hover */
+  /* hover shadow, only on devices that hover; the card does not move, or its edge would slide from under the pointer and flicker */
   @media (hover: hover) {
     main [data-slot="card"]:hover,
     main div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]:hover {
-      transform: translateY(-3px);
       box-shadow: 0 14px 30px -12px rgb(15 23 42 / 0.22);
     }
   }
@@ -5625,10 +5624,12 @@ html .essl-sheet .essl-page th { font-weight: 700 !important; white-space: nowra
 @layer base { html .essl-sheet .essl-page table :is(th, td):last-child { border-right: 1.5px solid #000 !important; } }
 .essl-page .essl-total { margin: 6px 0 30px; padding-left: 8px; font-weight: 700; }
 
-/* Dashboard cards (marked by CardTones): soft lift on hover. Cards holding a pop-up stay put, a moved card would drag it along. */
+/* Dashboard cards (marked by CardTones): the shadow deepens on hover. The card itself stays put: when it moved, a pointer on its edge made it jump up and down.
+   CardTones runs the entrance, so the page-wide one (portal-rise) is off here: two at once flickered. */
+main [data-dash-card], main [data-dash-card] :is(h2, h3, [data-slot="card"], div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]) { animation: none !important; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html:not([data-dos-desk="1"]) main [data-dash-card] { transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s; }
-  html:not([data-dos-desk="1"]) main [data-dash-card][data-dash-card][data-dash-card]:hover:not(:has(.fixed, [role="dialog"])) { translate: 0 -4px; z-index: 1; box-shadow: 0 2px 4px rgb(20 28 38 / 0.05), 0 14px 28px -10px rgb(20 28 38 / 0.22) !important; }
+  html:not([data-dos-desk="1"]) main [data-dash-card] { transition: box-shadow 0.35s ease; }
+  html:not([data-dos-desk="1"]) main [data-dash-card][data-dash-card][data-dash-card]:hover { transform: none; box-shadow: 0 2px 4px rgb(20 28 38 / 0.05), 0 14px 28px -10px rgb(20 28 38 / 0.22) !important; }
 }
 
 /* 3D icons (components/ui/icons3d.tsx): drawn larger than the line icon they replace, without moving the text beside them */
@@ -5636,4 +5637,6 @@ html .essl-sheet .essl-page th { font-weight: 700 !important; white-space: nowra
 html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 30px; height: 30px; scale: 1; }
 #recent-sidebar .recent-nav-group > .icon3d { margin-right: 6px; }
 .icon3d[data-tile] { width: 100%; height: 100%; max-width: 56px; max-height: 56px; scale: 1; }
-:has(> .icon3d[data-tile]) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.icon3d[data-bare] { scale: 1.6; }
+/* no shape behind a 3D icon; the ids only raise priority above the theme rules */
+:is(#x#x#x, *):has(> .icon3d:is([data-tile], [data-bare])) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }

@@ -60,7 +60,7 @@ export default function ProfileRequestsPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
-          <ClipboardEdit3D className="h-6 w-6" />
+          <ClipboardEdit3D data-bare="" className="h-6 w-6" />
         </div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Profile Edit Approvals</h1>

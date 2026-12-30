@@ -1190,7 +1190,7 @@ export default function ApprovalRoutingTab() {
       {/* Global Fallback Notice */}
       <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 flex items-start gap-3 shadow-sm">
         <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 shrink-0">
-          <ShieldCheck3D className="w-5 h-5" />
+          <ShieldCheck3D data-bare="" className="w-5 h-5" />
         </div>
         <div className="space-y-0.5">
           <h4 className="text-xs font-semibold text-blue-900 dark:text-blue-200">
@@ -1832,7 +1832,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <ShieldCheck3D className="w-5 h-5" />
+                    <ShieldCheck3D data-bare="" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -2064,7 +2064,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <UserPlus3D className="w-5 h-5" />
+                    <UserPlus3D data-bare="" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -2183,7 +2183,7 @@ export default function ApprovalRoutingTab() {
               <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[var(--portal-primary-color)] dark:text-purple-300">
-                    <Building23D className="w-5 h-5" />
+                    <Building23D data-bare="" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">

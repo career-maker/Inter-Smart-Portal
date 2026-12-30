@@ -460,7 +460,7 @@ export default function EmailManagementPage() {
           </div>
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300">
-              <Mail3D className="w-5 h-5" />
+              <Mail3D data-bare="" className="w-5 h-5" />
             </div>
             <span>Email & SMTP Management</span>
           </h1>

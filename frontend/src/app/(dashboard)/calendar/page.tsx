@@ -240,7 +240,7 @@ export default function CalendarPage() {
       {/* Header */}
       <div className="relative z-10 flex items-center gap-4">
         <div className="portal-accent-tint portal-accent-border portal-accent-text flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-3xl border shadow-xs">
-          <CalendarDays3D className="h-9 w-9" />
+          <CalendarDays3D data-bare="" className="h-9 w-9" />
         </div>
         <div className="min-w-0">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">

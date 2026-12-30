@@ -2249,7 +2249,7 @@ html[data-analytics] main [data-tone="7"] { --tone: #5F6430; --tone-ink: #FFFFFF
 html[data-analytics] main [data-tone="8"] { --tone: #30363C; --tone-ink: #FFFFFF; }
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *) { background-color: var(--tone) !important; border-color: transparent !important; border-radius: 28px !important; }
 html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone]:not(#welcome-hero-banner *), html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] *:not(#welcome-hero-banner *) { color: var(--tone-ink) !important; border-color: color-mix(in srgb, var(--tone-ink) 22%, transparent) !important; }
-html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *, .icon3d) { background-color: color-mix(in srgb, var(--tone-ink) 14%, transparent) !important; border-radius: 12px; }
+html[data-analytics][data-ui-theme][data-ui-skin] main [data-tone] :is([class~="w-10"][class~="h-10"]):not(#welcome-hero-banner *, .icon3d) { background-color: transparent !important; }
 html[data-analytics] main [data-dash-card].dash-card, html[data-analytics] main [data-dash-card].dash-card * { --fg2: #404040 !important; --fg3: #4A4A4A !important; }
 
 /* content cards (numbered by CardTones): a light colour each, dark text */

@@ -232,25 +232,25 @@ export default function PmAddonsPage() {
                   <div className="flex items-start gap-3">
                     <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300 shrink-0">
                       {addon.key === "bug_tracker" ? (
-                        <Bug3D className="w-6 h-6" />
+                        <Bug3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "bugzilla" ? (
-                        <Bug3D className="w-6 h-6 text-rose-600 dark:text-rose-400" />
+                        <Bug3D data-bare="" className="w-6 h-6 text-rose-600 dark:text-rose-400" />
                       ) : addon.key === "leave_policy" ? (
-                        <CalendarCheck3D className="w-6 h-6" />
+                        <CalendarCheck3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "permissions" ? (
-                        <ShieldCheck3D className="w-6 h-6" />
+                        <ShieldCheck3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "email_management" ? (
-                        <Mail3D className="w-6 h-6" />
+                        <Mail3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "emergency_contacts" ? (
-                        <LifeBuoy3D className="w-6 h-6" />
+                        <LifeBuoy3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "customization" ? (
-                        <Palette3D className="w-6 h-6" />
+                        <Palette3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "menu_layout" ? (
-                        <ListOrdered3D className="w-6 h-6" />
+                        <ListOrdered3D data-bare="" className="w-6 h-6" />
                       ) : addon.key === "season_celebration" ? (
-                        <PartyPopper3D className="w-6 h-6" />
+                        <PartyPopper3D data-bare="" className="w-6 h-6" />
                       ) : (
-                        <Puzzle3D className="w-6 h-6" />
+                        <Puzzle3D data-bare="" className="w-6 h-6" />
                       )}
                     </div>
                     <div>
@@ -548,7 +548,7 @@ export default function PmAddonsPage() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300 shrink-0">
-                  <HardDrive3D className="w-6 h-6" />
+                  <HardDrive3D data-bare="" className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">

@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 /**
  * 3D pictures for menus, cards and headers, from https://3dicons.co (CC0, files in public/icons3d).
  * They take the same props as the Lucide icon they stand for. Buttons, tables and form controls keep Lucide icons.
- * With data-tile the picture fills the coloured square around it (styles in globals.css, "3D icons").
+ * data-tile: the picture fills the box around it. data-bare: it sits in a padded box. Either way that box is drawn without colour, border or shadow (globals.css, "3D icons").
  */
-type Props = { className?: string; style?: CSSProperties; size?: number | string; strokeWidth?: number; "data-tile"?: string };
+type Props = { className?: string; style?: CSSProperties; size?: number | string; strokeWidth?: number; "data-tile"?: string; "data-bare"?: string };
 
 const icon3d = (file: string) => {
-  const Icon3D = ({ className, style, size = 24, "data-tile": tile }: Props) => (
+  const Icon3D = ({ className, style, size = 24, "data-tile": tile, "data-bare": bare }: Props) => (
     // eslint-disable-next-line @next/next/no-img-element -- small static files, nothing to optimise
-    <img src={`/icons3d/${file}.webp`} alt="" aria-hidden draggable={false} decoding="async" data-tile={tile} width={size} height={size} className={cn("icon3d", className)} style={style} />
+    <img src={`/icons3d/${file}.webp`} alt="" aria-hidden draggable={false} decoding="async" data-tile={tile} data-bare={bare} width={size} height={size} className={cn("icon3d", className)} style={style} />
   );
   return Icon3D;
 };

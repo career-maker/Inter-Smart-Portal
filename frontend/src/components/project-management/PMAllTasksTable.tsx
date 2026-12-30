@@ -158,7 +158,7 @@ export function PMAllTasksTable({
         {/* Title */}
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[var(--portal-primary-color)] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Layers3D className="w-5 h-5" />
+            <Layers3D data-bare="" className="w-5 h-5" />
           </div>
           <h2
             style={{

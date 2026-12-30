@@ -429,7 +429,7 @@ export default function TAManagementPage() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white mt-1 flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-[var(--portal-primary-color)] dark:text-purple-300">
-              <Receipt3D className="w-6 h-6" />
+              <Receipt3D data-bare="" className="w-6 h-6" />
             </div>
             <span>Travel Allowance Management</span>
           </h1>

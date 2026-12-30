@@ -60,7 +60,7 @@ export default function BugzillaLayout({ children }: { children: React.ReactNode
             {/* Title & Capability */}
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/50 text-rose-600 dark:text-rose-400">
-                <Bug3D className="w-6 h-6" />
+                <Bug3D data-bare="" className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2.5">

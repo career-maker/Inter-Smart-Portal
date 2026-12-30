@@ -230,7 +230,7 @@ export default function NotificationsPage() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold flex items-center gap-2 text-slate-800 dark:text-white">
               <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-950/60 flex items-center justify-center text-[var(--portal-primary-color)] dark:text-purple-300">
-                <Bell3D className="h-4 w-4" />
+                <Bell3D data-bare="" className="h-4 w-4" />
               </div>
               Timeline
             </CardTitle>

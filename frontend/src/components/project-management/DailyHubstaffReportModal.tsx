@@ -556,7 +556,7 @@ export function DailyHubstaffReportModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 shrink-0 gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-xs">
-              <FileSpreadsheet3D className="w-5 h-5" />
+              <FileSpreadsheet3D data-bare="" className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
