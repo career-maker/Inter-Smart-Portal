@@ -243,9 +243,9 @@ class DashboardController extends Controller
             ->take(5)
             ->get(['title', 'category', 'created_at', 'is_pinned']);
 
-        // 5. Celebrations (Birthdays & Anniversaries in next 14 days)
+        // 5. Celebrations (birthdays in the next 14 days, work anniversaries in the next 30)
         // Note: Cache key includes date to auto-invalidate daily
-        $cacheKey = 'dashboard_celebrations_' . Carbon::today('Asia/Kolkata')->toDateString();
+        $cacheKey = 'dashboard_celebrations_30_' . Carbon::today('Asia/Kolkata')->toDateString();
         $celebrations = Cache::remember($cacheKey, now()->addHours(24), function () {
             $today = Carbon::today('Asia/Kolkata');
             $nextWeek = Carbon::today('Asia/Kolkata')->addDays(14);
@@ -266,14 +266,18 @@ class DashboardController extends Controller
                     }
                 }
                 if ($u->joining_date) {
-                    $joinThisYear = Carbon::parse($u->joining_date)->setYear($today->year);
-                    $joinDateStr = Carbon::parse($u->joining_date)->toDateString();
-                    // Only exclude if joining today (0 years service doesn't count)
-                    if ($joinThisYear->isBetween($today, $nextWeek) && $joinDateStr !== $today->toDateString()) {
+                    $joined = Carbon::parse($u->joining_date);
+                    $next = $joined->copy()->setYear($today->year);
+                    if ($next->toDateString() < $today->toDateString()) {
+                        $next->addYear(); // in December the coming anniversaries fall in the next year
+                    }
+                    $years = $next->year - $joined->year;
+                    // The joining day itself (0 years of service) does not count
+                    if ($years > 0 && $next->toDateString() <= $today->copy()->addDays(30)->toDateString()) {
                         $anniversaries[] = [
                             'name' => "{$u->first_name} {$u->last_name}",
-                            'date' => $joinThisYear->toDateString(),
-                            'years' => $today->year - Carbon::parse($u->joining_date)->year,
+                            'date' => $next->toDateString(),
+                            'years' => $years,
                         ];
                     }
                 }

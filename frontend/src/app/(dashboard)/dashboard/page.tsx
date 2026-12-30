@@ -980,7 +980,7 @@ Upcoming Celebration
                 const filteredAnni = (widgets.anniversaries || []).filter((a: any) => {
                   const d = new Date(a.date); d.setHours(0,0,0,0);
                   const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-                  return diff >= 0 && diff <= 14;
+                  return diff >= 0 && diff <= 30;
                 }).map((a: any) => {
                   const d = new Date(a.date); d.setHours(0,0,0,0);
                   return { ...a, days_remaining: Math.round((d.getTime() - today.getTime()) / 86400000) };
@@ -994,16 +994,16 @@ Upcoming Celebration
                           Work Anniversaries
                         </h3>
                         <p style={{ fontSize: "var(--portal-desc-size, 13px)", lineHeight: "20px", color: "rgb(94, 105, 120)" }} className="dark:text-slate-400 font-normal box-subtitle card-desc">
-                          Upcoming work milestones in 14 days
+                          Upcoming work milestones in the next 30 days
                         </p>
                       </div>
                       {filteredAnni.length === 0 ? (
                         <div className="py-6 text-center">
-                          <p style={{ fontSize: "var(--portal-body-size, 12px)", lineHeight: "18px" }} className="text-slate-500 dark:text-slate-400 empty-state-text">No work anniversaries in the next 2 weeks.</p>
+                          <p style={{ fontSize: "var(--portal-body-size, 12px)", lineHeight: "18px" }} className="text-slate-500 dark:text-slate-400 empty-state-text">No work anniversaries in the next 30 days.</p>
                         </div>
                       ) : (
-                        <div className="space-y-2.5">
-                          {filteredAnni.slice(0, 3).map((a: any, idx: number) => (
+                        <div className="space-y-2.5 max-h-[260px] overflow-y-auto">
+                          {filteredAnni.map((a: any, idx: number) => (
                             <div key={idx} className="dash-item flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800">
                               <div>
                                 <p className="text-[13px] font-medium text-slate-900 dark:text-white">{a.name}</p>
@@ -1872,13 +1872,13 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
           </div>
         )}
 
-        {/* Work Anniversaries — rotating, 14-day filter */}
+        {/* Work Anniversaries — rotating, 30-day filter */}
         {(() => {
           const today = new Date(); today.setHours(0,0,0,0);
           const filteredAnni = (widgets.anniversaries || []).filter((a: any) => {
             const d = new Date(a.date); d.setHours(0,0,0,0);
             const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-            return diff >= 0 && diff <= 14;
+            return diff >= 0 && diff <= 30;
           }).map((a: any) => {
             const d = new Date(a.date); d.setHours(0,0,0,0);
             return { ...a, days_remaining: Math.round((d.getTime() - today.getTime()) / 86400000) };
@@ -1886,11 +1886,11 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
           return (
             <RotatingCard
               title="Work Anniversaries"
-              subtitle="Team milestones in the next 2 weeks"
+              subtitle="Team milestones in the next 30 days"
               icon={PartyPopper}
               iconColorClass="text-slate-500 dark:text-slate-400"
               items={filteredAnni}
-              emptyMessage="No work anniversaries in the next 2 weeks."
+              emptyMessage="No work anniversaries in the next 30 days."
               renderItem={(a) => (
                 <div className="flex items-center justify-between">
                   <div>
