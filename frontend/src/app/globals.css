@@ -5393,7 +5393,7 @@ html button[class~="bg-[#1F5C4E]"], html button[class~="bg-[#184a3e]"], html a[c
   @media (hover: hover) {
     main [data-slot="card"]:hover,
     main div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]:hover {
-      box-shadow: 0 14px 30px -12px rgb(15 23 42 / 0.22);
+      box-shadow: 0 2px 4px rgb(15 23 42 / 0.05), 0 5px 10px -4px rgb(15 23 42 / 0.25);
     }
   }
 }
@@ -5624,12 +5624,12 @@ html .essl-sheet .essl-page th { font-weight: 700 !important; white-space: nowra
 @layer base { html .essl-sheet .essl-page table :is(th, td):last-child { border-right: 1.5px solid #000 !important; } }
 .essl-page .essl-total { margin: 6px 0 30px; padding-left: 8px; font-weight: 700; }
 
-/* Dashboard cards (marked by CardTones): the shadow deepens on hover. The card itself stays put: when it moved, a pointer on its edge made it jump up and down.
+/* Dashboard cards (marked by CardTones): the shadow deepens on hover, and ends within 12px: the smallest gap between cards, past it the next card cuts it off. The card itself stays put: when it moved, a pointer on its edge made it jump up and down.
    CardTones runs the entrance, so the page-wide one (portal-rise) is off here: two at once flickered. */
 main [data-dash-card], main [data-dash-card] :is(h2, h3, [data-slot="card"], div[class*="rounded-"][class*="border"][class*="shadow-"][class*="p-"]) { animation: none !important; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html:not([data-dos-desk="1"]) main [data-dash-card] { transition: box-shadow 0.35s ease; }
-  html:not([data-dos-desk="1"]) main [data-dash-card][data-dash-card][data-dash-card]:hover { transform: none; box-shadow: 0 2px 4px rgb(20 28 38 / 0.05), 0 14px 28px -10px rgb(20 28 38 / 0.22) !important; }
+  html:not([data-dos-desk="1"]) main [data-dash-card][data-dash-card][data-dash-card]:hover { transform: none; box-shadow: 0 2px 4px rgb(20 28 38 / 0.05), 0 5px 10px -4px rgb(20 28 38 / 0.25) !important; }
 }
 
 /* 3D icons (components/ui/icons3d.tsx): drawn larger than the line icon they replace, without moving the text beside them */
