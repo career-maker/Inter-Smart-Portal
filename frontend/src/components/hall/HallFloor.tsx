@@ -406,7 +406,7 @@ export default function HallFloor({ employees, visibleIds, selectedTeam, onSelec
             <span className="text-sm font-semibold text-slate-900 dark:text-white">Team availability</span>
             {selectedTeam && <button type="button" onClick={() => onSelectTeam(null)} className="text-xs font-semibold text-sky-600 dark:text-sky-400 cursor-pointer">View entire office</button>}
           </div>
-          <ul className="max-h-[320px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/60">
+          <ul className="max-h-[320px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden divide-y divide-slate-100 dark:divide-slate-700/60">
             {stats.map((s) => (
               <li key={s.name}>
                 <button type="button" onClick={() => onSelectTeam(selectedTeam === s.name ? null : s.name)}

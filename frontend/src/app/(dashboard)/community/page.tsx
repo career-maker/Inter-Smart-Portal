@@ -3,15 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  CalendarDays,
-  Palmtree,
-  Link as LinkIcon,
-  ClipboardCheck,
-  BookOpen,
-  FileText,
-  Trophy,
-} from "lucide-react";
+import { BookOpen3D, CalendarDays3D, ClipboardCheck3D, FileText3D, Link23D, Palmtree3D, Trophy3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { PageLoader } from "@/components/ui/PageLoader";
@@ -136,7 +128,7 @@ function CommunityPageContent() {
               {/* 1. Today's Out of Office (Leaves & WFH) */}
               <div className="bg-white dark:bg-slate-800 rounded-md border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-5 space-y-4">
                 <span className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center gap-1.5">
-                  <Palmtree className="w-3.5 h-3.5" /> Out of Office Today
+                  <Palmtree3D className="w-4 h-4" /> Out of Office Today
                 </span>
 
                 {/* On Leave Today */}
@@ -150,7 +142,7 @@ function CommunityPageContent() {
                   {onLeave.length === 0 ? (
                     <p className="text-xs text-slate-400 italic pl-3.5">Everyone is in office today</p>
                   ) : (
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                    <div className="space-y-2 max-h-48 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {onLeave.map((person: any) => (
                         <div
                           key={person.id}
@@ -187,7 +179,7 @@ function CommunityPageContent() {
                   {onWfh.length === 0 ? (
                     <p className="text-xs text-slate-400 italic pl-3.5">No remote workers today</p>
                   ) : (
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                    <div className="space-y-2 max-h-48 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {onWfh.map((person: any) => (
                         <div
                           key={person.id}
@@ -218,7 +210,7 @@ function CommunityPageContent() {
               <div className="bg-white dark:bg-slate-800 rounded-md border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-5">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center gap-1.5">
-My Leave Balances
+                    <CalendarDays3D className="w-4 h-4" /> My Leave Balances
                   </span>
                   <Link
                     href="/leaves"
@@ -247,7 +239,7 @@ My Leave Balances
               {/* 3. Quick Portal Shortcuts */}
               <div className="bg-white dark:bg-slate-800 rounded-md border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-5 space-y-3">
                 <span className="text-xs font-semibold text-[var(--portal-primary-color)] dark:text-purple-400 flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5" /> Quick Actions
+                  <Link23D className="w-4 h-4" /> Quick Actions
                 </span>
                 <div className="space-y-1 text-xs">
                   {isSuperAdmin || currentUser?.role === "Team Lead" ? (
@@ -255,33 +247,33 @@ My Leave Balances
                       href="/leaves/approvals"
                       className="flex items-center gap-2 p-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded transition text-slate-700 dark:text-slate-300 hover:text-[var(--portal-primary-color)] font-semibold"
                     >
-                      <ClipboardCheck className="w-4 h-4 shrink-0 text-slate-400" /> Review Leave & WFH Approvals
+                      <ClipboardCheck3D className="w-4 h-4" /> Review Leave & WFH Approvals
                     </Link>
                   ) : (
                     <Link
                       href="/leaves"
                       className="flex items-center gap-2 p-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded transition text-slate-700 dark:text-slate-300 hover:text-[var(--portal-primary-color)]"
                     >
-                      <Palmtree className="w-4 h-4 shrink-0 text-slate-400" /> Apply for Leave or WFH
+                      <Palmtree3D className="w-4 h-4" /> Apply for Leave or WFH
                     </Link>
                   )}
                   <Link
                     href="/policies"
                     className="flex items-center gap-2 p-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded transition text-slate-700 dark:text-slate-300 hover:text-[var(--portal-primary-color)]"
                   >
-                    <BookOpen className="w-4 h-4 shrink-0 text-slate-400" /> Company HR Policies
+                    <BookOpen3D className="w-4 h-4" /> Company HR Policies
                   </Link>
                   <Link
                     href="/documents"
                     className="flex items-center gap-2 p-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded transition text-slate-700 dark:text-slate-300 hover:text-[var(--portal-primary-color)]"
                   >
-                    <FileText className="w-4 h-4 shrink-0 text-slate-400" /> Request HR Documents
+                    <FileText3D className="w-4 h-4" /> Request HR Documents
                   </Link>
                   <Link
                     href="/recognitions/leaderboard"
                     className="flex items-center gap-2 p-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded transition text-slate-700 dark:text-slate-300 hover:text-[var(--portal-primary-color)]"
                   >
-                    <Trophy className="w-4 h-4 shrink-0 text-slate-400" /> View Hall of Fame Leaderboard
+                    <Trophy3D className="w-4 h-4" /> View Hall of Fame Leaderboard
                   </Link>
                 </div>
               </div>

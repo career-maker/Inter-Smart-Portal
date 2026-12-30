@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Loader2, Search, Filter } from "lucide-react";
-import { Building23D, Home3D, Palmtree3D, Users3D } from "@/components/ui/icons3d";
+import { CheckCircle23D, Clock3D, Home3D, Palmtree3D, Sun3D, Users3D } from "@/components/ui/icons3d";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/auth";
 import { Input } from "@/components/ui/input";
@@ -135,7 +135,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-green-500 dark:border-b-green-500 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Working</span>
-            <Building23D className="h-5 w-5 text-green-500" />
+            <CheckCircle23D className="h-5 w-5" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-green-600 dark:text-green-400">{data.summary.working}</span>
         </div>
@@ -151,7 +151,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-rose-400 dark:border-b-rose-400 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Not Checked In</span>
-            <Users3D className="h-5 w-5 text-rose-400" />
+            <Clock3D className="h-5 w-5" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-rose-500 dark:text-rose-400">{data.summary.not_checked_in ?? 0}</span>
         </div>
@@ -167,9 +167,7 @@ export default function HallPage() {
         <div className="bg-white dark:bg-slate-800 p-5 rounded-md border border-slate-200 dark:border-slate-700/60 border-b-4 border-b-orange-400 dark:border-b-orange-400 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Half Day</span>
-            <div className="flex -space-x-1">
-              <span className="h-5 w-5 border-2 border-white dark:border-[#182433] rounded-full bg-orange-400" />
-            </div>
+            <Sun3D className="h-5 w-5" />
           </div>
           <span className="text-3xl font-semibold mt-2 text-orange-500 dark:text-orange-400">{data.summary.half_day}</span>
         </div>

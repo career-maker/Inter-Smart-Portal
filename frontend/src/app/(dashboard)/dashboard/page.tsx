@@ -970,7 +970,7 @@ Upcoming Celebration
                           <p style={{ fontSize: "var(--portal-body-size, 12px)", lineHeight: "18px" }} className="text-slate-500 dark:text-slate-400 empty-state-text">No work anniversaries in the next 30 days.</p>
                         </div>
                       ) : (
-                        <div className="space-y-2.5 max-h-[260px] overflow-y-auto">
+                        <div className="space-y-2.5">
                           {filteredAnni.map((a: any, idx: number) => (
                             <div key={idx} className="dash-item flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200/60 dark:border-slate-800">
                               <div>
