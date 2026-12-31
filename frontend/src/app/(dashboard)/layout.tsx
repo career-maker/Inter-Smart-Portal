@@ -8,7 +8,7 @@ import { useAuthStore } from "@/store/auth";
 import { useThemeStore } from "@/store/theme";
 import {
   LogOut, Menu, X, ChevronRight, Home, ChevronDown, PanelLeftClose, PanelLeftOpen,
-  Search, Command, StickyNote, MessageSquare, Volume2, VolumeX, Palette,
+  Search, Command, StickyNote, MessageSquare, Volume2, VolumeX, Palette, Hand,
 } from "lucide-react";
 import { HelpCircle3D, LayoutDashboard3D, PenLine3D } from "@/components/ui/icons3d";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
@@ -33,6 +33,7 @@ import { useCustomization } from "@/context/CustomizationContext";
 import { RECENT_LAYOUT } from "@/services/customization";
 import { DarkBentoRail, DARK_BENTO_ICONS } from "@/components/layout/DarkBentoRail";
 import { ThemePickerDialog } from "@/components/layout/ThemePickerDialog";
+import { GestureControl } from "@/components/gesture/GestureControl";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
@@ -194,6 +195,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Search Modal & Flyout State
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [gestureOpen, setGestureOpen] = useState(false);
   const [flyoutState, setFlyoutState] = useState<{ groupId: string; top: number } | null>(null);
   const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
   const [pendingWfhCount, setPendingWfhCount] = useState(0);
@@ -1361,6 +1363,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <DropdownMenuItem onClick={() => setThemeOpen(true)} className="cursor-pointer text-slate-700">
                       <Palette className="mr-2 h-4 w-4" /> Change theme
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setGestureOpen(true)} className="hidden cursor-pointer text-slate-700 [@media(pointer:fine)]:flex">
+                      <Hand className="mr-2 h-4 w-4" /> Hand and eye control
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-slate-700">
                       <LogOut className="mr-2 h-4 w-4" /> Logout
                     </DropdownMenuItem>
@@ -1640,6 +1645,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       <ThemePickerDialog open={themeOpen} onClose={() => setThemeOpen(false)} />
+      {user && <GestureControl key={user.id} userId={user.id} open={gestureOpen} onClose={() => setGestureOpen(false)} onSearch={() => setSearchModalOpen(true)} />}
       {isPlanner && <><ChartFills /><PlannerWaterNudge /></>}
 
       {/* Floating Sticky Notes Widget (Available across all user roles) */}

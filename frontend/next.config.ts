@@ -70,8 +70,13 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.intersmart.in https://workplace.intersmart.in https://www.workplace.intersmart.in" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
         ],
+      },
+      {
+        // Hand and eye control: 26 MB of recognition files in a versioned folder, downloaded once.
+        source: "/vision/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
         source: "/games/:path*",

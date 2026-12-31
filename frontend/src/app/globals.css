@@ -5632,3 +5632,21 @@ html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 3
 .icon3d[data-bare] { scale: 1.6; }
 /* no shape behind a 3D icon; the ids only raise priority above the theme rules */
 :is(#x#x#x, *):has(> .icon3d:is([data-tile], [data-bare])) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* ─── Hand and eye control: pointer, camera panel, option list (same dark look in every theme) ─── */
+.gc-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; transform: translate(50vw, 50vh); transition: transform .09s linear; }
+.gc-cursor span { display: block; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; background: rgba(37, 99, 235, .35); box-shadow: 0 0 0 2px #1d4ed8, 0 2px 8px rgba(0, 0, 0, .4); }
+.gc-cursor[data-hit="1"] span { background: rgba(37, 99, 235, .85); }
+.gc-cursor[data-paused="1"] { opacity: .35; }
+.gc-panel { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147482000; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px; border-radius: 14px; background: #111827; color: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.gc-panel video { width: 96px; height: 72px; border-radius: 8px; object-fit: cover; transform: scaleX(-1); background: #000; }
+.gc-panel p { min-width: 130px; max-width: 260px; margin: 0; font-size: 13px; line-height: 1.35; font-weight: 500; color: #fff !important; }
+.gc-actions { display: flex; gap: 4px; }
+.gc-panel .gc-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #263045 !important; color: #fff !important; cursor: pointer; }
+.gc-panel .gc-btn:hover { background: #36425c !important; }
+.gc-panel .gc-btn svg { width: 18px; height: 18px; color: #fff; }
+.gc-panel .gc-btn:focus-visible, .gc-list button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+.gc-list { position: fixed; z-index: 2147482500; width: 262px; max-height: 322px; overflow-y: auto; padding: 6px; border-radius: 12px; background: #111827; box-shadow: 0 8px 28px rgba(0, 0, 0, .4); }
+.gc-list button { display: block; width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 8px; text-align: left; font-size: 14px; color: #fff !important; background: transparent !important; cursor: pointer; }
+.gc-list button[aria-selected="true"], .gc-list button:hover { background: #2563eb !important; }
+.gc-list button:disabled { opacity: .5; }
