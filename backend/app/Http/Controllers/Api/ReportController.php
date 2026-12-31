@@ -723,6 +723,14 @@ class ReportController extends Controller
                         }
                     }
 
+                    // Whole minutes between the late limit of the day (14:30 after a morning leave) and the arrival
+                    $lateMinutes = null;
+                    if ($dayStatus['is_late'] && $arrivedAt) {
+                        $morningOff = $leave && str_contains((string) $leave->duration_type, 'Half-Morning');
+                        $limit = Carbon::parse($dateStr . ' ' . ($morningOff ? '14:30' : substr($lateThresholdTimeStr, 0, 5)), 'Asia/Kolkata');
+                        $lateMinutes = max(0, (int) $limit->diffInMinutes($arrivedAt->copy()->startOfMinute(), false));
+                    }
+
                     // Early departure and, with an afternoon leave, less than 4 hours in the office
                     $departure = ['early' => false, 'short' => false];
                     $afternoonLeave = $leave && $leave->duration_type === 'Half-Afternoon';
@@ -749,6 +757,8 @@ class ReportController extends Controller
                         'status' => $dayStatus['status'],
                         'leave_type' => $dayStatus['leave_type'] ?? null,
                         'is_late' => $dayStatus['is_late'],
+                        'late_arrival' => $lateMinutes === null ? null : $arrivedAt->format('H:i'),
+                        'late_minutes' => $lateMinutes,
                         'unapproved' => $unapproved, // LOP because nothing was approved, not a leave somebody granted
                         'has_essl' => $hasEssl,
                         'essl_first_in' => $checkInTime,
@@ -807,6 +817,7 @@ class ReportController extends Controller
             return response()->json([
                 'status' => 'success',
                 'period' => ['start_date' => $startDate, 'end_date' => $endDate],
+                'late_limit' => substr($lateThresholdTimeStr, 0, 5),
                 'summary' => $summaryStats,
                 'data' => $report,
             ]);

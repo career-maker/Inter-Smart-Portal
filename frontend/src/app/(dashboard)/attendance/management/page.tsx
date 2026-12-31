@@ -6,7 +6,7 @@ import { dayGroup, dayLabel, dayNotes, type DayGroup, type DayRow } from "@/lib/
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Search, Calendar, AlertCircle, Loader2, Users, Plus, Download,
-  ChevronRight, ArrowUpRight, Filter, CalendarRange, X, FileSpreadsheet, FileText,
+  ChevronRight, ArrowUpRight, Filter, CalendarRange, X, Clock, FileSpreadsheet, FileText,
 } from "lucide-react";
 import { Calendar3D, CalendarDays3D, Clock3D, Users3D } from "@/components/ui/icons3d";
 import Link from "next/link";
@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
 import { DailyAttendanceReportModal } from "@/components/attendance/DailyAttendanceReportModal";
+import { LateComersReportModal } from "@/components/attendance/LateComersReportModal";
 import { BiometricPunchTimeline, punchTimelineText } from "@/components/attendance/BiometricPunchTimeline";
 import { WfhBadge } from "@/components/attendance/WfhBadge";
 import {
@@ -132,6 +133,7 @@ export default function AttendanceManagementPage() {
   const [isMonthlyReportOpen, setIsMonthlyReportOpen] = useState(false);
   const [isAllEmployeesReportOpen, setIsAllEmployeesReportOpen] = useState(false);
   const [isDailyReportOpen, setIsDailyReportOpen] = useState(false);
+  const [isLateReportOpen, setIsLateReportOpen] = useState(false);
   const [employeeViewTab, setEmployeeViewTab] = useState<"single" | "range">("single");
   const [rangeStartDate, setRangeStartDate] = useState<string>(() => {
     return format(startOfMonth(new Date()), "yyyy-MM-dd");
@@ -470,6 +472,10 @@ export default function AttendanceManagementPage() {
         description="View daily biometric punches, timeline records, and manage employee attendance"
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setIsLateReportOpen(true)} className="gap-2 cursor-pointer">
+              <Clock className="w-4 h-4" />
+              Late Comers Report
+            </Button>
             <Button variant="outline" onClick={() => setIsDailyReportOpen(true)} className="gap-2 cursor-pointer">
               <FileSpreadsheet className="w-4 h-4" />
               Daily Attendance Report
@@ -1344,6 +1350,7 @@ export default function AttendanceManagementPage() {
       )}
 
       {/* All Employees Attendance Report Modal */}
+      <LateComersReportModal isOpen={isLateReportOpen} onClose={() => setIsLateReportOpen(false)} />
       <DailyAttendanceReportModal isOpen={isDailyReportOpen} onClose={() => setIsDailyReportOpen(false)} employees={employees} />
       <AllEmployeesReportModal
         isOpen={isAllEmployeesReportOpen}

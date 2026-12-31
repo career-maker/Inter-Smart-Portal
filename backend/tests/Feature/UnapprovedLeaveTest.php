@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Attendance;
 use App\Models\EmployeeLeavePolicy;
 use App\Models\LeaveBalance;
+use App\Models\LeavePolicySetting;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
@@ -123,6 +124,18 @@ class UnapprovedLeaveTest extends TestCase
         $this->assertSame('On Leave (LOP)', $daily[$none->id]['rows'][0]['status']);
         $this->assertStringContainsString('(Half day LOP)', $daily[$half->id]['rows'][0]['status']);
         $this->assertEquals([0.5, 0.5], [$daily[$half->id]['totals']['present'], $daily[$half->id]['totals']['absent']]);
+    }
+
+    public function test_late_comers_carry_arrival_time_and_minutes_late(): void
+    {
+        LeavePolicySetting::current()->update(['late_threshold_time' => '09:30']);
+        $this->at(self::DAY . ' 18:00');
+        $got = fn (User $u) => [($d = $this->day($u))['is_late'], $d['late_arrival'], $d['late_minutes']];
+        $this->assertSame([true, '10:12', 42], $got($this->person('10:12:40')));
+        $this->assertSame([true, '09:30', 0], $got($this->person('09:30:20')));
+        $this->assertSame([false, null, null], $got($this->person('09:30:00')));
+        $this->assertSame([false, null, null], $got($this->person('11:20:00'))); // half day LOP, not late coming
+        $this->as($this->admin)->getJson('/api/reports/attendance-summary?start_date=' . self::DAY . '&end_date=' . self::DAY)->assertJsonPath('late_limit', '09:30');
     }
 
     public function test_community_lists_the_same_people_on_leave_and_wfh_as_the_hall(): void
