@@ -1,10 +1,18 @@
 # CHECKPOINT: read this first, then continue
 
-_Last updated: 2026-11-28 (section 0000 is the newest; then 000: handover and NEXT list; then 00; section 0 below is older). Update this file and commit it after every unit of work (see "Standing rules")._
+_Last updated: 2027-01-01 (section 0000-ZO is the newest; then 000: handover and NEXT list; then 00; section 0 below is older). Update this file and commit it after every unit of work (see "Standing rules")._
 
 You are continuing the **Internal Software Plan** for the Intersmart Employee Portal. The owner is a developer on Team QA; the manager's sheet is `SOURCE_Internal_software_plan.xlsx`. Work in small, tested, reversible slices. Never break the existing modules.
 
 **Read order for a new agent:** this file, then `PROGRESS.md` (history and gotchas), then `EXECUTION_PLAN.md` (rules and phase order), then `SOFTWARE_PLAN.md` (have vs build per role). `SERVER.md` has the live server layout.
+
+## 0000-ZO. 1 Jan 2027: Late comers report, Dark Bento theme, own theme for everyone, gesture control, phone bottom bar (ALL LIVE, last code commit 8a3f6da6)
+- **Late comers report** (Attendance, Super Admin): PDF or text for a day, week, month or custom range.
+- **Dark Bento theme** (`data-bento="dark"` + `data-darkbento="on"`, last block of `frontend/src/app/themes.css`) and a personal theme for every user (profile menu > Change theme, `users.ui_theme`). A Super Admin's choice is company-wide; people with their own choice keep it.
+- **Speed:** page-wide `:has()` rules made every small change restyle the whole page. Do not add new ones; use an attribute (`data-menu`, `data-home`) instead. Planner's remaining ones are in `public/css/planner-drawers.css`, loaded only with that theme.
+- **Hand and eye control** (website, phones and Windows app; off by default, each person turns it on): logic `src/lib/gestures.ts` (check: `node frontend/src/lib/gestures.check.mjs`), screen `src/components/gesture/GestureControl.tsx`, recognition `public/gesture-worker.js` with self-hosted MediaPipe 1.5.0 in `public/vision/1.5.0` (usage reporting to Google removed). Keep it on the CPU: the GPU froze the page 6 to 9 seconds at the start. The loader must be handed back (`self.ModuleFactory`) before each recogniser is created. `/vision/*` is cached for a year, so changed files need a new folder.
+- **Phone bottom bar** (`ChatWidget.tsx`): Apply Leave, Gestures, Help chat. Not on /chat, not for Super Admins.
+- **Open:** nobody has confirmed gestures on a real webcam or iPhone since the last fix; tune thresholds in `gestures.ts` from the owner's feedback. Windows app not tested with it. The Android app does not have it. `docs/image copy 62.png` (a visibility report) was an empty file; ask for it again if the problem remains.
 
 ## 0000-ZN. 28 Dec 2026: "Register" theme option, and the eSSL-style Daily Attendance Report
 - **Register theme** (Add-ons > Customization; option only, all platforms; the owner chose a combination of two mockups). `data-register="on"` on the recent layout + vercel skin, last block of `frontend/src/app/themes.css`: army blue menu and header (changed from green on 29 Dec 2026; menu, header and action colours follow the saved customization colours through the `--cz-*` variables set in `CustomizationContext`; a second theme, **Analytics Bento** (`analytics-bento`, `data-analytics` in `themes.css`), works the same way and adds four live cards to the Super Admin dashboard from `GET /dashboard/analytics`; leave and WFH approval tables show when each request was sent, in India time), folder tabs, ruled tables with line numbers, square people tiles (`data-hue` on `RoyalAvatar`), Figtree. A table with its own # column opts out of line numbers with the class `own-numbers`. The Super Admin dashboard shows `TodayRegister` instead of the four KPI cards in this theme.
