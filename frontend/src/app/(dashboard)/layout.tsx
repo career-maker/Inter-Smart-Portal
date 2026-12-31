@@ -1463,7 +1463,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <DesktopHomeGrid apps={dosApps} />
 
         {/* Page Content (Full width across wide displays, zero awkward side gaps) */}
-        <main key={pathname} className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-14 sm:pb-16 w-full max-w-full relative z-0 [isolation:isolate]">
+        <main key={pathname} className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-14 sm:pb-16 w-full max-w-full relative z-0 [isolation:isolate]" data-phone-dock={user?.role !== "Super Admin" && !pathname.startsWith("/chat") ? "" : undefined}>
           {isPlanner && <PlannerBanner pathname={pathname} />}
           {children}
         </main>

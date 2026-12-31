@@ -2999,6 +2999,12 @@ html[data-darkbento] .login-card button[type="submit"] { background: var(--db-ru
 html[data-darkbento] .m-shell > :is(header, nav) { background: #10141C !important; border-color: rgb(148 170 205 / 12%) !important; }
 
 /* ── Phone menu drawer ── */
+html[data-bento="dark"][data-ui-theme] button[aria-label="Toggle Portal AI Assistant"] { background: var(--bn-muted) !important; border: 1px solid var(--bn-line) !important; color: var(--bn-fg) !important; }
+html[data-bento="dark"][data-ui-theme] button[aria-label="Toggle Portal AI Assistant"] svg { color: var(--bn-fg) !important; }
+/* Phone menu on both dark Bento themes: dark panel, white logo, readable Logout */
+html[data-bento="dark"][data-ui-theme] #mobile-nav-drawer, html[data-bento="dark"][data-ui-theme] #mobile-nav-drawer > div:is(:first-child, :last-child) { background: var(--bn-card) !important; border-color: var(--bn-line) !important; }
+html[data-bento="dark"][data-ui-theme] #mobile-nav-drawer > div:first-child img { filter: brightness(0) invert(1) !important; }
+html[data-bento="dark"][data-ui-theme] #mobile-nav-drawer > div:last-child button { background: #C62839 !important; }
 html[data-darkbento][data-ui-theme] #mobile-nav-drawer, html[data-darkbento][data-ui-theme] #mobile-nav-drawer > div:is(:first-child, :last-child) { background: #10141C !important; border-color: rgb(148 170 205 / 12%) !important; }
 html[data-darkbento][data-ui-theme] #mobile-nav-drawer > div:nth-child(2) > :is(a, button), html[data-darkbento][data-ui-theme] #mobile-nav-drawer .drawer-subitem { min-height: 44px; background: #1A1D25 !important; border-radius: 10px !important; box-shadow: none; }
 html[data-darkbento][data-ui-theme] #mobile-nav-drawer > div:nth-child(2) :is(span, .drawer-category-title) { color: #C6CDDA !important; }

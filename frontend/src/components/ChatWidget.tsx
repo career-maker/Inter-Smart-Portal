@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   X, Send, AlertCircle, RotateCcw, Palmtree, BarChart3, Users, FolderOpen,
-  MessageCircleQuestion,
+  MessageCircleQuestion, CalendarPlus,
 } from "lucide-react";
 import { CheckCircle23D, Clock3D } from "@/components/ui/icons3d";
 
 const QUICK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = { Palmtree, BarChart3, Users, FolderOpen };
 import api from "@/services/api";
 import { Portal } from "@/components/ui/portal";
+import { useAuthStore } from "@/store/auth";
 
 interface Message {
   id: string;
@@ -109,6 +110,9 @@ function FormattedMessage({ text }: { text: string }) {
 
 export default function ChatWidget() {
   const pathname = usePathname();
+  // Phones: everyone who applies for leave gets the bar at the bottom instead of floating buttons. The chat page has its own message box there.
+  const role = useAuthStore((s) => s.user?.role);
+  const hasDock = !!role && role !== "Super Admin";
   const [isOpen, setIsOpen] = useState(false);
   const [isSidePopupOpen, setIsSidePopupOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -315,13 +319,23 @@ export default function ChatWidget() {
 
   return (
     <>
+      {hasDock && !isOpen && !isSidePopupOpen && !pathname?.startsWith("/chat") && (
+        <nav aria-label="Quick actions" className="phone-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+          <Link href="/leaves/apply" aria-current={pathname === "/leaves/apply" ? "page" : undefined}>
+            <CalendarPlus aria-hidden="true" /> Apply Leave
+          </Link>
+          <button type="button" data-chat-launcher="true" onClick={() => setIsOpen(true)}>
+            <MessageCircleQuestion aria-hidden="true" /> Help chat
+          </button>
+        </nav>
+      )}
       {/* Floating Action Launcher Button (Hidden when chat is open or any side popup is open) */}
       {!isOpen && !isSidePopupOpen && (
         <button
           data-chat-launcher="true"
           onClick={() => setIsOpen(true)}
           aria-label="Toggle Portal AI Assistant"
-          className="fixed bottom-11 right-3 md:bottom-6 md:right-6 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_-4px_rgba(0,0,0,0.12)] transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)]"
+          className={`${hasDock ? "hidden md:flex" : "flex"} fixed bottom-11 right-3 md:bottom-6 md:right-6 z-40 items-center justify-center w-12 h-12 rounded-full bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_-4px_rgba(0,0,0,0.12)] transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)]`}
           title="Portal AI Assistant"
         >
           <MessageCircleQuestion aria-hidden="true" className="w-5 h-5" strokeWidth={1.5} />

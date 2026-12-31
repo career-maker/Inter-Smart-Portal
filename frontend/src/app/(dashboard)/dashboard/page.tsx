@@ -6,7 +6,7 @@ import { CommonSpinner, DashboardPageLoader } from "@/components/ui/PageLoader";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import {
-  Clock, Palmtree, Building2, ChevronRight, MessageSquare, Plus, AlertCircle,
+  Clock, Palmtree, Building2, ChevronRight, MessageSquare, AlertCircle,
   ArrowRight, Activity, Trophy, TrendingUp, TrendingDown, Users, Calendar,
   ExternalLink,
 } from "lucide-react";
@@ -85,25 +85,6 @@ export default function DashboardPage() {
   const isDarkBento = customizationSettings?.ui_theme === "dark-bento";
   const plannerDay = usePlannerDay(isPlanner && user?.role !== "Super Admin", true);
   const [selectedTeamMemberForPunches, setSelectedTeamMemberForPunches] = useState<any | null>(null);
-
-  const leaveSummaryRef = useRef<HTMLDivElement>(null);
-  const [isLeaveSummaryVisible, setIsLeaveSummaryVisible] = useState(false);
-
-  useEffect(() => {
-    if (!data) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsLeaveSummaryVisible(entry.isIntersecting);
-      },
-      { threshold: 0.05 }
-    );
-    if (leaveSummaryRef.current) {
-      observer.observe(leaveSummaryRef.current);
-    }
-    return () => {
-      observer.disconnect();
-    };
-  }, [data]);
 
   useEffect(() => {
     const interval = setInterval(() => setTime(new Date()), 1000);
@@ -278,8 +259,6 @@ export default function DashboardPage() {
         user={user}
         time={time}
         greeting={greeting}
-        leaveSummaryRef={leaveSummaryRef}
-        isLeaveSummaryVisible={isLeaveSummaryVisible}
       />
     );
   }
@@ -1244,7 +1223,7 @@ Upcoming Celebration
         BOTTOM: FULL-WIDTH HORIZONTAL LEAVE SUMMARY
         ========================================
       */}
-      <div ref={leaveSummaryRef} className="premium-card wave-card p-6">
+      <div className="premium-card wave-card p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           
           {/* Left section: title and stats grid */}
@@ -1317,19 +1296,6 @@ Upcoming Celebration
           </div>
         </div>
       </div>
-      <div className="h-32 md:hidden" aria-hidden="true" />
-      {/* Sticky floating mobile Apply Leave button */}
-      {!isLeaveSummaryVisible && (
-        <div className="fixed bottom-11 left-3 right-[4.75rem] z-40 md:hidden animate-in fade-in slide-in-from-bottom-5 duration-300">
-          <Link
-            href="/leaves/apply"
-            className="w-full flex items-center justify-center gap-2 bg-[#00BDA1] hover:bg-[#00A58C] text-white font-semibold py-3.5 px-6 rounded-[9px] shadow-md active:scale-95 transition duration-150"
-          >
-            <Plus className="w-5 h-5" />
-            Apply Leave
-          </Link>
-        </div>
-      )}
     </div>
   );
 }
@@ -1419,7 +1385,7 @@ function PhotoAvatar({ src, name, className = "", textClass = "" }: { src?: stri
   );
 }
 
-function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLeaveSummaryVisible }: any) {
+function SuperAdminDashboard({ data, user, time, greeting }: any) {
   const { settings: customizationSettings } = useCustomization();
   const isChristmas = customizationSettings?.season_celebration === "christmas";
   const welcomeBannerMedia = isChristmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
