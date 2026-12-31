@@ -3826,16 +3826,7 @@ body.side-popup-open [aria-label="Open AI Assistant"],
 body.side-popup-open #chatbase-bubble-button,
 body.side-popup-open #chatbase-bubble-button-container,
 body.side-popup-open #chatbase-message-bubbles,
-body.side-popup-open iframe[src*="chatbase"],
-body:has([data-side-popup="true"]) [data-chat-launcher="true"],
-body:has([data-side-popup="true"]) [aria-label="Toggle Portal AI Assistant"],
-body:has([data-side-popup="true"]) [aria-label="Open AI Assistant"],
-body:has(#employee-id-drawer) [data-chat-launcher="true"],
-body:has(#employee-id-drawer) [aria-label="Toggle Portal AI Assistant"],
-body:has(#employee-id-drawer) [aria-label="Open AI Assistant"],
-body:has(.fixed.inset-y-0.right-0:not([data-chat-widget="true"])) [data-chat-launcher="true"],
-body:has(.fixed.inset-y-0.right-0:not([data-chat-widget="true"])) [aria-label="Toggle Portal AI Assistant"],
-body:has(.fixed.inset-y-0.right-0:not([data-chat-widget="true"])) [aria-label="Open AI Assistant"] {
+body.side-popup-open iframe[src*="chatbase"] {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -5429,8 +5420,9 @@ main :is(.grid, .flex) > * { min-width: 0; }
 /* Card headers (title block + "View All" / "Manage" link): the link stays on one line at the top right and the
    title takes the remaining width, so headers line up across cards when the side menu is expanded. */
 main .flex.justify-between:has(> div > .box-title, > .box-title) { align-items: flex-start; gap: 12px; }
-main .flex.justify-between:has(> div > .box-title, > .box-title) > div:has(> .box-title) { min-width: 0; }
-main .flex.justify-between:has(> div > .box-title, > .box-title) > :is(a, span, button):last-child { flex-shrink: 0; white-space: nowrap; line-height: 20px; }
+/* Written without "row has a title, then restyle what is in it": that made every change on the page restyle all of it. */
+main .flex.justify-between:not(div._) > div:has(> .box-title) { min-width: 0; }
+main .flex.justify-between > :is(div:has(> .box-title), .box-title) ~ :is(a, span, button):last-child { flex-shrink: 0; white-space: nowrap; line-height: 20px; }
 
 /* Task table: scrolling one-line update under the project name */
 @keyframes pm-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

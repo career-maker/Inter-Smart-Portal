@@ -209,6 +209,16 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
     const themeId = conf.ui_theme || "recent";
     root.setAttribute("data-ui-theme", RECENT_LAYOUT.includes(themeId) && themeId !== "modern" ? "recent" : themeId);
     root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : RECENT_LAYOUT.includes(themeId) && themeId !== "modern" ? "vercel" : "");
+    // Rules that are too slow to keep loaded for the other themes (see themes.css, "Planner: side popups").
+    const drawers = document.getElementById("planner-drawers-css");
+    if (themeId !== "planner") drawers?.remove();
+    else if (!drawers) {
+      const sheet = document.createElement("link");
+      sheet.id = "planner-drawers-css";
+      sheet.rel = "stylesheet";
+      sheet.href = "/css/planner-drawers.css";
+      document.head.appendChild(sheet);
+    }
     // Dark Bento stands on Bento Dark's dark-surface rules (data-bento) and restyles them through data-darkbento.
     if (themeId === "bento-dark" || themeId === "dark-bento") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
     if (themeId === "dark-bento") root.setAttribute("data-darkbento", "on"); else root.removeAttribute("data-darkbento");

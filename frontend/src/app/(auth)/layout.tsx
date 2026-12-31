@@ -4,7 +4,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full bg-[#181d24] text-white">
+    <div className="auth-shell min-h-screen w-full bg-[#181d24] text-white">
       <style>{`
         html, body {
           background-color: #181d24 !important;

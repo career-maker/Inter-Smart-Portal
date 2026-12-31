@@ -476,7 +476,7 @@ html[data-ui-theme="recent"] #sub-header-tabs-bar a:active { transform: scale(.9
 html[data-ui-theme="recent"] #sub-header-tabs-bar a[data-subtab="active"] { background-image: linear-gradient(var(--r-accent), var(--r-accent)) !important; color: #FFFFFF !important; }
 /* One logo only: the expanded sidebar shows it on desktop; collapsed rail and phones show it in the header */
 @media (min-width: 768px) {
-  html[data-ui-theme="recent"]:has(#recent-sidebar[data-collapsed="false"]) #portal-top-header a[href="/dashboard"]:has(> img) { display: none !important; }
+  html[data-ui-theme="recent"][data-menu="open"]:not(#_) #portal-top-header a[href="/dashboard"]:has(> img) { display: none !important; }
 }
 html[data-ui-theme="recent"] #sub-header-tabs-bar a span.py-2 { padding: 0; }
 html[data-ui-theme="recent"] #sub-header-tabs-bar a > span.absolute { display: none; }
@@ -1724,7 +1724,7 @@ html[data-ui-skin="vercel"][data-vault] {
 html[data-vault] { --mv-side: 0px; --mv-gap: 0px; }
 @media (min-width: 768px) {
   html[data-vault] { --mv-side: 64px; --mv-gap: 8px; }
-  html[data-vault]:has(#recent-sidebar[data-collapsed="false"]) { --mv-side: 256px; }
+  html[data-vault][data-menu="open"]:not(#_) { --mv-side: 256px; }
 }
 
 /* ── Shell: grey page, white inset panel ── */
@@ -2107,7 +2107,7 @@ html:is([data-register], [data-analytics], [data-planner])[data-ui-theme] #sub-h
 @media (min-width: 768px) {
   /* the empty logo slot before the search box still takes the 24px row gap */
   html:is([data-register], [data-analytics], [data-planner])[data-ui-theme] #portal-top-header > div { padding-inline: var(--g-edge) !important; }
-  html:is([data-register], [data-analytics], [data-planner])[data-ui-theme]:has(#recent-sidebar[data-collapsed="false"]) #portal-top-header > div { padding-inline: calc(var(--g-edge) - 24px) var(--g-edge) !important; }
+  html:is([data-register], [data-analytics], [data-planner])[data-ui-theme][data-menu="open"]:not(#_) #portal-top-header > div { padding-inline: calc(var(--g-edge) - 24px) var(--g-edge) !important; }
 }
 html:is([data-register], [data-analytics], [data-planner]) #recent-sidebar > div:first-child:has(> a[aria-label="Home"]) { padding-inline: 24px 7px; }
 html:is([data-register], [data-analytics], [data-planner]) #recent-sidebar > div:last-child:not(:has(> .recent-icon-btn)) { padding-inline: 24px 16px; }
@@ -2516,10 +2516,10 @@ html[data-planner] #recent-sidebar :is(.recent-nav-link, .recent-nav-group, .rec
 @media (min-width: 768px) {
   html[data-planner][data-ui-skin] #recent-sidebar { inset: 16px auto 16px 16px !important; border: 0 !important; border-radius: 26px; box-shadow: var(--dl-shadow); overflow: hidden; }
   html[data-planner][data-ui-skin] #recent-sidebar[data-collapsed="true"] { width: 68px; }
-  html[data-planner]:has(#recent-sidebar[data-collapsed="true"]) #dos-window { padding-left: 84px !important; }
-  html[data-planner]:has(#recent-sidebar[data-collapsed="true"]) #global-fixed-header-container { left: 84px !important; }
-  html[data-planner]:has(#recent-sidebar[data-collapsed="false"]) #dos-window { padding-left: 256px !important; }
-  html[data-planner]:has(#recent-sidebar[data-collapsed="false"]) #global-fixed-header-container { left: 256px !important; }
+  html[data-planner][data-menu="collapsed"]:not(#_) #dos-window { padding-left: 84px !important; }
+  html[data-planner][data-menu="collapsed"]:not(#_) #global-fixed-header-container { left: 84px !important; }
+  html[data-planner][data-menu="open"]:not(#_) #dos-window { padding-left: 256px !important; }
+  html[data-planner][data-menu="open"]:not(#_) #global-fixed-header-container { left: 256px !important; }
 }
 html[data-planner][data-ui-skin] #recent-sidebar .recent-icon-btn { width: 44px; height: 44px; border-radius: 16px; }
 html[data-planner][data-ui-skin] #recent-sidebar :is(.recent-icon-btn, .recent-nav-link)[data-active="true"] { box-shadow: none; }
@@ -2619,7 +2619,7 @@ html[data-planner][data-ui-skin] section[data-board-lane] { background: #E9ECF5 
 html[data-planner][data-ui-skin] article[data-board-card] { border-radius: 16px !important; box-shadow: var(--p-shadow) !important; }
 
 /* ── Updates strip ── */
-@media (min-width: 768px) { html[data-planner]:has(#recent-sidebar[data-collapsed="true"]) #dos-window > [class*="fixed bottom-0 right-0 z-30"] { left: 84px !important; } html[data-planner]:has(#recent-sidebar[data-collapsed="false"]) #dos-window > [class*="fixed bottom-0 right-0 z-30"] { left: 256px !important; } }
+@media (min-width: 768px) { html[data-planner][data-menu="collapsed"]:not(#_) #dos-window > [class*="fixed bottom-0 right-0 z-30"] { left: 84px !important; } html[data-planner][data-menu="open"]:not(#_) #dos-window > [class*="fixed bottom-0 right-0 z-30"] { left: 256px !important; } }
 html[data-planner] #dos-window > [class*="fixed bottom-0 right-0 z-30"] { --portal-primary-color: #0E1530; background-color: #0E1530 !important; border-top: 0; font-family: var(--k-font) !important; }
 html[data-planner] #dos-window > [class*="fixed bottom-0 right-0 z-30"] > div:first-child { background-color: #FFC53D !important; border-right: 0; box-shadow: none; }
 html[data-planner] #dos-window > [class*="fixed bottom-0 right-0 z-30"] > div:first-child span { color: #0E1530 !important; }
@@ -2643,7 +2643,7 @@ html[data-planner] .login-card form > div:has(> #remember, > [for="remember"]) {
 html[data-planner] .login-card .bg-amber-500 { background-color: var(--k-primary) !important; }
 html[data-planner] .login-card button[type="submit"] { border-radius: 14px; }
 html[data-planner][data-ui-theme]:not([data-ui-theme="classic"]) main .uiverse-select > .selected { background: #FFFFFF !important; border-radius: 14px !important; }
-html[data-planner] body:has(.login-card) :is(.text-slate-400, .text-slate-300, .text-slate-500):not(.login-card *) { color: #CFD5E6 !important; }
+html[data-planner] body .auth-shell :is(.text-slate-400, .text-slate-300, .text-slate-500):not(.login-card *) { color: #CFD5E6 !important; }
 
 /* ── Planner: water, cakes, award bars ── */
 @layer base {
@@ -2722,15 +2722,12 @@ html[data-planner] .portal-command-palette > div:last-child { background: #F7F8F
 .dl-book:is(:hover, :focus-visible) { transform: translateY(-14px); rotate: 0deg !important; } .dl-book:focus-visible { outline: 2px solid var(--dl-primary); outline-offset: 2px; }
 .dl-spine { writing-mode: vertical-rl; transform: rotate(180deg); }
 
-/* ── Planner: side popups float with a colour header, like the planner's block sheet ── */
+/* ── Planner: side popups float with a colour header, like the planner's block sheet ──
+ * The header rules are in public/css/planner-drawers.css, loaded only with this theme: "has a title, so restyle everything in it"
+ * makes the browser restyle the whole page on every change, in every theme that has the rule loaded. */
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] { inset-block: 0 !important; overflow: hidden auto; border: 0 !important; background: #FFFFFF; }
 @media (min-width: 640px) { html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] { inset-block: 12px !important; right: 12px !important; max-height: calc(100vh - 24px); border-radius: 28px; } }
 html[data-planner] .fixed.inset-0:has(> .fixed.inset-y-0.right-0[class*="slide-in-from-right"]) > .fixed.inset-0 { background: rgba(14, 21, 48, .42) !important; -webkit-backdrop-filter: blur(3px) !important; backdrop-filter: blur(3px) !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) { position: relative; flex-shrink: 0; overflow: hidden; padding: 24px !important; border: 0 !important; background: radial-gradient(circle 74px at calc(100% - 26px) 22px, rgba(255, 255, 255, .16) 99%, transparent), linear-gradient(150deg, color-mix(in srgb, var(--k-primary) 84%, #FFFFFF), color-mix(in srgb, var(--k-primary) 86%, #0E1530)) !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3, p, span, a, svg):not(.rounded-full *, .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child [class*="bg-white"] *, input, select) { color: var(--k-on-primary) !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) span[class*="bg-"] { background: rgba(255, 255, 255, .2) !important; border-color: transparent !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child) { display: inline-flex; min-width: 36px; height: 36px; align-items: center; justify-content: center; border: 0 !important; border-radius: 999px !important; background: rgba(255, 255, 255, .2) !important; color: var(--k-on-primary) !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child):hover { background: rgba(255, 255, 255, .32) !important; }
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:last-child:not(:first-child):has(> button, > a) { background: #FFFFFF !important; border-color: var(--dl-line) !important; }
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: var(--dl-line); border-radius: 12px !important; }
 @layer base {
@@ -2740,19 +2737,13 @@ html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] :is(in
 
 /* The portal's own colour rules are important inside the base layer, so these have to be there too. */
 @layer base {
-  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3, p, span, a, svg, div):not(div.rounded-full, .rounded-full *, input, select, .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child [class*="bg-white"] *) { color: var(--k-on-primary) !important; }
-  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child), html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) button:has(> svg:only-child) svg { color: var(--k-on-primary) !important; opacity: 1 !important; }
-  html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) :is(h2, h3) span[class*="bg-"] { font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif !important; font-size: 13px !important; line-height: 20px !important; border-color: transparent !important; }
   html[data-planner][data-ui-theme][data-ui-skin] main button.dl-book { border-radius: 6px 6px 0 0 !important; }
   html[data-planner][data-ui-theme][data-ui-skin] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] :is(span, svg) { color: #FFFFFF !important; }
 }
 html[data-planner] main button.dl-book { border-radius: 6px 6px 0 0 !important; }
 html[data-planner] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] { border-radius: 999px !important; }
 html[data-planner] main a[href="/project-management/tasks/my"][class*="bg-teal-50"] :is(span, svg) { color: #FFFFFF !important; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"] { top: 20px !important; right: 20px !important; z-index: 2; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 999px !important; background: rgba(255, 255, 255, .2) !important; opacity: 1; }
-html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"]:hover { background: rgba(255, 255, 255, .32) !important; }
 html[data-planner] .fixed.inset-y-0.right-0[class*="slide-in-from-right"][data-slot="dialog-content"]:not(.p-0) > [data-slot="dialog-header"]:first-child:has(h2) { margin: -24px -24px 20px !important; }
-@layer base { html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"], html[data-planner][data-ui-theme][data-ui-skin] .fixed.inset-y-0.right-0[class*="slide-in-from-right"] > div:first-child:has(h2, h3) ~ [data-slot="dialog-close"] svg { color: var(--k-on-primary) !important; } }
 
 /* ── Planner: department tiles, leave dial and the holiday calendar ── */
 .dl-pick { border: 1px solid transparent; border-radius: 16px; background: var(--dl-surface-2); }
@@ -2813,6 +2804,18 @@ table:has(> thead):not(.own-numbers, .essl-page table):is([role="dialog"] *, .fi
 html[data-bento="dark"] main [class~="text-[#0B1F4B]"] { color: var(--bn-fg); }
 html[data-bento="dark"] main [aria-label="Calendar view"] button[aria-pressed="false"] { color: var(--bn-fg) !important; background: oklch(1 0 0 / 8%) !important; }
 
+/* Bento Dark: light grey and white buttons are dark tiles here, so their text is light (globals.css paints it navy) */
+html[data-bento="dark"] :is(button, a):is([class*="bg-slate-100"], [class*="bg-slate-50"], [class*="bg-white"]):not([class*="text-white"]) { color: var(--bn-fg); }
+/* Found by drawing every class list in the code on a dark card (31 Dec 2026): pastel boxes that stayed light, and dark ink on dark tiles */
+html[data-bento="dark"][data-ui-theme] :is(.bg-purple-100, .bg-purple-200, .bg-violet-100, .bg-violet-200, .bg-indigo-100, .bg-indigo-200) { background-color: color-mix(in srgb, var(--bn-accent) 18%, transparent) !important; }
+html[data-bento="dark"] :is([class~="bg-[#ECFDF5]" i], [class~="bg-[#F0F9FF]" i], [class~="bg-[#F5F3FF]" i], [class~="bg-[#FFFBEB]" i], [class~="bg-[#F6FBF9]" i], [class~="bg-[#F8FAFD]" i], [class~="bg-[#F0F4F9]" i]) { background-color: var(--bn-muted) !important; }
+html[data-bento="dark"] :is([class~="text-[#1E1B4B]"], [class~="text-[#78350F]"], [class~="text-[#1F5C4E]"]) { color: var(--bn-fg) !important; }
+html[data-bento="dark"] [class~="text-[#B45309]/80"] { color: #F2B36B !important; }
+html[data-bento="dark"] [class~="text-[#7C3AED]"] { color: #B9A0FF !important; }
+html[data-bento="dark"] [class~="text-[#c92f52]"] { color: #FF7D95 !important; }
+html[data-bento="dark"] :is([class~="bg-amber-400"][class~="text-slate-900"], [class~="bg-[#a8d5a2]"], [class~="bg-[#fbfdfa]"]) { color: #14201A !important; }
+@layer base { html[data-bento="dark"] p { color: inherit; } }
+
 /* ══════════════════════════════════════════════════════════════════════════
  * Dark Bento theme (data-darkbento="on", on top of Bento Dark's dark-surface rules above).
  * Measured from the owner's reference picture (docs/image copy 60.png): Manrope, blue-black page under a planet, an icon rail
@@ -2832,14 +2835,14 @@ html[data-ui-skin="vercel"][data-bento="dark"][data-darkbento] {
   --db-glass: linear-gradient(160deg, rgb(36 46 62 / 88%), rgb(20 25 35 / 94%) 60%);
   --db-run: linear-gradient(90deg, #1B53D8, #14264A 34%, #11202C 64%, #15786B);
   --db-run-edge: linear-gradient(90deg, #4D8DFF, #6E9BC9 48%, #3FD3B8);
-  --db-side: 0px;
   --color-slate-50: #131821; --color-slate-100: #1B212C; --color-slate-200: #262E3B; --color-slate-300: #364052; --color-slate-400: #7F899B; --color-slate-500: #8D96A8; --color-slate-600: #A0A9BA; --color-slate-700: #BCC4D2; --color-slate-800: #D6DCE7; --color-slate-900: #E9EDF5; --color-slate-950: #F4F6FA;
   --color-gray-50: #131821; --color-gray-100: #1B212C; --color-gray-200: #262E3B; --color-gray-300: #364052; --color-gray-400: #7F899B; --color-gray-500: #8D96A8; --color-gray-600: #A0A9BA; --color-gray-700: #BCC4D2; --color-gray-800: #D6DCE7; --color-gray-900: #E9EDF5; --color-gray-950: #F4F6FA;
   --color-zinc-50: #131821; --color-zinc-100: #1B212C; --color-zinc-200: #262E3B; --color-zinc-300: #364052; --color-zinc-400: #7F899B; --color-zinc-500: #8D96A8; --color-zinc-600: #A0A9BA; --color-zinc-700: #BCC4D2; --color-zinc-800: #D6DCE7; --color-zinc-900: #E9EDF5; --color-zinc-950: #F4F6FA;
 }
+html[data-darkbento] { --db-side: 0px; }
 @media (min-width: 768px) {
   html[data-darkbento] { --db-side: 64px; }
-  html[data-darkbento]:has(#recent-sidebar[data-collapsed="false"]) { --db-side: 286px; }
+  html[data-darkbento][data-menu="open"]:not(#_) { --db-side: 286px; }
 }
 html[data-darkbento][data-bento] :is(.tabular-nums, .font-mono, kbd, time, code, .kpi-number, .kpi-value) { font-family: var(--k-font) !important; font-variant-numeric: tabular-nums; }
 
@@ -2851,6 +2854,7 @@ html[data-darkbento] #dos-window {
   background: #0E121A url("/images/dark-bento/sky.webp") no-repeat right top / max(1180px, calc(100vw - var(--db-side))) auto fixed;
 }
 html[data-darkbento] #global-fixed-header-container { left: var(--db-side); box-shadow: none; }
+html[data-darkbento] #dos-window > [class*="fixed bottom-0 right-0 z-30"] { left: var(--db-side) !important; }
 @media (min-width: 768px) and (max-width: 1179px) { html[data-darkbento] #dos-window { background-image: linear-gradient(rgb(14 18 26 / 62%), rgb(14 18 26 / 62%)), url("/images/dark-bento/sky.webp"); background-size: 100% 100%, 1180px auto; } }
 @media (max-width: 767px) { html[data-darkbento] #dos-window { background-attachment: scroll; background-image: linear-gradient(rgb(14 18 26 / 72%), rgb(14 18 26 / 72%)), url("/images/dark-bento/sky.webp"); background-size: 100% 100%, 860px auto; background-position: 0 0, 78% 40px; } }
 @media (min-width: 768px) {
@@ -2862,7 +2866,7 @@ html[data-darkbento] #global-fixed-header-container { left: var(--db-side); box-
 }
 
 /* Off the dashboard the planet is only a shadow, so page titles stay readable over it. */
-html[data-darkbento] #dos-window:not(:has(.db-home)) { background-image: linear-gradient(rgb(14 18 26 / 76%), rgb(14 18 26 / 76%)), url("/images/dark-bento/sky.webp"); background-size: 100% 100%, max(1180px, calc(100vw - var(--db-side))) auto; background-position: 0 0, right top; }
+html[data-darkbento] #dos-window:not([data-home="true"]) { background-image: linear-gradient(rgb(14 18 26 / 76%), rgb(14 18 26 / 76%)), url("/images/dark-bento/sky.webp"); background-size: 100% 100%, max(1180px, calc(100vw - var(--db-side))) auto; background-position: 0 0, right top; }
 
 /* ── Side menu: icon rail and tiled panel ── */
 html[data-darkbento][data-ui-skin] #recent-sidebar { width: var(--db-side); background: #0B0E13; border-right: 0; font-family: var(--k-font); }
@@ -2974,7 +2978,7 @@ html[data-darkbento] [data-slot="dialog-title"] { color: #F1F4FA !important; }
 html[data-ui-theme] .theme-chip.theme-chip.theme-chip { background: var(--chip) !important; }
 
 /* ── Sign-in page and the phone app's bars ── */
-html[data-darkbento] body:has(.login-card) :is(.text-slate-300, .text-slate-400) { color: #BCC4D2 !important; }
+html[data-darkbento] body .auth-shell :is(.text-slate-300, .text-slate-400) { color: #BCC4D2 !important; }
 html[data-darkbento] .login-card { background: linear-gradient(160deg, rgb(36 46 62 / 86%), rgb(18 23 32 / 92%) 60%) !important; border-color: rgb(148 170 205 / 22%) !important; }
 html[data-darkbento] .login-card button[type="submit"] { background: var(--db-run) padding-box, var(--db-run-edge) border-box !important; border: 1px solid transparent !important; border-radius: 999px !important; }
 html[data-darkbento] .m-shell > :is(header, nav) { background: #10141C !important; border-color: rgb(148 170 205 / 12%) !important; }

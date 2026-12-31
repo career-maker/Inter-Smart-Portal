@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
@@ -154,6 +154,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       setRecentCollapsed(saved === null ? !wideMenu : saved !== "0");
     } catch {}
   }, [wideMenu]);
+  // Themes size the page by the menu's state. They read it from <html>, because asking CSS "does the page contain an open menu"
+  // (:has) made every small change restyle the whole page.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (isRecent) root.setAttribute("data-menu", recentCollapsed ? "collapsed" : "open"); else root.removeAttribute("data-menu");
+    return () => root.removeAttribute("data-menu");
+  }, [isRecent, recentCollapsed]);
   const toggleRecentCollapsed = (next: boolean) => {
     setRecentCollapsed(next);
     try { localStorage.setItem("recent_sidebar_collapsed", next ? "1" : "0"); } catch {}
@@ -1203,7 +1210,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Main Wrapper */}
-      <div id="dos-window" className={`flex-1 flex flex-col min-w-0 min-h-screen transition duration-300 ease-in-out ${
+      <div id="dos-window" data-home={pathname === "/dashboard"} className={`flex-1 flex flex-col min-w-0 min-h-screen transition duration-300 ease-in-out ${
         isRecent ? (recentCollapsed ? 'md:pl-[64px]' : 'md:pl-[240px]') : !isDark ? 'md:pl-[84px]' : isSidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
       }`}>
         {/* ── FIXED TOP HEADER & SUB-TABS BAR (ALWAYS PINNED AT TOP ON SCROLL) ── */}
