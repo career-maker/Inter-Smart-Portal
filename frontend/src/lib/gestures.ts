@@ -14,12 +14,7 @@ export type Action =
   | { type: "command"; name: Command }
   | { type: "hold"; name: Command; progress: number };
 
-const ASPECT = 4 / 3;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const dist = (a: Point, b: Point) => Math.hypot((a.x - b.x) * ASPECT, a.y - b.y);
-const palm = (h: HandFrame) => dist(h.lm[0], h.lm[9]) || 0.001;
-const fingersOpen = (h: HandFrame) => [8, 12, 16, 20].every((tip) => dist(h.lm[tip], h.lm[0]) > dist(h.lm[tip - 2], h.lm[0]) * 1.12);
-
 /** Gestures that must be held still for a moment, so passing hand movements do nothing. */
 const HOLDS: Record<string, [Command, number]> = {
   Thumb_Up: ["top", 700],
@@ -37,6 +32,8 @@ export class GestureEngine {
   /** 0.6 (slow) to 1.6 (fast). */
   speed = 1;
   pointer: Point = { x: 0.5, y: 0.5 };
+  /** Camera picture width / height: 4:3 on a computer, 3:4 on a phone held upright. */
+  aspect = 4 / 3;
   private lastHandAt = -1e9;
   private lastHand: Point | null = null;
   private pinch: { kind: "index" | "middle"; at: Point; from: Point; last: Point; dragging: boolean } | null = null;
@@ -66,6 +63,10 @@ export class GestureEngine {
     return out;
   }
 
+  private dist(a: Point, b: Point) { return Math.hypot((a.x - b.x) * this.aspect, a.y - b.y); }
+  private palm(h: HandFrame) { return this.dist(h.lm[0], h.lm[9]) || 0.001; }
+  private fingersOpen(h: HandFrame) { return [8, 12, 16, 20].every((tip) => this.dist(h.lm[tip], h.lm[0]) > this.dist(h.lm[tip - 2], h.lm[0]) * 1.12); }
+
   /** A hand that leaves the picture never finishes a click. */
   private dropHand() {
     this.pinch = null; this.zoomFrom = 0; this.waitRelease = false; this.trail = []; this.lastHand = null;
@@ -82,7 +83,7 @@ export class GestureEngine {
 
   private hold(t: number, key: string, at: Point, out: Action[], rule?: [Command, number]) {
     const h = this.held;
-    if (h.key !== key || dist(h.at, at) > 0.09) { this.held = { key, since: t, seen: t, at, fired: false }; return; }
+    if (h.key !== key || this.dist(h.at, at) > 0.09) { this.held = { key, since: t, seen: t, at, fired: false }; return; }
     h.seen = t;
     if (h.fired || !rule) return;
     const progress = Math.min(1, (t - h.since) / rule[1]);
@@ -96,7 +97,7 @@ export class GestureEngine {
     const { t, hands } = f;
     // Stay with the same hand when a second one appears.
     const near = this.lastHand;
-    const h = near ? [...hands].sort((a, b) => dist(a.lm[9], near) - dist(b.lm[9], near))[0] : hands[0];
+    const h = near ? [...hands].sort((a, b) => this.dist(a.lm[9], near) - this.dist(b.lm[9], near))[0] : hands[0];
     const centre = h.lm[9];
     this.lastHand = centre;
     const palmShown = h.gesture === "Open_Palm" && h.score > 0.55;
@@ -108,13 +109,13 @@ export class GestureEngine {
 
     // The finger must reach forward: while pointing, the thumb rests on the curled middle finger, and that is no pinch.
     const pinching = (x: HandFrame, tip: number, was: boolean) =>
-      x.gesture !== "Closed_Fist" && dist(x.lm[tip], x.lm[0]) > dist(x.lm[tip - 3], x.lm[0]) * 1.1 && dist(x.lm[4], x.lm[tip]) / palm(x) < (was ? 0.37 : 0.27);
+      x.gesture !== "Closed_Fist" && this.dist(x.lm[tip], x.lm[0]) > this.dist(x.lm[tip - 3], x.lm[0]) * 1.1 && this.dist(x.lm[4], x.lm[tip]) / this.palm(x) < (was ? 0.37 : 0.27);
 
     // Two hands: pinch with both and pull apart or together.
     if (hands.length > 1) {
       const both = hands.slice(0, 2).every((x) => pinching(x, 8, this.zoomFrom > 0));
       if (both) {
-        const d = dist(hands[0].lm[8], hands[1].lm[8]);
+        const d = this.dist(hands[0].lm[8], hands[1].lm[8]);
         if (this.zoomFrom) out.push({ type: "zoom", factor: d / this.zoomFrom });
         this.zoomFrom = d; this.pinch = null; this.waitRelease = true;
         this.held.key = "";
@@ -136,7 +137,7 @@ export class GestureEngine {
       const p = this.pinch;
       if (p.kind === "index" ? index : middle) {
         if (p.kind === "index") {
-          if (!p.dragging && dist(p.from, centre) > 0.05) p.dragging = true;
+          if (!p.dragging && this.dist(p.from, centre) > 0.05) p.dragging = true;
           if (p.dragging) out.push({ type: "scroll", dx: (centre.x - p.last.x) * 2 * this.speed, dy: (p.last.y - centre.y) * 2.5 * this.speed });
         }
         p.last = centre;
@@ -153,11 +154,11 @@ export class GestureEngine {
       return;
     }
 
-    if (fingersOpen(h)) this.swipeStep(t, centre, out); else this.trail = [];
+    if (this.fingersOpen(h)) this.swipeStep(t, centre, out); else this.trail = [];
 
     const rule = h.score > 0.55 ? HOLDS[h.gesture] : undefined;
     this.hold(t, rule ? h.gesture : "", centre, out, rule);
-    if (!rule && !fingersOpen(h)) {
+    if (!rule && !this.fingersOpen(h)) {
       // The knuckle, not the fingertip: it stays put while the fingers close for a click.
       const k = h.lm[5];
       const w = 0.62 / this.speed, v = 0.5 / this.speed;
@@ -170,7 +171,7 @@ export class GestureEngine {
     this.trail.push({ t, p });
     if (t - this.swipe.t < 500) { this.trail = [{ t, p }]; return; }
     const a = this.trail[0].p;
-    const dx = -(p.x - a.x) * ASPECT, dy = p.y - a.y; // mirrored: the user's right is +
+    const dx = -(p.x - a.x) * this.aspect, dy = p.y - a.y; // mirrored: the user's right is +
     const axis = Math.abs(dx) > Math.abs(dy) * 1.6 ? "x" : Math.abs(dy) > Math.abs(dx) * 1.6 ? "y" : "";
     if (!axis || Math.abs(axis === "x" ? dx : dy) < 0.22) return;
     const sign = Math.sign(axis === "x" ? dx : dy);

@@ -49,6 +49,12 @@ e = new GestureEngine();
 a = run(e, [...rep(4, H(hand(0.5, 0.5, { pinch: "index" }))), ...rep(10, {}), H(hand(0.5, 0.5))]);
 assert.deepEqual(names(a), []);
 
+// a phone held upright gives a 3:4 picture; the same gestures work
+e = new GestureEngine(); e.aspect = 3 / 4;
+a = run(e, [...rep(20, H(hand(0.3, 0.52))), ...rep(4, H(hand(0.3, 0.52, { pinch: "index" }))), H(hand(0.3, 0.52))]);
+assert.ok(e.pointer.x > 0.7);
+assert.deepEqual(names(a), ["click"]);
+
 // both hands pinched, moving apart = zoom in, and letting go does not click
 e = new GestureEngine();
 a = run(e, [...rep(6, (i) => H(hand(0.4 - i * 0.03, 0.5, { pinch: "index" }), hand(0.6 + i * 0.03, 0.5, { pinch: "index" }))), H(hand(0.25, 0.5)), H(hand(0.25, 0.5))]);

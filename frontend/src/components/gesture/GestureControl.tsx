@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Switch } from "@/components/ui/switch";
 import { GestureEngine, type Action, type Command, type FaceFrame, type HandFrame } from "@/lib/gestures";
 
-/** Hand and head control through the webcam. Pictures are read inside the browser and never saved or sent. */
+/** Hand and head control through the webcam or the phone's front camera. Pictures are read inside the browser and never saved or sent. */
 
 const FRAME_MS = 50;
 
@@ -47,7 +47,7 @@ const SAY: Record<Command, string> = {
 const cameraError = (e: unknown) => {
   const name = e instanceof DOMException ? e.name : "";
   if (name === "NotAllowedError") return "The camera is blocked. Allow it in the browser's address bar, then start again.";
-  if (name === "NotFoundError") return "No camera was found on this computer.";
+  if (name === "NotFoundError") return "No camera was found on this device.";
   if (name === "NotReadableError") return "Another program is using the camera, for example a video meeting. Close it, then start again.";
   return "Hand and eye control could not start. Check your connection, then try again.";
 };
@@ -212,6 +212,9 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       setWanted(false);
       try { sessionStorage.removeItem("gesture_control_on"); } catch {}
     };
+    // Nobody touches a phone used this way, so it would lock itself. Not every browser can stop that.
+    let awake: WakeLockSentinel | undefined;
+    const stayAwake = () => navigator.wakeLock?.request("screen").then((w) => { if (live) awake = w; else w.release(); }).catch(() => {});
     const closeCamera = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
     const openCamera = async () => {
       const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
@@ -221,6 +224,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       s.getVideoTracks()[0].onended = () => fail(new DOMException("", "NotReadableError"));
       el.srcObject = s;
       await el.play();
+      stayAwake();
     };
 
     // One picture at a time: the next is taken when the worker has read the last one.
@@ -245,6 +249,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       if (data.ready) setStatus("on");
       else {
         const found = data.hands || [], face = data.face;
+        if (el.videoHeight) eng.aspect = el.videoWidth / el.videoHeight;
         for (const a of eng.step({ t: sentAt, hands: found, face })) actRef.current(a);
         const text = found.length ? "Hand seen" : face ? (eng.centring ? "Look at the middle of the screen" : "Face seen") : hands ? "Show your hand" : "Face not seen";
         if (text !== label) { label = text; setSeen(text); }
@@ -280,6 +285,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       document.removeEventListener("visibilitychange", onVisible);
       closeCamera();
       worker?.terminate();
+      awake?.release().catch(() => {});
       engine.current = null;
       setStatus((s) => (s === "error" ? s : "off"));
     };
@@ -315,10 +321,10 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
         <DialogContent className="max-w-none gap-0 sm:max-w-[min(720px,94vw)]">
           <DialogHeader>
             <DialogTitle>Hand and eye control</DialogTitle>
-            <DialogDescription>Use the portal with your webcam instead of the mouse</DialogDescription>
+            <DialogDescription>Use the portal through your camera, without touching it</DialogDescription>
           </DialogHeader>
           <div className="min-h-0 space-y-4 overflow-y-auto p-1">
-            <p className="text-sm text-slate-700">The camera picture is read on this computer only. It is never recorded, saved or sent anywhere. The camera switches off when you leave this tab.</p>
+            <p className="text-sm text-slate-700">The camera picture is read on this device only. It is never recorded, saved or sent anywhere. The camera switches off when you leave this tab.</p>
             {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               {row("Hand gestures", "Point, pinch, swipe and signs", "hands")}
@@ -334,14 +340,14 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
             </button>
             {hands && guide("Hand gestures", HAND_GUIDE)}
             {eyes && guide("Head and eyes", EYE_GUIDE)}
-            <p className="text-xs text-slate-600">Typing, choosing files and picking dates in the calendar still need the keyboard or mouse. Sit facing the light, about an arm&apos;s length from the camera.</p>
+            <p className="text-xs text-slate-600">Typing, choosing files and picking dates in the calendar still need your hands on the device. Face the light, about an arm&apos;s length from the camera. On a phone, stand it upright against something; it uses more battery, and the first start downloads about 26 MB, so use Wi-Fi.</p>
           </div>
         </DialogContent>
       </Dialog>
 
       {(running || status === "error") && createPortal(
         <div className="gc-root">
-          {running && <style>{`main{zoom:${zoom.toFixed(3)};padding-bottom:120px!important}`}</style>}
+          {running && <style>{`main{zoom:${zoom.toFixed(3)}}main,main[data-phone-dock]{padding-bottom:120px!important}@media(max-width:767px){main,main[data-phone-dock]{padding-bottom:210px!important}}`}</style>}
           {running && <div ref={cursor} className="gc-cursor" data-paused={paused || status !== "on" ? "1" : ""} aria-hidden="true"><span /></div>}
           <section className="gc-panel" aria-label="Hand and eye control">
             {running && <video ref={video} muted playsInline aria-hidden="true" />}

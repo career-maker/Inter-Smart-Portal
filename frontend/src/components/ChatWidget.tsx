@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   X, Send, AlertCircle, RotateCcw, Palmtree, BarChart3, Users, FolderOpen,
-  MessageCircleQuestion, CalendarPlus,
+  MessageCircleQuestion, CalendarPlus, Hand,
 } from "lucide-react";
 import { CheckCircle23D, Clock3D } from "@/components/ui/icons3d";
 
@@ -108,7 +108,7 @@ function FormattedMessage({ text }: { text: string }) {
   );
 }
 
-export default function ChatWidget() {
+export default function ChatWidget({ onGestures }: { onGestures: () => void }) {
   const pathname = usePathname();
   // Phones: everyone who applies for leave gets the bar at the bottom instead of floating buttons. The chat page has its own message box there.
   const role = useAuthStore((s) => s.user?.role);
@@ -320,10 +320,13 @@ export default function ChatWidget() {
   return (
     <>
       {hasDock && !isOpen && !isSidePopupOpen && !pathname?.startsWith("/chat") && (
-        <nav aria-label="Quick actions" className="phone-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        <nav aria-label="Quick actions" className="phone-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
           <Link href="/leaves/apply" aria-current={pathname === "/leaves/apply" ? "page" : undefined}>
             <CalendarPlus aria-hidden="true" /> Apply Leave
           </Link>
+          <button type="button" onClick={onGestures}>
+            <Hand aria-hidden="true" /> Gestures
+          </button>
           <button type="button" data-chat-launcher="true" onClick={() => setIsOpen(true)}>
             <MessageCircleQuestion aria-hidden="true" /> Help chat
           </button>

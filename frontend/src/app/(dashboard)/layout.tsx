@@ -1363,7 +1363,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <DropdownMenuItem onClick={() => setThemeOpen(true)} className="cursor-pointer text-slate-700">
                       <Palette className="mr-2 h-4 w-4" /> Change theme
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setGestureOpen(true)} className="hidden cursor-pointer text-slate-700 [@media(pointer:fine)]:flex">
+                    <DropdownMenuItem onClick={() => setGestureOpen(true)} className="cursor-pointer text-slate-700">
                       <Hand className="mr-2 h-4 w-4" /> Hand and eye control
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-slate-700">
@@ -1652,7 +1652,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <StickyNotesWidget />
 
       {/* Floating AI Portal Assistant Chat Widget */}
-      <ChatWidget />
+      <ChatWidget onGestures={() => setGestureOpen(true)} />
 
       {/* Mobile/Tablet: Add to Home Screen bottom sheet matching native iOS/Android style */}
       <AddToHomeScreenModal />

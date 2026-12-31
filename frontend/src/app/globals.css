@@ -5651,7 +5651,7 @@ html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 3
 .gc-list button[aria-selected="true"], .gc-list button:hover { background: #2563eb !important; }
 .gc-list button:disabled { opacity: .5; }
 
-/* ─── Phone bottom bar: Apply Leave and Help chat (ChatWidget.tsx). The updates strip sits right above it. ─── */
+/* ─── Phone bottom bar: Apply Leave, Gestures and Help chat (ChatWidget.tsx). The updates strip sits right above it. ─── */
 .phone-dock :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 60px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .phone-dock svg { width: 22px; height: 22px; stroke-width: 1.75; }
 .phone-dock :is(a, button):active { opacity: .6; }
@@ -5663,4 +5663,11 @@ html[data-bento="dark"] .phone-dock a[aria-current="page"] { color: var(--bn-acc
 @media (max-width: 767px) {
   main[data-phone-dock] { padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
   main[data-phone-dock] ~ * [class*="fixed bottom-0 right-0 z-30"], main[data-phone-dock] ~ [class*="fixed bottom-0 right-0 z-30"] { bottom: calc(60px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 767px) {
+  /* above the bottom bar and the updates strip */
+  .gc-panel { bottom: calc(104px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  .gc-panel video { width: 54px; height: 72px; }
+  .gc-panel p { min-width: 0; flex: 1; }
+  .gc-panel .gc-btn { width: 44px; height: 44px; }
 }
