@@ -5638,8 +5638,9 @@ html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 3
 .gc-cursor span { display: block; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; background: rgba(37, 99, 235, .35); box-shadow: 0 0 0 2px #1d4ed8, 0 2px 8px rgba(0, 0, 0, .4); }
 .gc-cursor[data-hit="1"] span { background: rgba(37, 99, 235, .85); }
 .gc-cursor[data-paused="1"] { opacity: .35; }
-.gc-panel { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147482000; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px; border-radius: 14px; background: #111827; color: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
-.gc-panel video { width: 96px; height: 72px; border-radius: 8px; object-fit: cover; transform: scaleX(-1); background: #000; }
+.gc-panel { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147482000; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 14px; background: #111827; color: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+/* The picture is never shown. Not display: none, because Safari then stops giving pictures to read. */
+.gc-panel video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .gc-panel p { min-width: 130px; max-width: 260px; margin: 0; font-size: 13px; line-height: 1.35; font-weight: 500; color: #fff !important; }
 .gc-actions { display: flex; gap: 4px; }
 .gc-panel .gc-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #263045 !important; color: #fff !important; cursor: pointer; }
@@ -5667,7 +5668,6 @@ html[data-bento="dark"] .phone-dock a[aria-current="page"] { color: var(--bn-acc
 @media (max-width: 767px) {
   /* above the bottom bar and the updates strip */
   .gc-panel { bottom: calc(104px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
-  .gc-panel video { width: 54px; height: 72px; }
   .gc-panel p { min-width: 0; flex: 1; }
   .gc-panel .gc-btn { width: 44px; height: 44px; }
 }

@@ -49,7 +49,7 @@ const cameraError = (e: unknown) => {
   if (name === "NotAllowedError") return "The camera is blocked. Allow it in the browser's address bar, then start again.";
   if (name === "NotFoundError") return "No camera was found on this device.";
   if (name === "NotReadableError") return "Another program is using the camera, for example a video meeting. Close it, then start again.";
-  return "Hand and eye control could not start. Check your connection, then try again.";
+  return "Hand and eye control could not start. Refresh the page, then try again.";
 };
 
 const at = (x: number, y: number) => document.elementFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1));
