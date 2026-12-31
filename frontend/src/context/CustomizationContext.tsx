@@ -1,14 +1,17 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import {
   CustomizationSettings,
   DEFAULT_CUSTOMIZATION_SETTINGS,
   customizationApi,
   resolveCustomizationAssetUrl,
   normalizeCustomizationSettings,
+  withPersonalTheme,
+  RECENT_LAYOUT,
 } from "@/services/customization";
 import { readableOn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth";
 
 interface CustomizationContextValue {
   settings: CustomizationSettings;
@@ -71,6 +74,9 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
   const [activeSettings, setActiveSettings] = useState<CustomizationSettings>(settings);
   const [loading, setLoading] = useState(true);
+  // A person's own theme covers the company's on their login only. A Super Admin always sees the company theme, which is what they change.
+  const personalTheme = useAuthStore((s) => (s.isAuthenticated && s.user?.role !== "Super Admin" ? s.user?.ui_theme : null));
+  const shownSettings = useMemo(() => withPersonalTheme(activeSettings, personalTheme), [activeSettings, personalTheme]);
 
   // Apply CSS Variables & Fonts to document root
   const applyStyles = useCallback((savedConf: CustomizationSettings) => {
@@ -201,9 +207,18 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
     // "jira" reuses the recent layout (data-ui-theme="recent") and restyles it through data-ui-skin.
     const themeId = conf.ui_theme || "recent";
-    root.setAttribute("data-ui-theme", themeId === "jira" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" || themeId === "planner" ? "recent" : themeId);
-    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : themeId === "recent" || themeId === "bento-dark" || themeId === "desktop-os" || themeId === "media-vault" || themeId === "register" || themeId === "analytics-bento" || themeId === "planner" ? "vercel" : "");
-    if (themeId === "bento-dark") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
+    root.setAttribute("data-ui-theme", RECENT_LAYOUT.includes(themeId) && themeId !== "modern" ? "recent" : themeId);
+    root.setAttribute("data-ui-skin", themeId === "jira" ? "jira" : RECENT_LAYOUT.includes(themeId) && themeId !== "modern" ? "vercel" : "");
+    // Dark Bento stands on Bento Dark's dark-surface rules (data-bento) and restyles them through data-darkbento.
+    if (themeId === "bento-dark" || themeId === "dark-bento") root.setAttribute("data-bento", "dark"); else root.removeAttribute("data-bento");
+    if (themeId === "dark-bento") root.setAttribute("data-darkbento", "on"); else root.removeAttribute("data-darkbento");
+    if (themeId === "dark-bento" && !document.getElementById("google-font-manrope")) {
+      const manrope = document.createElement("link");
+      manrope.id = "google-font-manrope";
+      manrope.rel = "stylesheet";
+      manrope.href = "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap";
+      document.head.appendChild(manrope);
+    }
     if (themeId === "desktop-os") root.setAttribute("data-desktop", "os"); else { root.removeAttribute("data-desktop"); root.removeAttribute("data-dos-wp"); }
     if (themeId === "media-vault") root.setAttribute("data-vault", "on"); else root.removeAttribute("data-vault");
     if (themeId === "register") root.setAttribute("data-register", "on"); else root.removeAttribute("data-register");
@@ -316,7 +331,6 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
           const normalized = normalizeCustomizationSettings(serverSettings);
           setSettings(normalized);
           setActiveSettings(normalized);
-          applyStyles(normalized);
           try {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
           } catch (e) {}
@@ -336,8 +350,8 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
 
   // Initial style apply from initial state
   useEffect(() => {
-    applyStyles(activeSettings);
-  }, [activeSettings, applyStyles]);
+    applyStyles(shownSettings);
+  }, [shownSettings, applyStyles]);
 
   // Update settings via API and persist
   const updateSettings = async (newSettings: Partial<CustomizationSettings>) => {
@@ -382,7 +396,7 @@ export function CustomizationProvider({ children }: { children: React.ReactNode 
   return (
     <CustomizationContext.Provider
       value={{
-        settings: activeSettings,
+        settings: shownSettings,
         loading,
         updateSettings,
         resetSettings,

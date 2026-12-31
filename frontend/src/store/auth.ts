@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import type { UiTheme } from '@/services/customization';
 import { apiCache } from '@/services/cache';
 import { setAuthCookie, clearAuthCookie } from '@/lib/authCookies';
 
@@ -25,6 +26,8 @@ export interface User {
   /** Sees the data of one or more teams, without approving or managing. */
   is_secondary_lead?: boolean;
   ui_sounds_off?: boolean;
+  /** The person's own theme; empty follows the company theme. */
+  ui_theme?: UiTheme | null;
 }
 
 interface AuthState {

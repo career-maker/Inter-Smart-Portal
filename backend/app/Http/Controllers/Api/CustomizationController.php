@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schema;
 
 class CustomizationController extends Controller
 {
+    /** Every selectable theme; people may also pick one for themselves (AuthController::updatePreferences). */
+    public const THEMES = 'recent,jira,bento-dark,dark-bento,desktop-os,media-vault,register,analytics-bento,planner,classic,glass,neumorphism,brutalism,clay,minimal,modern';
+
     /**
      * Get the current portal customization settings.
      */
@@ -100,7 +103,7 @@ class CustomizationController extends Controller
             'light_bg_color'            => 'nullable|string|max:50',
             'card_bg_color'             => 'nullable|string|max:50',
             'border_color'              => 'nullable|string|max:50',
-            'ui_theme'                  => 'nullable|string|in:recent,jira,bento-dark,desktop-os,media-vault,register,analytics-bento,planner,classic,glass,neumorphism,brutalism,clay,minimal,modern',
+            'ui_theme'                  => 'nullable|string|in:' . self::THEMES,
             'season_celebration'        => 'nullable|string|in:none,christmas',
             'card_elevation'            => 'nullable|string|in:flat,subtle,floating,glassmorphic',
             'button_style'              => 'nullable|string|in:rounded,pill,sharp',

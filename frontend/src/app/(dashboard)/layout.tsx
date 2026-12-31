@@ -8,7 +8,7 @@ import { useAuthStore } from "@/store/auth";
 import { useThemeStore } from "@/store/theme";
 import {
   LogOut, Menu, X, ChevronRight, Home, ChevronDown, PanelLeftClose, PanelLeftOpen,
-  Search, Command, StickyNote, MessageSquare, Volume2, VolumeX,
+  Search, Command, StickyNote, MessageSquare, Volume2, VolumeX, Palette,
 } from "lucide-react";
 import { HelpCircle3D, LayoutDashboard3D, PenLine3D } from "@/components/ui/icons3d";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
@@ -30,6 +30,9 @@ import { useStickyNotesStore } from "@/store/stickyNotesStore";
 import { useChatPushNotifications } from "@/hooks/useChatPushNotifications";
 import ChatWidget from "@/components/ChatWidget";
 import { useCustomization } from "@/context/CustomizationContext";
+import { RECENT_LAYOUT } from "@/services/customization";
+import { DarkBentoRail, DARK_BENTO_ICONS } from "@/components/layout/DarkBentoRail";
+import { ThemePickerDialog } from "@/components/layout/ThemePickerDialog";
 import { AddToHomeScreenModal } from "@/components/layout/AddToHomeScreenModal";
 import { DesktopPushConsent } from "@/components/layout/DesktopPushConsent";
 import { SideChatsContainer } from "@/components/chat/SideChatsContainer";
@@ -120,10 +123,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { unreadChatCount, latestConversationId } = useChatPushNotifications();
   const isDark = useThemeStore((state) => state.isDark);
   // "Recent" theme swaps the icon rail for a wide text sidebar (recent.design style)
-  const isRecent = !isDark && ["recent", "jira", "modern", "bento-dark", "desktop-os", "media-vault", "register", "analytics-bento", "planner"].includes(customizationSettings?.ui_theme || "recent");
+  const isRecent = !isDark && RECENT_LAYOUT.includes(customizationSettings?.ui_theme || "recent");
+  const isDarkBento = !isDark && customizationSettings?.ui_theme === "dark-bento";
   const isVault = !isDark && customizationSettings?.ui_theme === "media-vault";
   // icon on every entry, menu open until the person collapses it
-  const wideMenu = isVault || (!isDark && ["register", "analytics-bento"].includes(customizationSettings?.ui_theme || ""));
+  const wideMenu = isVault || (!isDark && ["register", "analytics-bento", "dark-bento"].includes(customizationSettings?.ui_theme || ""));
   const isPlanner = !isDark && customizationSettings?.ui_theme === "planner";
   const router = useRouter();
   const pathname = usePathname();
@@ -137,6 +141,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const [isHydrated, setIsHydrated] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   // Recent theme sidebar: collapsed rail by default (choice remembered per browser) and which dropdown groups are open
@@ -568,8 +573,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             recentCollapsed ? "w-[64px]" : "w-[240px]"
           }`}
         >
+          {isDarkBento && !recentCollapsed && <DarkBentoRail pathname={pathname} onTheme={() => setThemeOpen(true)} onLogout={handleLogout} />}
           <div className={`flex items-center h-16 shrink-0 ${recentCollapsed ? "justify-center px-0" : "justify-between pl-5 pr-3"}`}>
-            {!recentCollapsed && (
+            {!recentCollapsed && isDarkBento && (
+              <Link href="/profile" className="db-person">
+                <RoyalAvatar src={user?.profile_photo_path} name={`${user?.first_name} ${user?.last_name}`} userId={user?.id} className="w-9 h-9 rounded-[10px] shrink-0" />
+                <span><b>{user?.first_name} {user?.last_name}</b><small>{(user as { employee_code?: string } | null)?.employee_code ? `ID: ${(user as { employee_code?: string }).employee_code}` : user?.role}</small></span>
+              </Link>
+            )}
+            {!recentCollapsed && !isDarkBento && (
               <Link href="/dashboard" aria-label="Home" className="flex items-center min-w-0">
                 <img
                   src={customizationSettings?.logo_url || "/logo.png"}
@@ -595,8 +607,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               aria-label="Primary navigation"
               className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col items-center gap-1 pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {STANDALONE.map(({ href, label, icon: Icon }) => {
+              {STANDALONE.map(({ href, label, icon }) => {
                 const active = pathname === href;
+                const Icon = (isDarkBento && DARK_BENTO_ICONS[href]) || icon;
                 return (
                   <Link
                     key={href}
@@ -614,7 +627,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               })}
               {navGroups.map((group) => {
                 if (!groupHasVisibleItems(group, userRole, userPermissions)) return null;
-                const GroupIcon = group.icon;
+                const GroupIcon = (isDarkBento && DARK_BENTO_ICONS[group.id]) || group.icon;
                 const groupActive = pathBelongsToGroup(group, pathname, currentTab);
                 return (
                   <button
@@ -645,9 +658,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   Quick launch
                 </button>
               )}
+              {isDarkBento && <p className="db-nav-label">Menu</p>}
               <section className="flex flex-col items-start gap-1 mb-3">
-                {STANDALONE.map(({ href, label, icon: NavIcon }) => {
+                {STANDALONE.map(({ href, label, icon }) => {
                   const active = pathname === href;
+                  const NavIcon = (isDarkBento && DARK_BENTO_ICONS[href]) || icon;
                   return (
                     <Link
                       key={href}
@@ -672,6 +687,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 const groupActive = pathBelongsToGroup(group, pathname, currentTab);
                 const isOpen = recentOpenGroups.includes(group.id);
                 const listId = `recent-nav-${group.id}`;
+                const GroupIcon = (isDarkBento && DARK_BENTO_ICONS[group.id]) || group.icon;
                 const countFor = (href: string) =>
                   href === "/leaves/approvals"
                     ? pendingLeavesCount
@@ -689,7 +705,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       data-active={groupActive ? "true" : "false"}
                       className="recent-nav-group"
                     >
-                      <group.icon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />
+                      <GroupIcon aria-hidden="true" className="recent-nav-icon w-[18px] h-[18px] shrink-0" />
                       <span className="truncate">{group.label}</span>
                       {!isOpen && groupCount > 0 && <span className="recent-nav-count">{groupCount}</span>}
                       <ChevronDown
@@ -1335,6 +1351,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer text-slate-700">
                       My profile
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setThemeOpen(true)} className="cursor-pointer text-slate-700">
+                      <Palette className="mr-2 h-4 w-4" /> Change theme
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-slate-700">
                       <LogOut className="mr-2 h-4 w-4" /> Logout
                     </DropdownMenuItem>
@@ -1613,6 +1632,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       )}
 
+      <ThemePickerDialog open={themeOpen} onClose={() => setThemeOpen(false)} />
       {isPlanner && <><ChartFills /><PlannerWaterNudge /></>}
 
       {/* Floating Sticky Notes Widget (Available across all user roles) */}

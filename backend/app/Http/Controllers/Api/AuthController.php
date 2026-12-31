@@ -99,6 +99,7 @@ class AuthController extends Controller
                 'is_secondary_lead' => (bool) $user->secondaryTeamIds(),
                 'is_approver' => \App\Services\ApprovalRoutingService::isUserAnyApprover($user),
                 'ui_sounds_off' => (bool) $user->ui_sounds_off,
+                'ui_theme' => $user->ui_theme,
             ]
         ]);
     }
@@ -131,6 +132,7 @@ class AuthController extends Controller
                 'is_secondary_lead' => (bool) $user->secondaryTeamIds(),
                 'is_approver' => \App\Services\ApprovalRoutingService::isUserAnyApprover($user),
                 'ui_sounds_off' => (bool) $user->ui_sounds_off,
+                'ui_theme' => $user->ui_theme,
             ]
         ]);
     }
@@ -139,14 +141,18 @@ class AuthController extends Controller
     public function updatePreferences(Request $request)
     {
         $data = $request->validate([
-            'ui_sounds_off' => 'required|boolean',
+            'ui_sounds_off' => 'sometimes|boolean',
+            // null = follow the company theme
+            'ui_theme' => 'sometimes|nullable|string|in:' . CustomizationController::THEMES,
         ]);
+        if (!$data) {
+            return response()->json(['message' => 'Nothing to save.'], 422);
+        }
 
         $user = $request->user();
-        $user->ui_sounds_off = $data['ui_sounds_off'];
-        $user->save();
+        $user->forceFill($data)->save();
 
-        return response()->json(['ui_sounds_off' => (bool) $user->ui_sounds_off]);
+        return response()->json(['ui_sounds_off' => (bool) $user->ui_sounds_off, 'ui_theme' => $user->ui_theme]);
     }
 
     public function logout(Request $request)

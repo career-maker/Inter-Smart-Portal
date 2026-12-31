@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Palette } from "lucide-react";
 import { Home3D, MessageCircle3D } from "@/components/ui/icons3d";
 import { useAuthStore } from "@/store/auth";
 import { revokeLogin } from "@/services/api";
 import { PageLoader } from "@/components/ui/PageLoader";
+import { ThemePickerDialog } from "@/components/layout/ThemePickerDialog";
 
 // Mobile app shell (Android APK opens /m): feed + chat only, no portal sidebar/header.
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const { isAuthenticated, logout } = useAuthStore();
   const [hydrated, setHydrated] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   useEffect(() => {
     try { localStorage.setItem("mobile_app", "1"); } catch {}
@@ -34,9 +36,12 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
   ];
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-slate-50">
+    <div className="m-shell fixed inset-0 flex flex-col bg-slate-50">
       <header className="shrink-0 h-12 px-4 flex items-center justify-between bg-white border-b border-slate-200 pt-[env(safe-area-inset-top)] box-content">
         <span className="text-base font-semibold text-slate-900">Inter Smart</span>
+        <button type="button" aria-label="Change theme" onClick={() => setThemeOpen(true)} className="ml-auto p-2 text-slate-500">
+          <Palette className="w-5 h-5" />
+        </button>
         <button
           type="button"
           aria-label="Log out"
@@ -46,6 +51,8 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
           <LogOut className="w-5 h-5" />
         </button>
       </header>
+
+      <ThemePickerDialog open={themeOpen} onClose={() => setThemeOpen(false)} />
 
       <main className="flex-1 min-h-0 overflow-y-auto">{children}</main>
 

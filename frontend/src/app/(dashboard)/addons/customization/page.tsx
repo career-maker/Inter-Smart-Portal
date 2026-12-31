@@ -12,6 +12,7 @@ import { useAuthStore } from "@/store/auth";
 import AccessSettingsCard from "@/components/settings/AccessSettingsCard";
 import ModuleSwitchesCard from "@/components/settings/ModuleSwitchesCard";
 import { useCustomization } from "@/context/CustomizationContext";
+import { THEME_OPTIONS } from "@/lib/uiThemes";
 import { PlannerHeroSetting } from "@/components/planner/HeroSetting";
 import { CustomizationSettings, DEFAULT_CUSTOMIZATION_SETTINGS, customizationApi, resolveCustomizationAssetUrl,
   ARMY_BLUE_COLORS,
@@ -625,24 +626,6 @@ const RADIUS_OPTIONS = [
   { id: "8px", label: "8px Subtle", desc: "Classic & refined" },
   { id: "12px", label: "12px Balanced", desc: "Modern standard (Default)" },
   { id: "16px", label: "16px Smooth", desc: "Soft & rounded app feel" },
-];
-
-const THEME_OPTIONS: { id: NonNullable<CustomizationSettings["ui_theme"]>; label: string; desc: string; bg: string; card: React.CSSProperties }[] = [
-  { id: "recent", label: "Vercel style", desc: "Geist type, white cards with hairline borders, black actions (default)", bg: "#FAFAFA", card: { background: "#fff", border: "1px solid #EAEAEA", borderRadius: "10px" } },
-  { id: "bento-dark", label: "Bento Dark", desc: "Near-black page, graphite bento tiles, lime and lilac accents, Geist type", bg: "#0A0A0A", card: { background: "#1F1F1F", border: "1px solid rgba(255,255,255,.1)", borderRadius: "22px" } },
-  { id: "desktop-os", label: "Desktop OS", desc: "Windows-style desktop: wallpaper behind, frosted grey shell, window cards, right-click desktop menu", bg: "linear-gradient(135deg,#dbe8ff,#a9bfe6)", card: { background: "#fafafb", border: "1px solid rgba(0,0,0,.09)", borderRadius: "8px", boxShadow: "0 8px 24px -8px rgba(0,0,0,.3)" } },
-  { id: "media-vault", label: "Media Vault", desc: "Open Sans type, sky blue accent, pill controls, white rounded panel on a pale grey shell", bg: "#F7F8F8", card: { background: "#fff", border: "1px solid #E1EAEF", borderRadius: "16px" } },
-  { id: "register", label: "Register", desc: "Attendance-register look: army blue shell, folder tabs, ruled and numbered tables, square people tiles, large figures", bg: "linear-gradient(#1B2D4A 45%,#F3F5F8 45%)", card: { background: "#fff", border: "1px solid #15211E", borderRadius: "8px" } },
-  { id: "analytics-bento", label: "Analytics Bento", desc: "White rounded cards, Geist type with mono figures, live attendance charts on the admin dashboard", bg: "linear-gradient(90deg,#3BF08C 40%,#FFB800 40% 70%,#3c2cff 70%)", card: { background: "#fff", border: "1px solid #E5E5E5", borderRadius: "14px" } },
-  { id: "planner", label: "Planner", desc: "Paper-cut scenes, a dial of the day, serif titles, floating icon menu, soft rounded cards and ultramarine actions", bg: "linear-gradient(180deg,#6cc0ff 35%,#2fc4a4 35% 60%,#3c4fd0 60%)", card: { background: "#fff", border: "1px solid #E4E7F1", borderRadius: "22px" } },
-  { id: "jira", label: "Jira style", desc: "Atlassian blue, compact tables, Jira-style kanban board", bg: "#F7F8F9", card: { background: "#fff", border: "1px solid #DCDFE4", borderRadius: "3px", boxShadow: "0 1px 1px rgba(9,30,66,.25)" } },
-  { id: "classic", label: "Classic", desc: "Original flat portal look", bg: "#F5F7FC", card: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: "6px" } },
-  { id: "glass", label: "Glassmorphism", desc: "Frosted translucent cards, soft aurora", bg: "linear-gradient(135deg,#bfe3e8,#c9d8f5)", card: { background: "rgba(255,255,255,.6)", border: "1px solid rgba(255,255,255,.8)", borderRadius: "14px", boxShadow: "0 6px 16px -6px rgba(18,52,77,.25)" } },
-  { id: "neumorphism", label: "Neumorphism", desc: "Soft extruded shapes, same-colour surface", bg: "#E3E8F0", card: { background: "#E3E8F0", borderRadius: "16px", boxShadow: "6px 6px 12px #c3cad6,-6px -6px 12px #fff" } },
-  { id: "brutalism", label: "Brutalism", desc: "Thick black borders, hard offset shadows", bg: "#FFF4D6", card: { background: "#fff", border: "3px solid #111", borderRadius: "0", boxShadow: "5px 5px 0 #111" } },
-  { id: "clay", label: "Claymorphism", desc: "Puffy rounded pastel clay surfaces", bg: "linear-gradient(135deg,#ffd9e4,#d8e6ff)", card: { background: "#fff", borderRadius: "22px", boxShadow: "7px 7px 14px rgba(120,100,160,.25),inset -3px -3px 6px rgba(120,100,160,.1),inset 3px 3px 6px #fff" } },
-  { id: "modern", label: "Modern", desc: "Indigo accent, Poppins type, pastel tiles, soft rounded cards on a mint page", bg: "linear-gradient(135deg,#e5f2d4,#d2f8e1)", card: { background: "#fff", borderRadius: "20px", boxShadow: "0 4px 24px rgba(30,27,75,.06)" } },
-  { id: "minimal", label: "Minimal", desc: "Clean hairline borders, no shadows", bg: "#F6F7F9", card: { background: "#fff", border: "1px solid #e5e7eb", borderRadius: "10px" } },
 ];
 
 const ELEVATION_OPTIONS = [

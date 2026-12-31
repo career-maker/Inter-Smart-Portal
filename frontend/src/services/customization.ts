@@ -1,6 +1,6 @@
 import api from "./api";
 
-export type UiTheme = "recent" | "jira" | "bento-dark" | "desktop-os" | "media-vault" | "register" | "analytics-bento" | "planner" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
+export type UiTheme = "recent" | "jira" | "bento-dark" | "dark-bento" | "desktop-os" | "media-vault" | "register" | "analytics-bento" | "planner" | "classic" | "glass" | "neumorphism" | "brutalism" | "clay" | "minimal" | "modern";
 
 export interface CustomizationSettings {
   id?: number;
@@ -150,12 +150,45 @@ export const PLANNER_COLORS: typeof ARMY_BLUE_COLORS = {
   muted_text_color: "#5F6786",
 };
 
+/** The Dark Bento theme's own colours, measured from the reference picture: blue-black page, slate tiles, electric blue to teal. */
+export const DARK_BENTO_COLORS: typeof ARMY_BLUE_COLORS = {
+  sidebar_bg_color: "#14181D",
+  sidebar_hover_color: "#1F232C",
+  sidebar_active_color: "#1A1D25",
+  header_bg_color: "#0E121A",
+  primary_color: "#2F7BFF",
+  hover_color: "#4B8DFF",
+  active_color: "#2F7BFF",
+  dark_text_color: "#E9EDF5",
+  light_bg_color: "#0E121A",
+  card_bg_color: "#161B25",
+  border_color: "#262C38",
+  header_text_color: "#E9EDF5",
+  sub_header_active_color: "#E9EDF5",
+  secondary_text_color: "#A9B1C1",
+  muted_text_color: "#8D96A8",
+};
+
 /** Themes that come with their own colours; picking one applies them, and every colour can still be changed. */
 export const THEME_COLORS: Partial<Record<UiTheme, typeof ARMY_BLUE_COLORS>> = {
   register: ARMY_BLUE_COLORS,
   "analytics-bento": ANALYTICS_COLORS,
   planner: PLANNER_COLORS,
+  "dark-bento": DARK_BENTO_COLORS,
 };
+
+/** Themes drawn on the side menu layout (data-ui-theme="recent"). */
+export const RECENT_LAYOUT: UiTheme[] = ["recent", "jira", "modern", "bento-dark", "dark-bento", "desktop-os", "media-vault", "register", "analytics-bento", "planner"];
+
+/** The company settings as one person sees them: their own theme with that theme's colours. Logos, texts and season stay the company's. */
+export function withPersonalTheme(company: CustomizationSettings, theme?: UiTheme | null): CustomizationSettings {
+  if (!theme || theme === company.ui_theme) return company;
+  // colours that came with the company's theme do not belong on another one
+  const plain = company.ui_theme && THEME_COLORS[company.ui_theme]
+    ? Object.fromEntries(Object.keys(ARMY_BLUE_COLORS).map((k) => [k, DEFAULT_CUSTOMIZATION_SETTINGS[k as keyof typeof ARMY_BLUE_COLORS]]))
+    : {};
+  return { ...company, ...(THEME_COLORS[theme] ?? plain), ui_theme: theme };
+}
 
 /** The portal's original colours. While these are still saved, a theme with colours of its own shows those instead. */
 const usesOriginalColors = (s: CustomizationSettings) =>

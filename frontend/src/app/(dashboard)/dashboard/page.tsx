@@ -24,6 +24,7 @@ import { CardTones } from "@/components/dashboard/CardTones";
 import { RequestStepper } from "@/components/dashboard/RequestStepper";
 import { WorkTargetCard, WorkTargetTable } from "@/components/attendance/WorkTargets";
 import { TodayRegister } from "@/components/dashboard/TodayRegister";
+import { DarkBentoMine, DarkBentoOffice } from "@/components/dashboard/DarkBentoHome";
 import { PlannerBoard, PlannerHero, PlannerTiles, PlannerWeek, employeeTiles, officeTiles, usePlannerDay } from "@/components/planner/PlannerHome";
 import { CertificateModal } from "@/components/recognition/CertificateModal";
 import { AchievementFlipCard } from "@/components/recognition/AchievementFlipCard";
@@ -81,6 +82,7 @@ export default function DashboardPage() {
   const [liveServiceStats, setLiveServiceStats] = useState<any>(null);
   const [teamId, setTeamId] = useState<number | null>(null);
   const isPlanner = customizationSettings?.ui_theme === "planner";
+  const isDarkBento = customizationSettings?.ui_theme === "dark-bento";
   const plannerDay = usePlannerDay(isPlanner && user?.role !== "Super Admin", true);
   const [selectedTeamMemberForPunches, setSelectedTeamMemberForPunches] = useState<any | null>(null);
 
@@ -353,6 +355,8 @@ export default function DashboardPage() {
             <PlannerWater />
           </div>
         </>
+      ) : isDarkBento ? (
+        <DarkBentoMine profile={profile} date={format(time, "EEEE, d MMMM yyyy")} leave={leave_metrics} holidays={widgets.upcoming_holidays ?? []} onAward={hasActiveRec && profile.active_recognition ? () => setShowRecognitionModal(true) : undefined} />
       ) : (
       <div
         id="welcome-hero-banner"
@@ -536,7 +540,7 @@ export default function DashboardPage() {
       )}
 
       {/* Employee Dashboard: Upcoming Holidays Banner */}
-      {!isPlanner && user?.role === "Employee" && data?.widgets?.upcoming_holidays && data.widgets.upcoming_holidays.length > 0 && (
+      {!isPlanner && !isDarkBento && user?.role === "Employee" && data?.widgets?.upcoming_holidays && data.widgets.upcoming_holidays.length > 0 && (
         <div className="dash-card bg-rose-50 dark:bg-rose-950/20 border border-rose-200/90 dark:border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 animate-slideDown mb-6 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
@@ -1421,6 +1425,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
   const welcomeBannerMedia = isChristmas ? "/videos/christmas-banner.mp4" : resolveCustomizationAssetUrl(customizationSettings?.welcome_banner_url || "/welcome-banner-bg.jpg");
   const isBannerVideo = isChristmas || customizationSettings?.welcome_banner_media_type === "video" || /\.(mp4|webm|ogg|mov)($|\?)/i.test(welcomeBannerMedia);
   const isPlanner = customizationSettings?.ui_theme === "planner";
+  const isDarkBento = customizationSettings?.ui_theme === "dark-bento";
   const plannerDay = usePlannerDay(isPlanner, false);
   const { profile, admin_data, widgets } = data;
   const { kpis, activity_feed } = admin_data;
@@ -1481,6 +1486,8 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
           }}
           action={{ href: "/leaves/approvals", label: `${kpis.pending_requests ?? 0} pending` }}
         />
+      ) : isDarkBento ? (
+        <DarkBentoOffice name={profile.first_name} date={format(time, "EEEE, d MMMM yyyy")} kpis={kpis} onOpenList={(title, list) => setLeaveModalData({ title, list })} />
       ) : (
       <div
         id="welcome-hero-banner-admin"
@@ -1636,7 +1643,7 @@ function SuperAdminDashboard({ data, user, time, greeting, leaveSummaryRef, isLe
             <PlannerWater />
           </div>
         </>
-      ) : (
+      ) : !isDarkBento && (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <KPICard title="Employees" value={kpis.total_employees} trend={kpis.trends.employees} icon={UserCircle3D} color="bg-blue-500" href="/employees" />
         <KPICard
