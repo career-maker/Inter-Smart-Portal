@@ -5,8 +5,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { Crosshair, Pause, Play, Settings2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
-import { GestureEngine, type Action, type Command, type FaceFrame, type HandFrame } from "@/lib/gestures";
+import { GestureEngine, HandPair, type Action, type Command, type FaceFrame } from "@/lib/gestures";
 import { GestureGuide, type GuideFrame } from "./GestureGuide";
 
 /** Hand and head control through the webcam or the phone's front camera. Pictures are read inside the browser and never saved or sent. */
@@ -16,22 +15,28 @@ const FRAME_MS = 40;
 /** shut: how this person's closed eyes look to the camera, learned while they use it. */
 type Prefs = { hands: boolean; eyes: boolean; speed: number; shut?: number };
 type Status = "off" | "loading" | "on" | "error";
-type Reply = { ready?: boolean; error?: string; hands?: HandFrame[]; face?: FaceFrame | null };
+type Reply = { ready?: boolean; error?: string; hand?: Parameters<HandPair["merge"]>[0]; face?: FaceFrame | null };
 
-const HAND_GUIDE = [
-  ["Point with your index finger and move your hand", "Move the pointer"],
-  ["Touch thumb and index finger, then let go", "Click (twice quickly: double click)"],
-  ["Touch thumb and middle finger, then let go", "Right click"],
-  ["Hold thumb and index finger together and move", "Drag the page to scroll"],
+const LEFT_GUIDE = [
+  ["Point with your left index finger", "The pointer appears and follows your hand"],
+  ["Lower that finger", "The pointer goes away"],
+  ["Hold a fist", "Close the open window or menu"],
+  ["Hold an open palm still for two seconds", "Pause; do it again to resume"],
+];
+const RIGHT_GUIDE = [
+  ["Bend your index finger and straighten it", "Click where the left hand points (twice quickly: double click)"],
+  ["Bend index and middle finger together", "Right click"],
+  ["Swipe your open hand down, up, sideways or diagonally", "Scroll that way; the page runs on and slows down"],
+  ["Swipe right or left where nothing scrolls sideways", "Go back or forward"],
+  ["Hold thumb and index finger together, then spread them", "Zoom in"],
+  ["Hold thumb and index finger apart, then bring them together", "Zoom out"],
+];
+const BOTH_GUIDE = [
   ["Pinch with both hands, move them apart or together", "Zoom in or out"],
   ["Show both open palms", "Zoom back to normal"],
-  ["Swipe an open hand up or down", "Scroll one screen"],
-  ["Swipe an open hand right or left", "Go back or forward"],
   ["Thumb up / thumb down", "Top / bottom of the page"],
   ["Victory sign", "Open search"],
   ["Thumb, index and little finger up", "Go to the dashboard"],
-  ["Hold a fist", "Close the open window or menu"],
-  ["Hold an open palm still for two seconds", "Pause; do it again to resume"],
 ];
 const EYE_GUIDE = [
   ["Turn your head slightly", "Move the pointer"],
@@ -64,13 +69,16 @@ function aim(x: number, y: number) {
 
 const at = (x: number, y: number) => document.elementFromPoint(Math.max(0, Math.min(x, innerWidth - 1)), Math.max(0, Math.min(y, innerHeight - 1)));
 
-function scrollerFor(el: Element | null, dx: number, dy: number): Element {
-  for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-    const s = getComputedStyle(n);
-    if (dy && n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(s.overflowY)) return n;
-    if (Math.abs(dx) > Math.abs(dy) && n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(s.overflowX)) return n;
+/** What can still scroll that way under the pointer, as with a mouse wheel. */
+function scrollerFor(el: Element | null, axis: "x" | "y", way: number): Element | null {
+  const root = document.scrollingElement || document.documentElement;
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    const [now, size, view] = axis === "y" ? [n.scrollTop, n.scrollHeight, n.clientHeight] : [n.scrollLeft, n.scrollWidth, n.clientWidth];
+    if (size <= view + 1 || (way < 0 ? now <= 0 : now >= size - view - 1)) continue;
+    const s = getComputedStyle(n), flow = axis === "y" ? s.overflowY : s.overflowX;
+    if (n === root ? flow !== "hidden" : /auto|scroll/.test(flow)) return n;
   }
-  return document.scrollingElement || document.documentElement;
+  return null;
 }
 
 function press(x: number, y: number, right: boolean, double: boolean) {
@@ -112,6 +120,9 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
   const engine = useRef<GestureEngine | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
+  const pointerOn = useRef(false);
+  /** Scrolling still to be done, and the run-on after a swipe, spread over the screen's own frames. */
+  const flow = useRef({ x: 0, y: 0, vx: 0, vy: 0, last: 0, frame: 0, sideways: false });
   const typed = useRef(false);
   const lastClick = useRef({ t: 0, el: null as Element | null });
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -122,7 +133,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       const p = JSON.parse(localStorage.getItem(prefKey) || "{}");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is not there while the server renders
       setPrefs({ hands: p.hands !== false, eyes: p.eyes === true, speed: Math.min(1.6, Math.max(0.6, Number(p.speed) || 1)), shut: Number(p.shut) || undefined });
-      setGuideOn(localStorage.getItem(`gesture_guide_${userId}`) !== "1");
+      setGuideOn(localStorage.getItem(`gesture_guide_${userId}`) !== "2");
       setWanted(sessionStorage.getItem("gesture_control_on") === String(userId));
     } catch {}
   }, [prefKey, userId]);
@@ -132,7 +143,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
   };
   const endGuide = () => {
     setGuideOn(false);
-    try { localStorage.setItem(`gesture_guide_${userId}`, "1"); } catch {}
+    try { localStorage.setItem(`gesture_guide_${userId}`, "2"); } catch {}
   };
   const turn = useCallback((on: boolean) => {
     setWanted(on);
@@ -155,11 +166,44 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     noteTimer.current = setTimeout(() => setNote(""), 1600);
   };
 
+  /** Scrolling goes to what is under the pointer, or to the middle of the screen while there is none. */
+  const focusPoint = () => {
+    const p = pointerOn.current && engine.current ? engine.current.pointer : { x: 0.5, y: 0.45 };
+    return at(p.x * innerWidth, p.y * innerHeight);
+  };
+  const run = (now: number) => {
+    const f = flow.current, dt = Math.min(50, now - f.last);
+    f.last = now;
+    const part = 1 - Math.exp(-dt / 50);
+    const x = f.x * part + f.vx * dt, y = f.y * part + f.vy * dt;
+    f.x -= f.x * part; f.y -= f.y * part;
+    const slower = Math.exp(-dt / 325); // the run-on of a touchpad
+    f.vx *= slower; f.vy *= slower;
+    const el = focusPoint();
+    for (const [axis, by] of [["x", x], ["y", y]] as const) {
+      if (Math.abs(by) < 0.05) continue;
+      const target = scrollerFor(el, axis, by);
+      if (target) { target.scrollBy({ [axis === "x" ? "left" : "top"]: by, behavior: "instant" }); if (axis === "x") f.sideways = true; }
+    }
+    if (Math.abs(f.x) + Math.abs(f.y) > 0.5 || Math.hypot(f.vx, f.vy) > 0.02) f.frame = requestAnimationFrame(run);
+    else { f.frame = 0; f.x = f.y = f.vx = f.vy = 0; }
+  };
+  const runRef = useRef(run);
+  useEffect(() => { runRef.current = run; });
+  const startFlow = () => {
+    const f = flow.current;
+    if (!f.frame) { f.last = performance.now(); f.frame = requestAnimationFrame((n) => runRef.current(n)); }
+  };
+  useEffect(() => { const f = flow.current; return () => cancelAnimationFrame(f.frame); }, []);
+
   const act = (a: Action) => {
     const ring = cursor.current;
     const e = engine.current;
     if (!ring || !e) return;
-    if (a.type === "move") {
+    if (a.type === "cursor") {
+      pointerOn.current = a.on;
+      ring.dataset.on = a.on ? "1" : "";
+    } else if (a.type === "move") {
       ring.style.transform = `translate(${a.x * innerWidth}px, ${a.y * innerHeight}px)`;
       ring.dataset.hit = aim(a.x * innerWidth, a.y * innerHeight).hit ? "1" : "";
     } else if (a.type === "click" || a.type === "rightClick") {
@@ -174,9 +218,19 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       else if (!el?.closest("[data-gesture-list]")) setList(null);
       if (a.type === "click" && el?.closest("input[type='file']")) say("Choose files with the mouse");
     } else if (a.type === "scroll") {
-      const target = scrollerFor(at(e.pointer.x * innerWidth, e.pointer.y * innerHeight), a.dx, a.dy);
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollBy({ left: a.dx * innerWidth, top: a.dy * innerHeight, behavior: a.smooth && !calm ? "smooth" : "instant" });
+      const f = flow.current;
+      f.vx = f.vy = 0;
+      f.x += a.dx * innerWidth; f.y += a.dy * innerHeight;
+      startFlow();
+    } else if (a.type === "fling") {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const f = flow.current;
+      f.vx = (a.vx * innerWidth) / 1000; f.vy = (a.vy * innerHeight) / 1000;
+      startFlow();
+    } else if (a.type === "swipe") {
+      const moved = flow.current.sideways;
+      flow.current.sideways = false;
+      if (!moved && !scrollerFor(focusPoint(), "x", a.name === "back" ? 1 : -1)) actRef.current({ type: "command", name: a.name });
     } else if (a.type === "zoom") {
       setZoom((z) => Math.min(2, Math.max(0.6, z * a.factor)));
     } else if (a.type === "hold") {
@@ -197,8 +251,8 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
         setList(null);
         (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
       } else {
-        const s = scrollerFor(at(e.pointer.x * innerWidth, e.pointer.y * innerHeight), 0, 1);
-        s.scrollTo({ top: name === "top" ? 0 : s.scrollHeight });
+        const s = scrollerFor(focusPoint(), "y", name === "top" ? -1 : 1);
+        s?.scrollTo({ top: name === "top" ? 0 : s.scrollHeight });
       }
     }
   };
@@ -210,12 +264,14 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
   const { hands, eyes } = prefs;
   useEffect(() => {
     if (!wanted || (!hands && !eyes)) return;
-    const el = video.current;
+    const el = video.current, ring = cursor.current;
     if (!el) return;
     let live = true;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setTimeout>;
-    let worker: Worker | null = null;
+    // One reader for each hand; the first one also reads the face, which is looked at only while no hand is up.
+    const workers: Worker[] = [];
+    const pair = new HandPair();
     const eng = new GestureEngine();
     eng.speed = prefs.speed;
     if (prefs.shut) eng.shutLevel = Math.min(0.8, Math.max(0.35, prefs.shut));
@@ -245,37 +301,46 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     };
 
     // One picture at a time: the next is taken when the worker has read the last one.
-    let lastFrame = -1, sentAt = 0, label = "";
+    let lastFrame = -1, sentAt = 0, label = "", turn = 0, handAt = -1e9, waiting = 0;
+    const sides = hands ? (["L", "R"] as const) : (["L"] as const);
+    let replies: Reply[] = [];
     const next = async () => {
       if (!live) return;
       if (stream && el.readyState >= 2 && el.currentTime !== lastFrame) {
         lastFrame = el.currentTime;
         try {
-          const picture = await createImageBitmap(el);
-          if (!live || !worker) { picture.close(); return; }
+          const pictures = await Promise.all(sides.map(() => createImageBitmap(el)));
+          if (!live || workers.length < sides.length) { pictures.forEach((p) => p.close()); return; }
           sentAt = performance.now();
-          worker.postMessage({ t: sentAt, picture }, [picture]);
+          waiting = sides.length; replies = [];
+          const face = eyes && sentAt - handAt > 500;
+          // With no hand about, looking for one in every third picture leaves the time to the head and eyes.
+          const hand = hands && (!face || turn++ % 3 === 0);
+          workers.forEach((w, i) => w.postMessage({ t: sentAt, picture: pictures[i], hand, face: face && i === 0, cover: pair.cover(sides[i]) }, [pictures[i]]));
           return;
         } catch { /* the camera was just closed; look again shortly */ }
       }
       timer = setTimeout(next, FRAME_MS);
     };
-    const onReply = ({ data }: MessageEvent<Reply>) => {
+    const onReply = (i: number, data: Reply) => {
       if (!live) return;
       if (data.error) { fail(new Error(data.error)); return; }
+      replies[i] = data;
+      if (--waiting) return;
       if (data.ready) setStatus("on");
       else {
-        const found = data.hands || [], face = data.face;
+        const found = hands ? pair.merge(replies[0].hand || null, replies[1].hand || null) : [], face = replies[0].face;
+        if (replies.some((q) => q.hand)) handAt = sentAt;
         if (el.videoHeight) eng.aspect = el.videoWidth / el.videoHeight;
         const actions = eng.step({ t: sentAt, hands: found, face });
         // While practising, only the guide itself can be clicked and nothing else happens on the page.
         const practice = feed.current;
         for (const a of actions) {
-          if (!practice || a.type === "move") actRef.current(a);
+          if (!practice || a.type === "move" || a.type === "cursor") actRef.current(a);
           else if (a.type === "click" && at(a.x * innerWidth, a.y * innerHeight)?.closest(".gc-guide")) actRef.current(a);
         }
         practice?.({ hands: found, face, actions, engine: eng, aspect: eng.aspect });
-        const text = found.length ? "Hand seen" : face ? (eng.centring ? "Look at the middle of the screen" : "Face seen") : hands ? "Show your hand" : "Face not seen";
+        const text = found.length > 1 ? "Both hands seen" : found.length ? (found[0].side === "L" ? "Left hand seen" : "Right hand seen") : face ? (eng.centring ? "Look at the middle of the screen" : "Face seen") : hands ? (eyes ? "Show your hands or face" : "Show your hands") : "Face not seen";
         if (text !== label) { label = text; setSeen(text); }
       }
       timer = setTimeout(next, Math.max(0, (eng.paused ? 200 : FRAME_MS) - (performance.now() - sentAt)));
@@ -295,10 +360,14 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
         if (!navigator.mediaDevices) throw new DOMException("", "NotFoundError");
         await openCamera();
         if (!live) return;
-        worker = new Worker("/gesture-worker.js", { type: "module" });
-        worker.onmessage = onReply;
-        worker.onerror = (e) => fail(new Error(e.message || "worker"));
-        worker.postMessage({ start: { hands, eyes } });
+        waiting = sides.length; replies = [];
+        sides.forEach((_, i) => {
+          const w = new Worker("/gesture-worker.js?v=2", { type: "module" });
+          workers.push(w);
+          w.onmessage = ({ data }: MessageEvent<Reply>) => onReply(i, data);
+          w.onerror = (e) => fail(new Error(e.message || "worker"));
+          w.postMessage({ start: { hand: hands, eyes: eyes && i === 0 } });
+        });
         document.addEventListener("visibilitychange", onVisible);
       } catch (e) { fail(e); }
     })();
@@ -311,7 +380,9 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       closeCamera();
-      worker?.terminate();
+      workers.forEach((w) => w.terminate());
+      pointerOn.current = false;
+      if (ring) ring.dataset.on = "";
       awake?.release().catch(() => {});
       engine.current = null;
       setStatus((s) => (s === "error" ? s : "off"));
@@ -326,12 +397,12 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     setPaused(next);
   };
 
-  const row = (label: string, hint: string, key: "hands" | "eyes") => (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-3">
-      <span><span className="block text-sm font-semibold text-slate-800">{label}</span><span className="block text-xs text-slate-600">{hint}</span></span>
-      <Switch aria-label={label} checked={prefs[key]} onCheckedChange={(on) => savePrefs({ ...prefs, [key]: on })} />
-    </div>
-  );
+  const choice = hands && eyes ? "both" : eyes ? "eyes" : "hands";
+  const CHOICES = [
+    ["hands", "Hands", "Left hand points, right hand clicks and scrolls"],
+    ["eyes", "Head and eyes", "Turn your head to point, close your eyes to click"],
+    ["both", "Both together", "Head and eyes take over while no hand is up"],
+  ] as const;
   const guide = (title: string, rows: string[][]) => (
     <section>
       <h3 className="mb-1 text-sm font-semibold text-slate-800">{title}</h3>
@@ -353,23 +424,30 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
           <div className="min-h-0 space-y-4 overflow-y-auto p-1">
             <p className="text-sm text-slate-700">The camera picture is read on this device only. It is never recorded, saved or sent anywhere. The camera switches off when you leave this tab.</p>
             {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {row("Hand gestures", "Point, pinch, swipe and signs", "hands")}
-              {row("Head and eyes", "Turn your head to point, blink to click", "eyes")}
-            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold text-slate-800">Control with</legend>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {CHOICES.map(([value, label, hint]) => (
+                  <label key={value} className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 p-3 has-checked:border-[var(--portal-primary-color)] has-checked:ring-1 has-checked:ring-[var(--portal-primary-color)]">
+                    <input type="radio" name="gesture-choice" value={value} checked={choice === value} onChange={() => savePrefs({ ...prefs, hands: value !== "eyes", eyes: value !== "hands" })} className="mt-0.5 size-4 accent-[var(--portal-primary-color)]" />
+                    <span><span className="block text-sm font-semibold text-slate-800">{label}</span><span className="block text-xs text-slate-600">{hint}</span></span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="flex items-center gap-3 text-sm font-medium text-slate-800">
               Pointer speed
               <input type="range" min={0.6} max={1.6} step={0.1} value={prefs.speed} onChange={(e) => savePrefs({ ...prefs, speed: Number(e.target.value) })} className="flex-1 accent-[var(--portal-primary-color)]" />
             </label>
-            <button type="button" disabled={!hands && !eyes} onClick={() => { turn(!running); if (!running) { onClose(); setSettingsOpen(false); } }}
+            <button type="button" onClick={() => { turn(!running); if (!running) { onClose(); setSettingsOpen(false); } }}
               className="h-10 cursor-pointer rounded-lg bg-[var(--portal-primary-color)] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)] disabled:cursor-not-allowed disabled:opacity-50">
               {running ? "Turn off" : "Turn on"}
             </button>
-            <button type="button" disabled={!hands && !eyes} onClick={() => { setGuideOn(true); if (!running) turn(true); onClose(); setSettingsOpen(false); }}
+            <button type="button" onClick={() => { setGuideOn(true); if (!running) turn(true); onClose(); setSettingsOpen(false); }}
               className="ml-2 h-10 cursor-pointer rounded-lg border border-slate-300 px-5 text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)] disabled:cursor-not-allowed disabled:opacity-50">
               Practise with the guide
             </button>
-            {hands && guide("Hand gestures", HAND_GUIDE)}
+            {hands && <>{guide("Left hand: pointer", LEFT_GUIDE)}{guide("Right hand: touchpad", RIGHT_GUIDE)}{guide("Either hand, or both", BOTH_GUIDE)}</>}
             {eyes && guide("Head and eyes", EYE_GUIDE)}
             <p className="text-xs text-slate-600">Typing, choosing files and picking dates in the calendar still need your hands on the device. Face the light, about an arm&apos;s length from the camera. On a phone, stand it upright against something; it uses more battery, and the first start downloads about 26 MB, so use Wi-Fi.</p>
           </div>
@@ -379,7 +457,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       {(running || status === "error") && createPortal(
         <div className="gc-root">
           {running && <style>{`main{zoom:${zoom.toFixed(3)}}main,main[data-phone-dock]{padding-bottom:120px!important}@media(max-width:767px){main,main[data-phone-dock]{padding-bottom:210px!important}}`}</style>}
-          {running && <div ref={cursor} className="gc-cursor" data-paused={paused || status !== "on" ? "1" : ""} aria-hidden="true"><span /></div>}
+          {running && <div ref={cursor} className="gc-cursor" aria-hidden="true"><span /></div>}
           <section className="gc-panel" aria-label="Hand and eye control">
             {running && <video ref={video} muted playsInline aria-hidden="true" />}
             <p role="status">{status === "error" ? error : note || (status !== "on" ? "Starting the camera" : paused ? "Paused" : zoom !== 1 ? `${seen} · ${Math.round(zoom * 100)}%` : seen || "Starting the camera")}</p>

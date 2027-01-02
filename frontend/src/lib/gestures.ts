@@ -1,6 +1,7 @@
 /** Turns what the camera sees (hand points, head angle, eyelids) into portal actions. No DOM here, so it can be checked with plain numbers. */
 export type Point = { x: number; y: number };
-export type HandFrame = { lm: Point[]; gesture: string; score: number };
+/** side: the person's own left or right hand. */
+export type HandFrame = { lm: Point[]; gesture: string; score: number; side?: "L" | "R" };
 export type FaceFrame = { yaw: number; pitch: number; blinkL: number; blinkR: number; brow: number };
 export type Frame = { t: number; hands: HandFrame[]; face?: FaceFrame | null };
 export type Command = "back" | "forward" | "top" | "bottom" | "search" | "home" | "escape" | "zoomReset" | "pause" | "resume";
@@ -8,8 +9,13 @@ export type Action =
   | { type: "move"; x: number; y: number }
   | { type: "click"; x: number; y: number }
   | { type: "rightClick"; x: number; y: number }
+  | { type: "cursor"; on: boolean }
   /** Share of the screen height or width; positive goes further down or right. */
-  | { type: "scroll"; dx: number; dy: number; smooth?: boolean }
+  | { type: "scroll"; dx: number; dy: number }
+  /** The page runs on after a swipe and slows down by itself. Screen shares per second. */
+  | { type: "fling"; vx: number; vy: number }
+  /** A whole sideways swipe has ended: back or forward when nothing under it scrolls sideways. */
+  | { type: "swipe"; name: "back" | "forward" }
   | { type: "zoom"; factor: number }
   | { type: "command"; name: Command }
   | { type: "hold"; name: Command; progress: number };
@@ -28,10 +34,14 @@ const HAND_FIRST_MS = 600;
 const CENTRE_FRAMES = 15;
 /** The camera misses or misreads a hand now and then; that long, a sign goes on as if nothing happened. */
 const GRACE_MS = 250;
-/** Thumb tip to fingertip, in palm lengths: closer than the first is a pinch, further than the second lets go. */
+/** Thumb tip to index tip, in palm lengths: closer than the first is a pinch, further than the second lets go. */
 const PINCH_ON = 0.27, PINCH_OFF = 0.42;
-/** A pinch held still for longer than this is a resting hand, not a click. */
-const PINCH_CLICK_MS = 1500;
+/** The pointer stays this long after the left index finger was last seen pointing. */
+const CURSOR_MS = 350;
+/** An index finger bent for longer than this is a hand at rest, not a click. */
+const TAP_MS = 700;
+/** Screen shares scrolled per picture height the hand moves. */
+const SCROLL_GAIN = 3.5;
 
 /** One Euro filter (Casiez, CHI 2012): steady while the hand is still, quick when it moves. Works in screen shares per second. */
 class Steady {
@@ -58,10 +68,13 @@ export class GestureEngine {
   aspect = 4 / 3;
   private lastHandAt = -1e9;
   private lastHand: Point | null = null;
-  private pinch: { kind: "index" | "middle"; t: number; at: Point; from: Point; last: Point; dragging: boolean } | null = null;
   private zoomFrom = 0;
   private waitRelease = false;
-  private trail: { t: number; p: Point; palm: boolean }[] = [];
+  private headAt = -1e9;
+  private cursor = { on: false, seen: -1e9 };
+  private tap = { base: 0, seen: -1e9, down: 0, two: false };
+  private zoom = { mode: "" as "" | "in" | "out", still: "", since: 0, gap: 0, moved: 0 };
+  private stroke = { on: false, t: -1, last: { x: 0, y: 0 }, anchor: { x: 0, y: 0 }, anchorAt: 0, dir: { x: 0, y: 0 }, way: { x: 0, y: 0 }, rail: "", slowAt: 0, endedAt: -1e9, back: false, fast: [] as { t: number; x: number; y: number }[] };
   /** Where the pointer was a moment ago: closing the fingers or the eyes moves it, and the click belongs to the place before that. */
   private past: { t: number; p: Point; ready: boolean }[] = [];
   private handX = new Steady(0.35, 8);
@@ -78,7 +91,7 @@ export class GestureEngine {
 
   recentre() { this.centre = { n: 0, yaw: 0, pitch: 0, brow: 0, blinkL: 0, blinkR: 0 }; this.headX.reset(); this.headY.reset(); }
   get centring() { return this.centre.n < CENTRE_FRAMES; }
-  setPaused(on: boolean) { this.paused = on; this.dropHand(); }
+  setPaused(on: boolean) { this.paused = on; this.dropHand(0, []); }
 
   step(f: Frame): Action[] {
     const out: Action[] = [];
@@ -86,10 +99,14 @@ export class GestureEngine {
       this.lastHandAt = f.t;
       this.handStep(f, out);
     } else {
-      if (f.t - this.held.seen > 250) this.dropHand();
+      const gone = f.t - this.lastHandAt;
+      if (gone > GRACE_MS) this.dropHand(f.t, out);
       // The hand wins while it is in view: blinking must not click then.
-      if (f.face && f.t - this.lastHandAt > HAND_FIRST_MS) this.faceStep(f.t, f.face, out);
-      else this.eyes = { ...this.eyes, shutAt: 0, winkAt: 0, browAt: 0, edgeAt: 0 };
+      if (f.face && gone > HAND_FIRST_MS) { this.headAt = f.t; this.faceStep(f.t, f.face, out); this.show(!this.paused && !this.centring, out); }
+      else {
+        this.eyes = { ...this.eyes, shutAt: 0, winkAt: 0, browAt: 0, edgeAt: 0 };
+        if (gone > GRACE_MS && f.t - this.headAt > 500) this.show(false, out);
+      }
     }
     return out;
   }
@@ -98,11 +115,33 @@ export class GestureEngine {
   private palm(h: HandFrame) { return this.dist(h.lm[0], h.lm[9]) || 0.001; }
   private fingersOpen(h: HandFrame) { return [8, 12, 16, 20].every((tip) => this.dist(h.lm[tip], h.lm[0]) > this.dist(h.lm[tip - 2], h.lm[0]) * 1.12); }
 
+  /** tip further from the wrist than the joint below it. */
+  private out(h: HandFrame, tip: number) { return this.dist(h.lm[tip], h.lm[0]) > this.dist(h.lm[tip - 2], h.lm[0]) * 1.12; }
+  private gap(h: HandFrame) { return this.dist(h.lm[4], h.lm[8]) / this.palm(h); }
+  private pinching(h: HandFrame, was: boolean) {
+    // The finger must reach forward: in a fist the thumb rests on the curled fingers, and that is no pinch.
+    return (was || (h.gesture !== "Closed_Fist" && this.dist(h.lm[8], h.lm[0]) > this.dist(h.lm[5], h.lm[0]) * 1.1)) && this.gap(h) < (was ? PINCH_OFF : h.gesture === "Pinch" ? 0.36 : PINCH_ON);
+  }
+  private pointing(h: HandFrame) { return h.gesture === "Pointing_Up" || (h.gesture === "None" && this.out(h, 8) && !this.out(h, 12) && !this.out(h, 16)); }
+
+  private show(on: boolean, out: Action[]) {
+    if (this.cursor.on === on) return;
+    this.cursor.on = on;
+    out.push({ type: "cursor", on });
+  }
+
   /** A hand that leaves the picture never finishes a click. */
-  private dropHand() {
-    this.pinch = null; this.zoomFrom = 0; this.waitRelease = false; this.trail = []; this.lastHand = null; this.past = [];
+  private dropHand(t: number, out: Action[]) {
+    this.zoomFrom = 0; this.past = [];
+    this.dropRight(t, out);
     this.handX.reset(); this.handY.reset();
     this.held = { ...this.held, key: "", fired: false };
+    this.cursor.seen = -1e9;
+  }
+  private dropRight(t: number, out: Action[]) {
+    if (this.stroke.on) this.endStroke(t, out);
+    this.stroke.t = -1; this.stroke.back = false;
+    this.tap.down = 0; this.tap.base = 0; this.zoom.mode = ""; this.zoom.still = "";
   }
 
   private moveTo(t: number, x: number, y: number, ready: boolean, out: Action[]) {
@@ -139,100 +178,145 @@ export class GestureEngine {
     out.push({ type: "command", name: rule[0] });
   }
 
+  /** The left hand points and holds signs. The right hand is the touchpad: tap, swipe, pinch. */
   private handStep(f: Frame, out: Action[]) {
     const { t, hands } = f;
-    // Stay with the same hand when a second one appears.
-    const near = this.lastHand;
-    const h = near ? [...hands].sort((a, b) => this.dist(a.lm[9], near) - this.dist(b.lm[9], near))[0]
-      : [...hands].sort((a, b) => this.palm(b) - this.palm(a))[0];
-    const centre = h.lm[9];
-    this.lastHand = centre;
-    const palmShown = h.gesture === "Open_Palm" && h.score > 0.55;
+    const left = hands.find((h) => h.side === "L"), right = hands.find((h) => h.side === "R");
 
     if (this.paused) {
-      this.hold(t, palmShown ? "resume" : "", centre, out, palmShown ? ["resume", 1000] : undefined);
+      this.show(false, out);
+      const h = hands.find((x) => x.gesture === "Open_Palm");
+      this.hold(t, h ? "resume" : "", (h || hands[0]).lm[9], out, h ? ["resume", 1000] : undefined);
       return;
     }
 
-    // The finger must reach forward: while pointing, the thumb rests on the curled middle finger, and that is no pinch.
-    const gap = (x: HandFrame, tip: number) => this.dist(x.lm[4], x.lm[tip]) / this.palm(x);
-    const pinching = (x: HandFrame, tip: number, was: boolean) =>
-      (was || (x.gesture !== "Closed_Fist" && this.dist(x.lm[tip], x.lm[0]) > this.dist(x.lm[tip - 3], x.lm[0]) * 1.1)) && gap(x, tip) < (was ? PINCH_OFF : tip === 8 && x.gesture === "Pinch" ? 0.36 : PINCH_ON);
-
-    // Two hands: pinch with both and pull apart or together.
-    if (hands.length > 1) {
-      const both = hands.slice(0, 2).every((x) => pinching(x, 8, this.zoomFrom > 0));
-      if (both) {
-        const d = this.dist(hands[0].lm[8], hands[1].lm[8]);
-        if (this.zoomFrom) out.push({ type: "zoom", factor: d / this.zoomFrom });
-        this.zoomFrom = d; this.pinch = null; this.waitRelease = true;
-        this.held.key = "";
+    if (left && right) {
+      // Pinch with both hands and pull apart or together.
+      const was = this.zoomFrom > 0;
+      if (this.pinching(left, was) && this.pinching(right, was)) {
+        const d = this.dist(left.lm[8], right.lm[8]);
+        if (was) out.push({ type: "zoom", factor: d / this.zoomFrom });
+        this.zoomFrom = d; this.held.key = "";
+        this.dropRight(t, out);
         return;
       }
-      this.zoomFrom = 0;
-      if (hands.slice(0, 2).every((x) => x.gesture === "Open_Palm")) {
-        this.trail = [];
-        this.hold(t, "two-palms", centre, out, ["zoomReset", 1000]);
+      if (left.gesture === "Open_Palm" && right.gesture === "Open_Palm") {
+        this.zoomFrom = 0;
+        this.hold(t, "two-palms", left.lm[9], out, ["zoomReset", 1000]);
         return;
       }
-    } else this.zoomFrom = 0;
-
-    const index = pinching(h, 8, this.pinch?.kind === "index" || this.waitRelease);
-    const middle = !index && pinching(h, 12, this.pinch?.kind === "middle");
-    if (this.waitRelease) { if (index || middle) return; this.waitRelease = false; }
-
-    if (this.pinch) {
-      const p = this.pinch;
-      if (p.kind === "index" ? index : middle) {
-        if (p.kind === "index") {
-          if (!p.dragging && this.dist(p.from, centre) > Math.max(0.03, this.palm(h) * 0.35)) p.dragging = true;
-          if (p.dragging) out.push({ type: "scroll", dx: (centre.x - p.last.x) * 2 * this.speed, dy: (p.last.y - centre.y) * 2.5 * this.speed });
-        }
-        p.last = centre;
-        this.held.seen = t;
-        return;
-      }
-      this.pinch = null;
-      if (!p.dragging && t - p.t < PINCH_CLICK_MS) out.push({ type: p.kind === "index" ? "click" : "rightClick", ...p.at });
-      return;
     }
-    if ((index || middle) && !palmShown) {
-      this.pinch = { kind: index ? "index" : "middle", t, at: this.aimed(out), from: centre, last: centre, dragging: false };
-      this.trail = []; this.held.key = ""; this.held.seen = t;
-      return;
+    this.zoomFrom = 0;
+
+    if (left && this.pointing(left)) {
+      this.cursor.seen = t;
+      // The knuckle, not the fingertip: it shakes less. The left hand has the left part of the picture to itself.
+      const k = left.lm[5], w = 0.5 / this.speed, v = 0.5 / this.speed;
+      this.moveTo(t, this.handX.next(clamp((1 - k.x - 0.33) / w + 0.5), t), this.handY.next(clamp((k.y - 0.52) / v + 0.5), t), true, out);
     }
+    this.show(t - this.cursor.seen < CURSOR_MS, out);
 
-    if (palmShown || this.fingersOpen(h)) this.swipeStep(t, centre, palmShown, this.palm(h), out); else this.trail = [];
+    // A right hand at rest is often a fist or an open palm, so those two count as signs on the left hand only.
+    const signOf = (h: HandFrame | undefined, skip: string[]) => (h && h.score > 0.55 && HOLDS[h.gesture] && !skip.includes(h.gesture) ? h : undefined);
+    const sign = signOf(left, []) || (this.cursor.on ? undefined : signOf(right, ["Closed_Fist", "Open_Palm"]));
+    this.hold(t, sign ? sign.side + sign.gesture : "", (sign || hands[0]).lm[9], out, sign && HOLDS[sign.gesture]);
 
-    const rule = h.score > 0.55 ? HOLDS[h.gesture] : undefined;
-    this.hold(t, rule ? h.gesture : "", centre, out, rule);
-    if (rule) return;
-    // The knuckle, not the fingertip: it stays put while the fingers close for a click.
-    const k = h.lm[5];
-    const w = 0.62 / this.speed, v = 0.5 / this.speed;
-    const ready = Math.min(gap(h, 8), gap(h, 12)) > 0.6;
-    this.moveTo(t, this.handX.next(clamp((1 - k.x - 0.5) / w + 0.5), t), this.handY.next(clamp((k.y - 0.52) / v + 0.5), t), ready, out);
+    if (right) this.rightStep(t, right, out); else if (this.stroke.t >= 0 && t - this.stroke.t > GRACE_MS) this.dropRight(t, out);
   }
 
-  private swipeStep(t: number, p: Point, palm: boolean, size: number, out: Action[]) {
-    this.trail = this.trail.filter((q) => t - q.t < 450);
-    this.trail.push({ t, p, palm });
-    if (t - this.swipe.t < 500) { this.trail = [{ t, p, palm }]; return; }
-    // A relaxed hand on its way somewhere is not a swipe: the open palm must be seen for most of it.
-    if (this.trail.filter((q) => q.palm).length * 2 < this.trail.length) return;
-    const a = this.trail[0].p;
-    const dx = -(p.x - a.x) * this.aspect, dy = p.y - a.y; // mirrored: the user's right is +
-    const axis = Math.abs(dx) > Math.abs(dy) * 1.6 ? "x" : Math.abs(dy) > Math.abs(dx) * 1.6 ? "y" : "";
-    // Measured in hands, so it is the same movement near the camera and far from it.
-    if (!axis || Math.abs(axis === "x" ? dx : dy) < Math.min(0.3, Math.max(0.12, size * 1.3))) return;
-    const sign = Math.sign(axis === "x" ? dx : dy);
-    this.trail = [{ t, p, palm }];
-    // Bringing the hand back after a swipe is not a swipe the other way.
-    if (this.swipe.axis === axis && this.swipe.sign === -sign && t - this.swipe.t < 1300) return;
-    this.swipe = { t, axis, sign };
-    this.held.key = "";
-    if (axis === "y") out.push({ type: "scroll", dx: 0, dy: -sign * 0.8, smooth: true });
-    else out.push({ type: "command", name: sign > 0 ? "back" : "forward" }); // like a touchpad
+  private rightStep(t: number, h: HandFrame, out: Action[]) {
+    if (this.zoomStep(t, h, out)) { if (this.stroke.on) this.endStroke(t, out); this.stroke.t = t; this.stroke.last = this.spot(h); this.stroke.anchor = this.stroke.last; this.tap.down = 0; return; }
+    this.tapStep(t, h, out);
+    this.strokeStep(t, h, out);
+  }
+
+  /** One-hand pinch. Held shut and then spread: larger. Thumb and index held open and then brought together: smaller. */
+  private zoomStep(t: number, h: HandFrame, out: Action[]) {
+    const z = this.zoom, gap = this.gap(h);
+    const shut = this.pinching(h, z.still === "shut" || z.mode === "in");
+    const wide = gap > 1.35 && this.out(h, 8) && !this.out(h, 12) && !this.out(h, 16);
+    const still = shut ? "shut" : wide ? "wide" : "";
+    if (still !== z.still) { z.still = still; z.since = t; }
+    // Coming back after a pinch is not a pinch the other way: it has to be held for a moment first.
+    if (still && t - z.since >= 250) {
+      const mode = still === "shut" ? "in" : "out";
+      if (z.mode !== mode) { z.mode = mode; z.gap = mode === "in" ? gap : 0.7; }
+      if (mode === "in") z.gap = Math.min(z.gap, gap);
+      z.moved = t;
+    }
+    if (!z.mode) return shut;
+    const more = z.mode === "in" ? gap > Math.max(z.gap, 0.35) : gap < z.gap;
+    if (more) {
+      const from = z.mode === "in" ? Math.max(z.gap, 0.35) : z.gap;
+      out.push({ type: "zoom", factor: (Math.min(gap, 1.8) + 0.5) / (Math.min(from, 1.8) + 0.5) });
+      z.gap = gap; z.moved = t;
+    }
+    if (t - z.moved > 600) z.mode = "";
+    return z.mode === "in" || shut || gap < 0.5;
+  }
+
+  /** The index finger bends and straightens, as on a touchpad: a click. Index and middle finger together: a right click. */
+  private tapStep(t: number, h: HandFrame, out: Action[]) {
+    const p = this.tap, len = (tip: number) => this.dist(h.lm[tip], h.lm[tip - 3]) / this.palm(h);
+    const index = len(8);
+    if (this.out(h, 16) || this.out(h, 20)) { p.down = 0; p.base = 0; return; }
+    if (p.down) {
+      if (t - p.down > TAP_MS) { p.down = 0; p.base = 0; return; }
+      if (p.two && len(12) > p.base * 0.8) p.two = index > p.base * 0.7; // only the index finger went down
+      if (index < p.base * 0.82) return;
+      p.down = 0; p.seen = t;
+      if (this.cursor.on) out.push({ type: p.two ? "rightClick" : "click", ...this.pointer });
+      return;
+    }
+    if (p.base && t - p.seen < 400 && index < p.base * 0.7) { p.down = t; return; }
+    if (!this.out(h, 8)) return;
+    p.base = Math.max(p.base * 0.98, index); p.seen = t; p.two = this.out(h, 12);
+  }
+
+  /** In picture heights, as the person sees it: right and down are positive. */
+  private spot(h: HandFrame): Point { return { x: -h.lm[9].x * this.aspect, y: h.lm[9].y }; }
+
+  /** The open right hand is two fingers on a touchpad. Closing it a little lifts them off. */
+  private strokeStep(t: number, h: HandFrame, out: Action[]) {
+    const s = this.stroke, at = this.spot(h), size = this.palm(h);
+    const open = h.gesture === "Open_Palm" || (h.gesture === "None" && this.fingersOpen(h));
+    if (!open) { if (s.on && t - s.t > 120) this.endStroke(t, out); if (!s.on) s.t = t; s.last = at; s.anchor = at; s.anchorAt = t; s.back = false; return; }
+    if (s.t < 0 || t - s.t > 400) { s.on = false; s.last = at; s.anchor = at; s.anchorAt = t; s.t = t; return; }
+    const d = { x: at.x - s.last.x, y: at.y - s.last.y }, sec = Math.max(0.001, (t - s.t) / 1000);
+    s.t = t; s.last = at;
+    const slow = Math.hypot(d.x, d.y) / size / sec < 0.6; // hands per second
+    if (!slow) s.slowAt = 0; else if (!s.slowAt) s.slowAt = t;
+    const rested = s.slowAt > 0 && t - s.slowAt >= 150;
+
+    if (!s.on) {
+      if (rested) { s.back = false; s.anchor = at; s.anchorAt = t; return; }
+      const m = { x: at.x - s.anchor.x, y: at.y - s.anchor.y }, far = Math.hypot(m.x, m.y);
+      if (far < size * 0.3) return;
+      const dir = { x: m.x / far, y: m.y / far };
+      // Bringing the hand back for the next swipe does not undo this one.
+      if (t - s.endedAt < 500 && dir.x * s.dir.x + dir.y * s.dir.y < -0.3) s.back = true;
+      if (s.back) { s.anchor = at; return; }
+      s.on = true; s.dir = dir; s.way = { x: 0, y: 0 }; s.fast = [];
+      s.rail = Math.abs(dir.y) > Math.abs(dir.x) * 2.5 ? "y" : Math.abs(dir.x) > Math.abs(dir.y) * 2.5 ? "x" : "";
+      d.x = m.x; d.y = m.y;
+    } else if (d.x * s.dir.x + d.y * s.dir.y < -size * 0.08) { this.endStroke(t, out); s.back = true; s.anchor = at; return; }
+    else if (rested) { this.endStroke(t, out); s.anchor = at; return; }
+
+    if (s.rail === "x") d.y = 0; else if (s.rail === "y") d.x = 0;
+    s.way.x += d.x; s.way.y += d.y;
+    const g = SCROLL_GAIN * this.speed, dx = (d.x / this.aspect) * g, dy = d.y * g;
+    s.fast = [...s.fast.filter((v) => t - v.t < 600), { t, x: dx / sec, y: dy / sec }];
+    out.push({ type: "scroll", dx, dy });
+  }
+
+  private endStroke(t: number, out: Action[]) {
+    const s = this.stroke, fastest = Math.max(...s.fast.map((q) => Math.hypot(q.x, q.y)), 0);
+    const v = s.fast.filter((q) => t - q.t < 600 && Math.hypot(q.x, q.y) > fastest / 3).sort((a, b) => Math.hypot(b.x, b.y) - Math.hypot(a.x, a.y));
+    s.on = false; s.endedAt = t;
+    if (s.rail === "x" && Math.abs(s.way.x) > 0.2) out.push({ type: "swipe", name: s.way.x > 0 ? "back" : "forward" });
+    // The middle of the quick part, not its peak: one misread picture must not send the page flying.
+    const m = v[Math.floor(v.length / 2)];
+    if (m && Math.hypot(m.x, m.y) > 0.5) out.push({ type: "fling", vx: Math.max(-2, Math.min(2, m.x / 2)), vy: Math.max(-2, Math.min(2, m.y / 2)) });
   }
 
   private learnBlink(t: number, f: FaceFrame, open: number) {
@@ -300,5 +384,39 @@ export class GestureEngine {
     if (!dir) e.edgeAt = 0;
     else if (!e.edgeAt) e.edgeAt = t;
     else if (t - e.edgeAt > 500) out.push({ type: "scroll", dx: 0, dy: dir * 0.0007 * dt });
+  }
+}
+
+type Seen = HandFrame & { label: "L" | "R"; sure: number };
+/** Two readers each follow one hand. This tells them which hand is whose, and where not to look. */
+export class HandPair {
+  private votes = { L: 0, R: 0 };
+  private at: { L: [number, number] | null; R: [number, number] | null } = { L: null, R: null };
+
+  /** The part of the picture, left to right, to hide from this reader: where the other hand is. */
+  cover(side: "L" | "R"): [number, number] | null {
+    const other = this.at[side === "L" ? "R" : "L"];
+    // The picture is not mirrored: the person's right hand is on its left.
+    return other && (side === "L" ? [0, other[1] + 0.02] : [other[0] - 0.02, 1]);
+  }
+
+  merge(l: Seen | null, r: Seen | null): HandFrame[] {
+    const out: HandFrame[] = [];
+    for (const [side, h] of [["L", l], ["R", r]] as const) {
+      if (!h) { this.votes[side] = 0; this.at[side] = null; continue; }
+      const own = side === "L" ? h.lm[9].x > 0.5 : h.lm[9].x < 0.5;
+      // A single picture can name the wrong hand, mostly with a pointing finger, so the votes of the last ones are added up.
+      this.votes[side] = Math.max(-2, Math.min(2, this.votes[side] * 0.85 + (h.label === side ? h.sure : -h.sure) + (own ? 0.15 : -0.15)));
+    }
+    if (l && r && Math.hypot(l.lm[9].x - r.lm[9].x, l.lm[9].y - r.lm[9].y) < 0.08) {
+      if (this.votes.L > this.votes.R) r = null; else l = null; // both read the same hand
+    }
+    for (const [side, h] of [["L", l], ["R", r]] as const) {
+      const mine = h && this.votes[side] > 0.3;
+      const xs = mine ? h.lm.map((p) => p.x) : [];
+      this.at[side] = mine ? [Math.min(...xs), Math.max(...xs)] : null;
+      if (mine) out.push({ lm: h.lm, gesture: h.gesture, score: h.score, side });
+    }
+    return out;
   }
 }

@@ -5634,10 +5634,10 @@ html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 3
 :is(#x#x#x, *):has(> .icon3d:is([data-tile], [data-bare])) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
 
 /* ─── Hand and eye control: pointer, camera panel, option list (same dark look in every theme) ─── */
-.gc-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; transform: translate(50vw, 50vh); transition: transform .09s linear; }
+.gc-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; transform: translate(50vw, 50vh); transition: transform .09s linear, opacity .15s; }
 .gc-cursor span { display: block; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; background: rgba(37, 99, 235, .35); box-shadow: 0 0 0 2px #1d4ed8, 0 2px 8px rgba(0, 0, 0, .4); }
 .gc-cursor[data-hit="1"] span { background: rgba(37, 99, 235, .85); }
-.gc-cursor[data-paused="1"] { opacity: .35; }
+.gc-cursor:not([data-on="1"]) { opacity: 0; }
 .gc-panel { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147482000; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 14px; background: #111827; color: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
 /* The picture is never shown. Not display: none, because Safari then stops giving pictures to read. */
 .gc-panel video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -5686,13 +5686,13 @@ html[data-planner] main :is(h2, h3, .box-title) > .icon3d:first-child { width: 3
 .gc-guide-tip { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 8px; font-size: 14px; line-height: 1.4; }
 .gc-open { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .gc-guide [data-motion="side"] > g { animation: gc-side 2.2s ease-in-out infinite alternate; }
-  .gc-guide [data-motion="up"] > g { animation: gc-up 2s ease-in-out infinite; }
+  .gc-guide [data-motion="side"] { animation: gc-side 2.2s ease-in-out infinite alternate; }
+  .gc-guide [data-motion="down"] { animation: gc-down 2s ease-in-out infinite; }
   .gc-open { animation: gc-swap 1.8s steps(1) infinite; }
   .gc-shut { animation: gc-swap 1.8s steps(1) -.9s infinite; }
 }
 @keyframes gc-side { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
-@keyframes gc-up { 0%, 15% { transform: translateY(14px); } 70%, 100% { transform: translateY(-12px); } }
+@keyframes gc-down { 0%, 15% { transform: translateY(-4px); } 70%, 100% { transform: translateY(14px); } }
 @keyframes gc-swap { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @media (max-width: 767px) {
   .gc-guide-back { padding: 12px 12px calc(172px + env(safe-area-inset-bottom)); }
