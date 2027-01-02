@@ -6,24 +6,51 @@ const FILES = "/vision/1.5.0";
 const MIN_HAND = 0.08;
 /** Below this the sign is not trusted: 0.3% of hands making no sign get past it. */
 const SURE = 0.8;
-let handTask, faceTask, handSign, resting = null;
-const sheet = new OffscreenCanvas(1, 1), pen = sheet.getContext("2d", { willReadFrequently: true });
+let handTask, faceTask, handSign, readMove, resting = null;
+const sheet = new OffscreenCanvas(1, 1), pen = sheet.getContext("2d");
 
 async function start({ hand, eyes }) {
   const vision = await import(`${FILES}/vision_bundle.mjs`);
   const files = await vision.FilesetResolver.forVisionTasks(FILES, true);
   // The library uses its loader up each time it creates something, and a module is only run once, so hand the loader back each time.
   const { default: loader } = await import(`${FILES}/vision_wasm_module_internal.js`);
-  // On the processor: the graphics card is a little faster per picture, but freezes the whole page for 6 to 9 seconds at the first one.
-  const make = (maker, file, options) => {
+  const make = (maker, file, options, delegate) => {
     self.ModuleFactory = loader;
-    return maker.createFromOptions(files, { baseOptions: { modelAssetPath: `${FILES}/${file}`, delegate: "CPU" }, runningMode: "VIDEO", ...options });
+    return maker.createFromOptions(files, { baseOptions: { modelAssetPath: `${FILES}/${file}`, delegate }, canvas: new OffscreenCanvas(1, 1), runningMode: "VIDEO", ...options });
+  };
+  // The graphics card reads a hand about three times as fast as the processor. Its very first picture on a computer takes 10 to 30 seconds,
+  // while the browser prepares it and keeps the result, so that is done here, before the control says it is ready.
+  const quick = async (maker, file, options, method) => {
+    if (hasGraphicsCard()) {
+      let task;
+      try {
+        task = await make(maker, file, options, "GPU");
+        const blank = new OffscreenCanvas(640, 480);
+        blank.getContext("2d").fillRect(0, 0, 640, 480);
+        let took = 0;
+        for (let t = 1; t <= 6; t++) { const from = performance.now(); task[method](blank, t); took = t === 1 ? 0 : took + performance.now() - from; }
+        if (took / 5 < 90) return task;
+      } catch { /* no good on this device: the processor does it */ }
+      task?.close();
+    }
+    return make(maker, file, options, "CPU");
   };
   if (hand) {
-    ({ handSign } = await import("/vision/hand-signs-1.mjs"));
-    handTask = await make(vision.GestureRecognizer, "gesture_recognizer.task", { numHands: 1, minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5 });
+    ({ handSign } = await import("/vision/hand-signs-2.mjs"));
+    readMove = (await import("/vision/hand-moves-1.mjs")).moveReader();
+    handTask = await quick(vision.GestureRecognizer, "gesture_recognizer.task", { numHands: 1, minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5 }, "recognizeForVideo");
   }
-  if (eyes) faceTask = await make(vision.FaceLandmarker, "face_landmarker.task", { outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
+  if (eyes) faceTask = await quick(vision.FaceLandmarker, "face_landmarker.task", { outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true }, "detectForVideo");
+}
+
+/** False where the browser only imitates a graphics card: that is slower than using the processor directly. */
+function hasGraphicsCard() {
+  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|basic render|software/i.test(name);
 }
 
 function readHand(picture, t, cover) {
@@ -50,11 +77,12 @@ function readHand(picture, t, cover) {
     return null;
   }
   const s = handSign(lm, aspect);
-  return { lm, gesture: s.score > SURE ? s.gesture : "None", score: s.score, label: who.categoryName === "Left" ? "L" : "R", sure: who.score };
+  return { lm, move: readMove(lm, aspect, t), gesture: s.score > SURE ? s.gesture : "None", score: s.score, label: who.categoryName === "Left" ? "L" : "R", sure: who.score };
 }
 
 function read({ picture, t, hand: wantHand, face: wantFace, cover }) {
   const hand = handTask && wantHand ? readHand(picture, t, cover) : null;
+  if (handTask && !hand) readMove(null, 1, t);
   let face = null;
   if (faceTask && wantFace && !hand) {
     const r = faceTask.detectForVideo(picture, t);

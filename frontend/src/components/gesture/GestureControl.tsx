@@ -10,7 +10,8 @@ import { GestureGuide, type GuideFrame } from "./GestureGuide";
 
 /** Hand and head control through the webcam or the phone's front camera. Pictures are read inside the browser and never saved or sent. */
 
-const FRAME_MS = 40;
+/** At most one picture in this time: a webcam gives about 30 a second. */
+const FRAME_MS = 30;
 
 /** shut: how this person's closed eyes look to the camera, learned while they use it. */
 type Prefs = { hands: boolean; eyes: boolean; speed: number; shut?: number };
@@ -20,19 +21,19 @@ type Reply = { ready?: boolean; error?: string; hand?: Parameters<HandPair["merg
 const LEFT_GUIDE = [
   ["Point with your left index finger", "The pointer appears and follows your hand"],
   ["Lower that finger", "The pointer goes away"],
+  ["Pinch: thumb and index finger together and apart", "Click (the right hand can do this too)"],
   ["Hold a fist", "Close the open window or menu"],
   ["Hold an open palm still for two seconds", "Pause; do it again to resume"],
 ];
 const RIGHT_GUIDE = [
-  ["Bend your index finger and straighten it", "Click where the left hand points (twice quickly: double click)"],
-  ["Bend index and middle finger together", "Right click"],
-  ["Swipe your open hand down, up, sideways or diagonally", "Scroll that way; the page runs on and slows down"],
+  ["Pinch: thumb and index finger together and apart", "Click where the left hand points (twice quickly: double click)"],
+  ["Pinch and hold still for a second", "Right click"],
+  ["Swipe down, up, sideways or diagonally", "The page goes that way, runs on and slows down"],
+  ["Pinch, hold and move your hand", "Scroll slowly and exactly, in any direction"],
   ["Swipe right or left where nothing scrolls sideways", "Go back or forward"],
-  ["Hold thumb and index finger together, then spread them", "Zoom in"],
-  ["Hold thumb and index finger apart, then bring them together", "Zoom out"],
 ];
 const BOTH_GUIDE = [
-  ["Pinch with both hands, move them apart or together", "Zoom in or out"],
+  ["Pinch with both hands, then move them apart or together", "Zoom in or out"],
   ["Show both open palms", "Zoom back to normal"],
   ["Thumb up / thumb down", "Top / bottom of the page"],
   ["Victory sign", "Open search"],
@@ -133,7 +134,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       const p = JSON.parse(localStorage.getItem(prefKey) || "{}");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is not there while the server renders
       setPrefs({ hands: p.hands !== false, eyes: p.eyes === true, speed: Math.min(1.6, Math.max(0.6, Number(p.speed) || 1)), shut: Number(p.shut) || undefined });
-      setGuideOn(localStorage.getItem(`gesture_guide_${userId}`) !== "2");
+      setGuideOn(localStorage.getItem(`gesture_guide_${userId}`) !== "3");
       setWanted(sessionStorage.getItem("gesture_control_on") === String(userId));
     } catch {}
   }, [prefKey, userId]);
@@ -143,7 +144,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
   };
   const endGuide = () => {
     setGuideOn(false);
-    try { localStorage.setItem(`gesture_guide_${userId}`, "2"); } catch {}
+    try { localStorage.setItem(`gesture_guide_${userId}`, "3"); } catch {}
   };
   const turn = useCallback((on: boolean) => {
     setWanted(on);
@@ -290,7 +291,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     const stayAwake = () => navigator.wakeLock?.request("screen").then((w) => { if (live) awake = w; else w.release(); }).catch(() => {});
     const closeCamera = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
     const openCamera = async () => {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
+      const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: { ideal: 30 }, facingMode: "user" }, audio: false });
       if (!live || document.hidden) { s.getTracks().forEach((t) => t.stop()); return; }
       closeCamera();
       stream = s;
@@ -303,20 +304,24 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     // One picture at a time: the next is taken when the worker has read the last one.
     let lastFrame = -1, sentAt = 0, label = "", turn = 0, handAt = -1e9, waiting = 0;
     const sides = hands ? (["L", "R"] as const) : (["L"] as const);
-    let replies: Reply[] = [];
+    let replies: Reply[] = [], busy = [true, true];
     const next = async () => {
       if (!live) return;
       if (stream && el.readyState >= 2 && el.currentTime !== lastFrame) {
         lastFrame = el.currentTime;
         try {
-          const pictures = await Promise.all(sides.map(() => createImageBitmap(el)));
+          const face = eyes && performance.now() - handAt > 500;
+          // With no hand about, looking for one in every third picture leaves the time to the head and eyes.
+          const hand = hands && (!face || turn % 3 === 0);
+          // The readers share the graphics card. One that has no hand looks only now and then, so the hand that is up is read twice as often.
+          const all = !busy.some(Boolean) || turn % 4 === 0;
+          const ask = sides.map((_, i) => i).filter((i) => all || busy[i] || (face && i === 0));
+          turn++;
+          const pictures = await Promise.all(ask.map(() => createImageBitmap(el)));
           if (!live || workers.length < sides.length) { pictures.forEach((p) => p.close()); return; }
           sentAt = performance.now();
-          waiting = sides.length; replies = [];
-          const face = eyes && sentAt - handAt > 500;
-          // With no hand about, looking for one in every third picture leaves the time to the head and eyes.
-          const hand = hands && (!face || turn++ % 3 === 0);
-          workers.forEach((w, i) => w.postMessage({ t: sentAt, picture: pictures[i], hand, face: face && i === 0, cover: pair.cover(sides[i]) }, [pictures[i]]));
+          waiting = ask.length; replies = [];
+          ask.forEach((i, k) => workers[i].postMessage({ t: sentAt, picture: pictures[k], hand, face: face && i === 0, cover: pair.cover(sides[i]) }, [pictures[k]]));
           return;
         } catch { /* the camera was just closed; look again shortly */ }
       }
@@ -327,10 +332,15 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       if (data.error) { fail(new Error(data.error)); return; }
       replies[i] = data;
       if (--waiting) return;
-      if (data.ready) setStatus("on");
+      if (data.ready) {
+        // One after the other: the second reader then finds everything the browser has prepared for the first.
+        if (workers.length < sides.length) { begin(workers.length); return; }
+        setStatus("on");
+      }
       else {
-        const found = hands ? pair.merge(replies[0].hand || null, replies[1].hand || null) : [], face = replies[0].face;
-        if (replies.some((q) => q.hand)) handAt = sentAt;
+        const found = hands ? pair.merge(replies[0]?.hand || null, replies[1]?.hand || null) : [], face = replies[0]?.face;
+        busy = sides.map((side) => found.some((h) => h.side === side));
+        if (replies.some((q) => q?.hand)) handAt = sentAt;
         if (el.videoHeight) eng.aspect = el.videoWidth / el.videoHeight;
         const actions = eng.step({ t: sentAt, hands: found, face });
         // While practising, only the guide itself can be clicked and nothing else happens on the page.
@@ -344,6 +354,15 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
         if (text !== label) { label = text; setSeen(text); }
       }
       timer = setTimeout(next, Math.max(0, (eng.paused ? 200 : FRAME_MS) - (performance.now() - sentAt)));
+    };
+
+    const begin = (i: number) => {
+      const w = new Worker("/gesture-worker.js?v=3", { type: "module" });
+      workers.push(w);
+      w.onmessage = ({ data }: MessageEvent<Reply>) => onReply(i, data);
+      w.onerror = (e) => fail(new Error(e.message || "worker"));
+      waiting = 1; replies = [];
+      w.postMessage({ start: { hand: hands, eyes: eyes && i === 0 } });
     };
 
     // The camera is let go while the tab is hidden, so its light goes off and other programs can use it.
@@ -360,14 +379,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
         if (!navigator.mediaDevices) throw new DOMException("", "NotFoundError");
         await openCamera();
         if (!live) return;
-        waiting = sides.length; replies = [];
-        sides.forEach((_, i) => {
-          const w = new Worker("/gesture-worker.js?v=2", { type: "module" });
-          workers.push(w);
-          w.onmessage = ({ data }: MessageEvent<Reply>) => onReply(i, data);
-          w.onerror = (e) => fail(new Error(e.message || "worker"));
-          w.postMessage({ start: { hand: hands, eyes: eyes && i === 0 } });
-        });
+        begin(0);
         document.addEventListener("visibilitychange", onVisible);
       } catch (e) { fail(e); }
     })();
@@ -399,7 +411,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
 
   const choice = hands && eyes ? "both" : eyes ? "eyes" : "hands";
   const CHOICES = [
-    ["hands", "Hands", "Left hand points, right hand clicks and scrolls"],
+    ["hands", "Hands", "Left hand points, pinch to click, right hand scrolls"],
     ["eyes", "Head and eyes", "Turn your head to point, close your eyes to click"],
     ["both", "Both together", "Head and eyes take over while no hand is up"],
   ] as const;
@@ -460,7 +472,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
           {running && <div ref={cursor} className="gc-cursor" aria-hidden="true"><span /></div>}
           <section className="gc-panel" aria-label="Hand and eye control">
             {running && <video ref={video} muted playsInline aria-hidden="true" />}
-            <p role="status">{status === "error" ? error : note || (status !== "on" ? "Starting the camera" : paused ? "Paused" : zoom !== 1 ? `${seen} · ${Math.round(zoom * 100)}%` : seen || "Starting the camera")}</p>
+            <p role="status">{status === "error" ? error : note || (status !== "on" ? "Getting ready. The first time takes up to half a minute" : paused ? "Paused" : zoom !== 1 ? `${seen} · ${Math.round(zoom * 100)}%` : seen || "Starting the camera")}</p>
             <div className="gc-actions">
               {running && status === "on" && <button type="button" className="gc-btn" onClick={togglePause} aria-label={paused ? "Resume" : "Pause"} title={paused ? "Resume" : "Pause"}>{paused ? <Play /> : <Pause />}</button>}
               {running && eyes && <button type="button" className="gc-btn" onClick={() => engine.current?.recentre()} aria-label="Re-centre the pointer" title="Look at the middle of the screen, then press"><Crosshair /></button>}

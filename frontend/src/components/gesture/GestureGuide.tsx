@@ -12,7 +12,6 @@ const POSES = {
   palm: [[57,86],[44,81],[37,68],[36,57],[32,48],[45,50],[44,36],[44,27],[45,19],[53,49],[51,33],[51,23],[51,14],[60,50],[59,35],[58,26],[57,17],[68,54],[67,43],[66,35],[64,29]],
   point: [[50,86],[40,78],[35,66],[39,56],[45,49],[39,48],[39,32],[40,22],[41,14],[49,50],[50,42],[47,54],[45,61],[57,55],[56,50],[52,63],[51,68],[65,60],[62,56],[58,65],[57,68]],
   pinch: [[58,86],[46,79],[38,72],[30,66],[25,59],[51,52],[40,44],[33,48],[29,54],[56,48],[50,33],[46,23],[44,14],[61,49],[62,34],[62,23],[61,14],[66,54],[71,42],[74,34],[75,27]],
-  bent: [[56,77],[44,69],[33,54],[34,38],[44,30],[39,36],[37,23],[38,39],[39,44],[48,36],[47,25],[46,44],[47,46],[57,38],[56,27],[55,46],[56,49],[67,41],[65,32],[63,45],[64,48]],
   spread: [[67,86],[54,81],[42,72],[30,67],[20,67],[52,49],[50,33],[50,23],[50,14],[61,50],[61,43],[61,57],[61,65],[71,54],[71,48],[69,61],[67,68],[80,58],[80,52],[76,60],[74,65]],
   thumb: [[75,75],[67,55],[57,39],[51,26],[50,15],[37,50],[25,54],[31,55],[38,54],[36,63],[27,64],[33,64],[40,64],[37,75],[31,74],[36,74],[43,74],[40,85],[34,83],[40,83],[46,82]],
 };
@@ -55,9 +54,9 @@ const did = (f: GuideFrame, name: string) => f.actions.some((a) => a.type === "c
 const STEPS: Step[] = [
   { part: "hands", hands: [{ side: "L", pose: "palm" }, { side: "R", pose: "palm" }], title: "Show both hands", text: "Sit about an arm's length from the camera and raise both hands, palms to the screen.", tip: "Keep them apart, each on its own side. Light on your hands helps.", count: (f) => (f.hands.length > 1 ? 0.1 : 0) },
   { part: "hands", hands: [{ side: "L", pose: "point", motion: "side" }], title: "Left hand: pointer", text: "Point with your left index finger. The ring appears. Move your hand to bring it onto each circle.", tip: "Lower the finger and the pointer goes away.", task: "targets" },
-  { part: "hands", hands: [{ side: "L", pose: "point" }, { side: "R", pose: "point", then: "bent" }], title: "Right hand: click", text: "Keep the ring on the button with your left hand. Raise your right index finger, bend it and straighten it.", tip: "Like tapping a touchpad. Index and middle finger together is a right click.", task: "button" },
-  { part: "hands", hands: [{ side: "R", pose: "palm", motion: "down" }], title: "Scroll", text: "Swipe your open right hand down, then up. The page goes the same way. Sideways and diagonal work too.", tip: "Close your hand a little to lift it off, like fingers from a touchpad.", count: (f) => f.actions.reduce((n, a) => n + (a.type === "scroll" ? (Math.abs(a.dy) + Math.abs(a.dx)) * 0.5 : 0), 0) },
-  { part: "hands", hands: [{ side: "R", pose: "pinch", then: "spread" }], title: "Zoom", text: "Hold your right thumb and index finger together for a moment, then spread them. Bring them together again to zoom out.", tip: "Hold still for a moment before each one.", count: (f) => f.actions.reduce((n, a) => n + (a.type === "zoom" ? Math.abs(a.factor - 1) * 2.5 : 0), 0) },
+  { part: "hands", hands: [{ side: "L", pose: "point" }, { side: "R", pose: "spread", then: "pinch" }], title: "Pinch to click", text: "Keep the ring on the button with your left hand. With your right hand, touch thumb and index finger together and open them again.", tip: "Hold the hand still while you pinch. Pinching with the left hand works too.", task: "button" },
+  { part: "hands", hands: [{ side: "R", pose: "palm", motion: "down" }], title: "Swipe to scroll", text: "Swipe your right hand down, then up, as if you push the page. Sideways and diagonal work too.", tip: "For slow, exact scrolling: pinch, hold, and move your hand.", count: (f) => f.actions.reduce((n, a) => n + (a.type === "fling" ? 0.5 : a.type === "scroll" ? (Math.abs(a.dy) + Math.abs(a.dx)) * 0.5 : 0), 0) },
+  { part: "hands", hands: [{ side: "L", pose: "pinch" }, { side: "R", pose: "pinch" }], title: "Zoom with both hands", text: "Pinch with both hands and keep them shut. Move them apart to zoom in, and together to zoom out.", tip: "Show both open palms to go back to normal size.", count: (f) => f.actions.reduce((n, a) => n + (a.type === "zoom" ? Math.abs(a.factor - 1) * 2.5 : 0), 0) },
   { part: "hands", hands: [{ side: "R", pose: "palm", motion: "side" }], title: "Go back or forward", text: "Swipe your open right hand to the right to go back, or to the left to go forward.", tip: "One clear swipe. Bringing your hand back does nothing.", count: (f) => (f.actions.some((a) => a.type === "swipe") ? 1 : 0) },
   { part: "hands", hands: [{ side: "L", pose: "thumb" }], title: "Hold a sign", text: "Hold a thumb up, still, until the step is done. It takes you to the top of the page.", tip: "Every sign works this way: hold it still for about a second.", count: (f) => (did(f, "top") ? 1 : 0) },
   { part: "hands", hands: [{ side: "L", pose: "palm" }], title: "Take a break", text: "Hold your open left palm still. That pauses everything, and the same sign starts it again.", tip: "Use it when you talk to someone or drink your coffee.", count: (f) => (did(f, "pause") ? 1 : 0) },
@@ -143,7 +142,7 @@ export function GestureGuide({ feedRef, hands, eyes, ready, onDone }: {
             <h2 id="gc-guide-title">{last ? "You are ready" : "Learn the gestures in two minutes"}</h2>
             {last ? (
               <ul>
-                {hands && <><li><b>Left hand</b>: point to move the pointer, hold an open palm to pause</li><li><b>Right hand</b>: tap your index finger to click, swipe to scroll, pinch to zoom</li></>}
+                {hands && <><li><b>Left hand</b>: point to move the pointer, hold an open palm to pause</li><li><b>Right hand</b>: pinch to click, swipe to scroll. Pinch with both hands to zoom</li></>}
                 {eyes && <><li><b>Turn your head</b> to move, <b>close both eyes</b> for a moment to click</li><li>Pointer off centre? Press the cross-hair button in the bar below</li></>}
                 <li>The full list is behind the settings button in the bar below</li>
               </ul>
@@ -156,7 +155,7 @@ export function GestureGuide({ feedRef, hands, eyes, ready, onDone }: {
             )}
             <footer>
               {last && <button type="button" className="gc-quiet" onClick={() => go(0)}>Practise again</button>}
-              <button type="button" className="gc-main" disabled={!last && !ready} onClick={() => (last ? onDone() : go(0))}>{last ? "Start using it" : ready ? "Start" : "Starting the camera"}</button>
+              <button type="button" className="gc-main" disabled={!last && !ready} onClick={() => (last ? onDone() : go(0))}>{last ? "Start using it" : ready ? "Start" : "Getting ready"}</button>
             </footer>
           </>
         ) : (

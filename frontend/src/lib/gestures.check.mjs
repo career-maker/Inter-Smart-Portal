@@ -1,6 +1,7 @@
 // Run: node frontend/src/lib/gestures.check.mjs
 import assert from "node:assert/strict";
 import { GestureEngine, HandPair } from "./gestures.ts";
+import { moveReader } from "../../public/vision/hand-moves-1.mjs";
 
 // A hand with its palm centre at x,y. pinch: "index" | "middle" | "". open: fingers stretched.
 const hand = (x, y, { gesture = "None", pinch = "", open = false } = {}) => {
@@ -47,41 +48,53 @@ run(e, rep(5, H(index("L", 0.5, 0.52))), 2000);
 a = run(e, rep(12, {}), 2250);
 assert.deepEqual(a.filter((q) => q.type === "cursor").map((q) => q.on), [false]);
 
-// left points, the right index finger taps: a click where the pointer is. Without the pointer nothing is clicked
-const taps = (left, two = false, n = 3) => names(run(new GestureEngine(), [...rep(8, H(...left, index("R", 0.3, 0.5, { two }))), ...rep(n, H(...left, index("R", 0.3, 0.5, { two, bend: 1 }))), ...rep(4, H(...left, index("R", 0.3, 0.5, { two })))]));
-assert.deepEqual(taps([index("L", 0.7, 0.5)]), ["click"]);
-assert.deepEqual(taps([index("L", 0.7, 0.5)], true), ["rightClick"]);
-assert.deepEqual(taps([]), []);
-assert.deepEqual(taps([index("L", 0.7, 0.5)], false, 20), []); // a finger left bent
+// a pinch with either hand clicks where the left one points. Without the pointer nothing is clicked
+const at = (side, x, y, gap) => H(...(side === "L" ? [index("L", x, y, { gap })] : [index("L", 0.7, 0.5), index("R", x, y, { gap })]));
+const pinch = (side, n = 4, move = 0) => names(run(new GestureEngine(), [...rep(10, at(side, 0.6, 0.5, 1)), ...rep(n, (i) => at(side, 0.6, 0.5 + move * i, 0.1)), ...rep(4, at(side, 0.6, 0.5 + move * n, 1))]));
+assert.deepEqual(pinch("R"), ["click"]);
+assert.deepEqual(pinch("L"), ["click"]);
+assert.deepEqual(names(run(new GestureEngine(), [...rep(8, H(index("R", 0.3, 0.5, { gap: 1 }))), ...rep(4, H(index("R", 0.3, 0.5, { gap: 0.1 }))), ...rep(4, H(index("R", 0.3, 0.5, { gap: 1 })))])), []);
+assert.deepEqual(pinch("R", 25), ["rightClick"]); // held still
+assert.deepEqual(names(run(new GestureEngine(), [...rep(20, at("R", 0.3, 0.5, 0.1)), ...rep(4, at("R", 0.3, 0.5, 1))])), []); // fingers that were never apart: a hand at rest
+assert.deepEqual(names(run(new GestureEngine(), [...rep(8, (i) => at("R", 0.3, 0.2 + i * 0.04, 1)), ...rep(4, at("R", 0.3, 0.52, 0.1)), ...rep(4, at("R", 0.3, 0.52, 1))])), []); // a hand on its way
+// pinched, held for a moment and then moved: the page goes along, runs on, and nothing is clicked
+a = run(new GestureEngine(), [...rep(10, at("R", 0.3, 0.3, 1)), ...rep(6, at("R", 0.3, 0.3, 0.1)), ...rep(8, (i) => at("R", 0.3 - i * 0.02, 0.3 + i * 0.03, 0.1)), ...rep(4, at("R", 0.16, 0.51, 1))]);
+assert.ok(scrolled(a)[1] > 0.2 && scrolled(a)[0] > 0.1, String(scrolled(a)));
+assert.ok(a.some((q) => q.type === "fling" && q.vy > 0) && !names(a).includes("click"));
+// both hands pinched, moving apart; letting go does not click
+a = run(new GestureEngine(), [...rep(8, H(index("R", 0.4, 0.5, { gap: 1 }), index("L", 0.6, 0.5, { gap: 1 }))), ...rep(6, (i) => H(index("R", 0.4 - i * 0.03, 0.5, { gap: 0.1 }), index("L", 0.6 + i * 0.03, 0.5, { gap: 0.1 }))), ...rep(4, H(index("R", 0.25, 0.5, { gap: 1 }), index("L", 0.75, 0.5, { gap: 1 })))]);
+assert.ok(zoomed(a) > 1.5 && !names(a).includes("click"));
 
-// the open right hand scrolls the way it goes, runs on, and bringing it back does not scroll back
-const open = (x, y) => R(x, y, { gesture: "Open_Palm", open: true });
-const path = (pts, n = 6) => pts.slice(1).flatMap((p, k) => rep(n, (i) => H(open(pts[k][0] + ((p[0] - pts[k][0]) * (i + 1)) / n, pts[k][1] + ((p[1] - pts[k][1]) * (i + 1)) / n))));
-const swipe = (...pts) => run(new GestureEngine(), [...rep(4, H(open(...pts[0]))), ...path(pts), ...rep(6, H(open(...pts.at(-1))))]);
-a = swipe([0.3, 0.35], [0.3, 0.7], [0.3, 0.35]);
-assert.ok(scrolled(a)[1] > 0.8 && scrolled(a)[0] === 0, String(scrolled(a)));
-assert.ok(a.some((q) => q.type === "fling" && q.vy > 0));
-assert.ok(scrolled(swipe([0.3, 0.7], [0.3, 0.35], [0.3, 0.7]))[1] < -0.8);
-const [dx, dy] = scrolled(swipe([0.5, 0.35], [0.25, 0.65]));
-assert.ok(dx > 0.4 && dy > 0.4); // diagonal, down and to the person's right
-assert.deepEqual(swipe([0.6, 0.5], [0.3, 0.5]).filter((q) => q.type === "swipe").map((q) => q.name), ["back"]);
-assert.deepEqual(swipe([0.3, 0.5], [0.6, 0.5]).filter((q) => q.type === "swipe").map((q) => q.name), ["forward"]);
-// after a rest the other way is meant
-a = run(new GestureEngine(), [...rep(4, H(open(0.3, 0.35))), ...path([[0.3, 0.35], [0.3, 0.7]]), ...rep(14, H(open(0.3, 0.7))), ...path([[0.3, 0.7], [0.3, 0.35]]), ...rep(6, H(open(0.3, 0.35)))]);
-assert.ok(a.some((q) => q.type === "scroll" && q.dy < 0) && Math.abs(scrolled(a)[1]) < 0.3);
-// a closed hand or the left hand does not scroll; an open right palm at rest does not pause
-assert.deepEqual(names(run(new GestureEngine(), rep(10, (i) => H(R(0.3, 0.3 + i * 0.04))))), []);
-assert.ok(!names(run(new GestureEngine(), rep(10, (i) => H(L(0.3, 0.3 + i * 0.04, { gesture: "Open_Palm", open: true }))))).includes("scroll"));
-assert.deepEqual(names(run(new GestureEngine(), rep(60, H(open(0.3, 0.5))))), []);
+// one swipe moves the page once, the way the hand went; the hand coming back does nothing; sideways it can also mean back or forward
+const swipe = (...moves) => run(new GestureEngine(), [...rep(5, null), ...moves, ...rep(3, null)].map((m) => H({ ...R(0.3, 0.5), move: m && { sure: m[2] ?? 0.97, x: m[0], y: m[1] } })));
+const flings = (b) => b.filter((q) => q.type === "fling").map((q) => [Math.sign(q.vx), Math.sign(q.vy)]);
+assert.deepEqual(flings(swipe(...rep(6, [0, 0.95]), ...rep(3, [0, 0, 0.1]), ...rep(4, [0, -0.95]))), [[0, 1]]);
+assert.deepEqual(flings(swipe(...rep(6, [0, 0.95]), ...rep(12, [0, 0, 0.1]), ...rep(4, [0, -0.95]))), [[0, 1], [0, -1]]);
+assert.deepEqual(flings(swipe(...rep(5, [0.5, 0.45]))), [[1, 1]]);
+assert.deepEqual(flings(swipe([0, 0.95], [0, 0, 0.1], [0, 0.95])), []); // one misread picture
+assert.deepEqual(swipe(...rep(5, [0.95, 0.05])).filter((q) => q.type === "swipe").map((q) => q.name), ["back"]);
+assert.deepEqual(swipe(...rep(5, [-0.95, 0.05])).filter((q) => q.type === "swipe").map((q) => q.name), ["forward"]);
+assert.deepEqual(names(run(new GestureEngine(), rep(60, H(R(0.3, 0.5, { gesture: "Open_Palm", open: true }))))), []); // at rest
 
-// one-hand pinch: held shut and spread = in, held wide and closed = out, and no click comes of it
-const pinch = (...gaps) => run(new GestureEngine(), gaps.flatMap((g, k) => [...(k ? rep(5, (i) => H(index("L", 0.7, 0.5), index("R", 0.3, 0.5, { gap: gaps[k - 1] + ((g - gaps[k - 1]) * (i + 1)) / 5 }))) : []), ...rep(8, H(index("L", 0.7, 0.5), index("R", 0.3, 0.5, { gap: g })))]));
-assert.ok(zoomed(pinch(0.1, 1.6)) > 1.5, String(zoomed(pinch(0.1, 1.6))));
-assert.ok(zoomed(pinch(1.6, 0.1)) < 0.75, String(zoomed(pinch(1.6, 0.1))));
-assert.ok(!names(pinch(0.1, 1.6)).includes("click") && !names(pinch(1.6, 0.1)).includes("click"));
-// both hands pinched, moving apart
-a = run(new GestureEngine(), rep(6, (i) => H(R(0.4 - i * 0.03, 0.5, { pinch: "index" }), L(0.6 + i * 0.03, 0.5, { pinch: "index" }))));
-assert.ok(zoomed(a) > 1.5);
+// the trained reader itself: a real open hand that slides, in the camera picture (not mirrored), at 25 and at 12 pictures a second
+const PALM = [[57, 86], [44, 81], [37, 68], [36, 57], [32, 48], [45, 50], [44, 36], [44, 27], [45, 19], [53, 49], [51, 33], [51, 23], [51, 14], [60, 50], [59, 35], [58, 26], [57, 17], [68, 54], [67, 43], [66, 35], [64, 29]];
+const slide = (dx, dy, dt) => {
+  const read = moveReader(), eng = new GestureEngine(), b = [];
+  for (let t = 0; t < 2600; t += dt) {
+    const k = Math.min(1, Math.max(0, (t - 1200) / 350)), s = k * k * (3 - 2 * k);
+    const lm = PALM.map(([x, y]) => ({ x: (1 - x / 100) * 0.3 + 0.35 + dx * s, y: (y / 100) * 0.4 + 0.3 + dy * s }));
+    b.push(...eng.step({ t, hands: [{ lm, gesture: "Open_Palm", score: 0.9, side: "R", move: read(lm, 4 / 3, t) }] }));
+  }
+  return flings(b);
+};
+for (const dt of [40, 80]) {
+  assert.deepEqual(slide(0, 0.3, dt), [[0, 1]], "down " + dt);
+  assert.deepEqual(slide(0, -0.3, dt), [[0, -1]], "up " + dt);
+  assert.deepEqual(slide(-0.25, 0, dt), [[1, 0]], "to the person's right " + dt);
+  assert.deepEqual(slide(0.25, 0, dt), [[-1, 0]], "to the person's left " + dt);
+  assert.deepEqual(slide(-0.2, 0.25, dt), [[1, 1]], "diagonal " + dt);
+  assert.deepEqual(slide(0, 0.03, dt), [], "hardly moved " + dt);
+}
 
 // held signs fire once, and survive a picture or two in which the camera misreads them
 for (const [g, c] of [["Thumb_Up", "top"], ["Thumb_Down", "bottom"], ["Victory", "search"], ["ILoveYou", "home"], ["Closed_Fist", "escape"]])
@@ -94,7 +107,7 @@ assert.deepEqual(names(run(new GestureEngine(), rep(20, (i) => H(L(0.5, 0.5, { g
 const palm = H(L(0.7, 0.5, { gesture: "Open_Palm", open: true }));
 e = new GestureEngine();
 assert.deepEqual(names(run(e, rep(40, palm))), ["pause"]);
-assert.deepEqual(names(run(e, path([[0.3, 0.3], [0.3, 0.45]], 4), 3000)), []);
+assert.deepEqual(names(run(e, rep(8, H({ ...R(0.3, 0.5), move: { sure: 0.97, x: 0, y: 0.95 } })), 3000)), []);
 assert.deepEqual(names(run(e, rep(40, palm), 4000)), ["resume"]);
 
 // which hand is whose: one wrong picture does not change it, and both readers on the same hand count once
