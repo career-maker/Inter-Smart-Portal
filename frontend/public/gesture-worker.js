@@ -2,9 +2,11 @@
 // In:  { start: { hands, eyes } }, then { t, picture } one at a time. Out: { ready } | { hands, face } | { error }.
 const FILES = "/vision/1.5.0";
 const HAND_FIRST_MS = 500;
-/** Wrist to middle knuckle, as a share of the picture height. Smaller hands are resting (folded arms) or someone else's. */
+/** Size of the palm, as a share of the picture height. Smaller hands are resting (folded arms) or someone else's. */
 const MIN_HAND = 0.08;
-let handTask, faceTask, lastHand = -1e9;
+/** Below this the sign is not trusted: 0.3% of hands making no sign get past it. */
+const SURE = 0.8;
+let handTask, twoHandTask, faceTask, handSign, lastHand = -1e9, turn = 0, two = false, near = false;
 
 async function start({ hands, eyes }) {
   const vision = await import(`${FILES}/vision_bundle.mjs`);
@@ -16,17 +18,47 @@ async function start({ hands, eyes }) {
     self.ModuleFactory = loader;
     return maker.createFromOptions(files, { baseOptions: { modelAssetPath: `${FILES}/${file}`, delegate: "CPU" }, runningMode: "VIDEO", ...options });
   };
-  if (hands) handTask = await make(vision.GestureRecognizer, "gesture_recognizer.task", { numHands: 2 });
+  if (hands) {
+    ({ handSign } = await import("/vision/hand-signs-1.mjs"));
+    // Looking for a second hand takes almost three times as long per picture, and a slow reading makes the pointer lag. So one hand is
+    // followed, and the other is looked for only when two can mean something.
+    const sure = { minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6 };
+    handTask = await make(vision.GestureRecognizer, "gesture_recognizer.task", { numHands: 1, ...sure });
+    twoHandTask = await make(vision.GestureRecognizer, "gesture_recognizer.task", { numHands: 2, ...sure });
+  }
   if (eyes) faceTask = await make(vision.FaceLandmarker, "face_landmarker.task", { outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
 }
 
+function readHands(task, picture, t) {
+  const aspect = picture.width / picture.height;
+  const all = task.recognizeForVideo(picture, t).landmarks;
+  // The longest side of the palm: a thumb up or a tilted hand looks short from wrist to fingers.
+  const size = (lm) => Math.max(...[[0, 9], [0, 5], [0, 17], [5, 17]].map(([a, b]) => Math.hypot((lm[a].x - lm[b].x) * aspect, lm[a].y - lm[b].y)));
+  const found = all.filter((lm) => size(lm) > MIN_HAND)
+    .map((lm) => { const s = handSign(lm, aspect); return { lm, gesture: s.score > SURE ? s.gesture : "None", score: s.score }; });
+  return { found, resting: all.length > found.length };
+}
+
+/** A pinch or an open palm: the signs that mean something else with two hands. */
+const mayBeTwo = ({ lm, gesture }) => gesture === "Open_Palm" || gesture === "Pinch" || Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) < 0.4 * Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
+
 function read(picture, t) {
   let hands = [], face = null;
-  if (handTask) {
-    const r = handTask.recognizeForVideo(picture, t);
-    hands = r.landmarks.map((lm, i) => ({ lm, gesture: r.gestures[i]?.[0]?.categoryName || "None", score: r.gestures[i]?.[0]?.score || 0 }))
-      .filter(({ lm }) => Math.hypot((lm[0].x - lm[9].x) * (picture.width / picture.height), lm[0].y - lm[9].y) > MIN_HAND);
-    if (hands.length) lastHand = t;
+  turn++;
+  // With no hand about, looking for one in every third picture leaves the time to the head and eyes.
+  if (handTask && (near || two || !faceTask || turn % 3 === 0)) {
+    if (!two) {
+      const one = readHands(handTask, picture, t);
+      hands = one.found;
+      two = turn % 6 === 0 && (hands.length ? mayBeTwo(hands[0]) : one.resting);
+    }
+    if (two) {
+      const both = readHands(twoHandTask, picture, t).found;
+      if (both.length) hands = both;
+      two = both.length > 1;
+    }
+    near = hands.length > 0;
+    if (near) lastHand = t;
   }
   if (faceTask && t - lastHand > HAND_FIRST_MS) {
     const r = faceTask.detectForVideo(picture, t);

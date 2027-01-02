@@ -95,4 +95,31 @@ assert.deepEqual(names(run(ready(), rep(20, face({ brow: 0.8 })), 1000)), ["esca
 assert.ok(run(ready(), rep(60, face({ pitch: -15 })), 1000).some((x) => x.type === "scroll" && x.dy > 0));
 // a hand in view switches blink clicks off
 assert.deepEqual(names(run(ready(), [...rep(11, { ...face(shut), ...H(hand(0.5, 0.5)) }), face()], 1000)), []);
+
+// a relaxed hand (fingers stretched, no sign) moves the pointer too, and moving it fast is no swipe
+e = new GestureEngine();
+a = run(e, rep(12, (i) => H(hand(0.7 - i * 0.036, 0.52, { open: true }))));
+assert.ok(e.pointer.x > 0.7);
+assert.deepEqual(names(a), []);
+// a sign the camera loses for one or two pictures still counts
+assert.deepEqual(names(run(new GestureEngine(), rep(20, (i) => H(hand(0.5, 0.5, { gesture: i % 4 === 3 ? "None" : "Thumb_Up" }))))), ["top"]);
+// the click lands where the pointer was before the fingers closed, even if closing them moved the hand
+e = new GestureEngine();
+run(e, rep(25, H(hand(0.4, 0.5))));
+const aim = { ...e.pointer };
+const closing = [0.1, 0.07, 0.045].map((g, i) => { const h = hand(0.4 + i * 0.01, 0.5 + i * 0.01); h.lm[8] = { x: h.lm[5].x, y: 0.42 }; h.lm[12] = { x: 0.3, y: 0.4 }; h.lm[4] = { x: h.lm[8].x + g, y: 0.42 }; return H(h); });
+a = run(e, [...closing, ...rep(3, H(hand(0.42, 0.52, { pinch: "index" }))), H(hand(0.42, 0.52))], 1250);
+const hit = a.find((x) => x.type === "click");
+assert.ok(hit && Math.hypot(hit.x - aim.x, hit.y - aim.y) < 0.01, JSON.stringify([hit, aim]));
+// fingers that rest together for long are no click
+assert.deepEqual(names(run(new GestureEngine(), [...rep(5, H(hand(0.5, 0.5))), ...rep(40, H(hand(0.5, 0.5, { pinch: "index" }))), H(hand(0.5, 0.5))])), []);
+// someone whose shut eyes read only 0.44: after a few blinks the engine knows, and looking down after a blink is no click
+e = ready();
+let t = 1000;
+for (let i = 0; i < 12; i++) { run(e, [...rep(3, face({ blinkL: 0.44, blinkR: 0.44 })), ...rep(6, face())], t); t += 450; }
+assert.deepEqual(names(run(e, [...rep(12, face({ blinkL: 0.44, blinkR: 0.44 })), face()], t)), ["click"]);
+assert.deepEqual(names(run(ready(), [...rep(3, face(shut)), ...rep(12, face({ blinkL: 0.4, blinkR: 0.4 })), face()], 1000)), []);
+// sitting differently after a while: pushing past the edge brings the middle along
+e = ready(); run(e, rep(30, face({ yaw: 25 })), 1000); run(e, rep(30, face({ yaw: 10 })), 2500);
+assert.ok(e.pointer.x < 0.75);
 console.log("gestures OK");

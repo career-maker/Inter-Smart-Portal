@@ -7,17 +7,19 @@ import { Crosshair, Pause, Play, Settings2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { GestureEngine, type Action, type Command, type FaceFrame, type HandFrame } from "@/lib/gestures";
+import { GestureGuide, type GuideFrame } from "./GestureGuide";
 
 /** Hand and head control through the webcam or the phone's front camera. Pictures are read inside the browser and never saved or sent. */
 
-const FRAME_MS = 50;
+const FRAME_MS = 40;
 
-type Prefs = { hands: boolean; eyes: boolean; speed: number };
+/** shut: how this person's closed eyes look to the camera, learned while they use it. */
+type Prefs = { hands: boolean; eyes: boolean; speed: number; shut?: number };
 type Status = "off" | "loading" | "on" | "error";
 type Reply = { ready?: boolean; error?: string; hands?: HandFrame[]; face?: FaceFrame | null };
 
 const HAND_GUIDE = [
-  ["Move your hand, fingers relaxed or pointing", "Move the pointer"],
+  ["Point with your index finger and move your hand", "Move the pointer"],
   ["Touch thumb and index finger, then let go", "Click (twice quickly: double click)"],
   ["Touch thumb and middle finger, then let go", "Right click"],
   ["Hold thumb and index finger together and move", "Drag the page to scroll"],
@@ -29,7 +31,7 @@ const HAND_GUIDE = [
   ["Victory sign", "Open search"],
   ["Thumb, index and little finger up", "Go to the dashboard"],
   ["Hold a fist", "Close the open window or menu"],
-  ["Hold an open palm still", "Pause; do it again to resume"],
+  ["Hold an open palm still for two seconds", "Pause; do it again to resume"],
 ];
 const EYE_GUIDE = [
   ["Turn your head slightly", "Move the pointer"],
@@ -52,7 +54,15 @@ const cameraError = (e: unknown) => {
   return "Hand and eye control could not start. Refresh the page, then try again.";
 };
 
-const at = (x: number, y: number) => document.elementFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1));
+const CLICKABLE = "a[href], button, input, select, textarea, label, summary, [role='button'], [role='menuitem'], [role='tab'], [role='option'], [role='switch'], [role='checkbox']";
+/** A hand or head is never as exact as a mouse, so a click just beside a button counts as on it. */
+const NEAR = [10, 20].flatMap((d) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos((k * Math.PI) / 4) * d, Math.sin((k * Math.PI) / 4) * d]));
+function aim(x: number, y: number) {
+  for (const [dx, dy] of [[0, 0], ...NEAR]) if (at(x + dx, y + dy)?.closest(CLICKABLE)) return { x: x + dx, y: y + dy, hit: true };
+  return { x, y, hit: false };
+}
+
+const at = (x: number, y: number) => document.elementFromPoint(Math.max(0, Math.min(x, innerWidth - 1)), Math.max(0, Math.min(y, innerHeight - 1)));
 
 function scrollerFor(el: Element | null, dx: number, dy: number): Element {
   for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
@@ -97,6 +107,8 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
   const [seen, setSeen] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [list, setList] = useState<{ el: HTMLSelectElement; x: number; y: number } | null>(null);
+  const [guideOn, setGuideOn] = useState(false);
+  const feed = useRef<((f: GuideFrame) => void) | null>(null);
   const engine = useRef<GestureEngine | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
@@ -109,13 +121,18 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     try {
       const p = JSON.parse(localStorage.getItem(prefKey) || "{}");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is not there while the server renders
-      setPrefs({ hands: p.hands !== false, eyes: p.eyes === true, speed: Math.min(1.6, Math.max(0.6, Number(p.speed) || 1)) });
+      setPrefs({ hands: p.hands !== false, eyes: p.eyes === true, speed: Math.min(1.6, Math.max(0.6, Number(p.speed) || 1)), shut: Number(p.shut) || undefined });
+      setGuideOn(localStorage.getItem(`gesture_guide_${userId}`) !== "1");
       setWanted(sessionStorage.getItem("gesture_control_on") === String(userId));
     } catch {}
   }, [prefKey, userId]);
   const savePrefs = (p: Prefs) => {
     setPrefs(p);
     try { localStorage.setItem(prefKey, JSON.stringify(p)); } catch {}
+  };
+  const endGuide = () => {
+    setGuideOn(false);
+    try { localStorage.setItem(`gesture_guide_${userId}`, "1"); } catch {}
   };
   const turn = useCallback((on: boolean) => {
     setWanted(on);
@@ -144,10 +161,9 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     if (!ring || !e) return;
     if (a.type === "move") {
       ring.style.transform = `translate(${a.x * innerWidth}px, ${a.y * innerHeight}px)`;
-      const hit = at(a.x * innerWidth, a.y * innerHeight)?.closest("a[href], button, input, select, textarea, label, summary, [role='button'], [role='menuitem'], [role='tab'], [role='option']");
-      ring.dataset.hit = hit ? "1" : "";
+      ring.dataset.hit = aim(a.x * innerWidth, a.y * innerHeight).hit ? "1" : "";
     } else if (a.type === "click" || a.type === "rightClick") {
-      const x = a.x * innerWidth, y = a.y * innerHeight, now = performance.now();
+      const { x, y } = aim(a.x * innerWidth, a.y * innerHeight), now = performance.now();
       const under = at(x, y);
       ring.animate([{ scale: "1" }, { scale: ".6" }, { scale: "1" }], 220);
       const el = press(x, y, a.type === "rightClick", now - lastClick.current.t < 600 && lastClick.current.el === under);
@@ -202,6 +218,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
     let worker: Worker | null = null;
     const eng = new GestureEngine();
     eng.speed = prefs.speed;
+    if (prefs.shut) eng.shutLevel = Math.min(0.8, Math.max(0.35, prefs.shut));
     engine.current = eng;
 
     const fail = (e: unknown) => {
@@ -250,7 +267,14 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
       else {
         const found = data.hands || [], face = data.face;
         if (el.videoHeight) eng.aspect = el.videoWidth / el.videoHeight;
-        for (const a of eng.step({ t: sentAt, hands: found, face })) actRef.current(a);
+        const actions = eng.step({ t: sentAt, hands: found, face });
+        // While practising, only the guide itself can be clicked and nothing else happens on the page.
+        const practice = feed.current;
+        for (const a of actions) {
+          if (!practice || a.type === "move") actRef.current(a);
+          else if (a.type === "click" && at(a.x * innerWidth, a.y * innerHeight)?.closest(".gc-guide")) actRef.current(a);
+        }
+        practice?.({ hands: found, face, actions, engine: eng, aspect: eng.aspect });
         const text = found.length ? "Hand seen" : face ? (eng.centring ? "Look at the middle of the screen" : "Face seen") : hands ? "Show your hand" : "Face not seen";
         if (text !== label) { label = text; setSeen(text); }
       }
@@ -281,6 +305,9 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
 
     return () => {
       live = false;
+      if (eyes) {
+        try { localStorage.setItem(prefKey, JSON.stringify({ ...JSON.parse(localStorage.getItem(prefKey) || "{}"), shut: +eng.shutLevel.toFixed(2) })); } catch {}
+      }
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       closeCamera();
@@ -338,6 +365,10 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
               className="h-10 cursor-pointer rounded-lg bg-[var(--portal-primary-color)] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)] disabled:cursor-not-allowed disabled:opacity-50">
               {running ? "Turn off" : "Turn on"}
             </button>
+            <button type="button" disabled={!hands && !eyes} onClick={() => { setGuideOn(true); if (!running) turn(true); onClose(); setSettingsOpen(false); }}
+              className="ml-2 h-10 cursor-pointer rounded-lg border border-slate-300 px-5 text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-primary-color)] disabled:cursor-not-allowed disabled:opacity-50">
+              Practise with the guide
+            </button>
             {hands && guide("Hand gestures", HAND_GUIDE)}
             {eyes && guide("Head and eyes", EYE_GUIDE)}
             <p className="text-xs text-slate-600">Typing, choosing files and picking dates in the calendar still need your hands on the device. Face the light, about an arm&apos;s length from the camera. On a phone, stand it upright against something; it uses more battery, and the first start downloads about 26 MB, so use Wi-Fi.</p>
@@ -359,6 +390,7 @@ export function GestureControl({ userId, open, onClose, onSearch }: { userId: nu
               <button type="button" className="gc-btn" onClick={() => { turn(false); setStatus("off"); }} aria-label="Turn off" title="Turn off"><X /></button>
             </div>
           </section>
+          {running && guideOn && !open && !settingsOpen && <GestureGuide feedRef={feed} hands={hands} eyes={eyes} ready={status === "on"} onDone={endGuide} />}
           {list && (
             <div data-gesture-list role="listbox" aria-label="Options" className="gc-list" style={{ left: Math.min(list.x, innerWidth - 270), top: Math.max(8, Math.min(list.y, innerHeight - 330)) }}>
               {Array.from(list.el.options).map((o, i) => (
